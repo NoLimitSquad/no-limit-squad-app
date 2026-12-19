@@ -63,6 +63,16 @@
     .late { color: #f87171; }
     .badge-pending { background: #7c2d12; color: #fed7aa; padding: 2px 7px; border-radius: 6px; font-size: 12px; }
     .badge-ok { background: #14532d; color: #bbf7d0; padding: 2px 7px; border-radius: 6px; font-size: 12px; }
+    .role-pill {
+      display: inline-block;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      margin: 1px 2px 1px 0;
+    }
     input, select, button {
       padding: 10px 12px;
       border-radius: 8px;
@@ -107,6 +117,24 @@
       font-size: 13px;
       color: #f8fafc;
       cursor: pointer;
+    }
+    .roles-checks {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .roles-checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+    .roles-checks input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
     }
 
     .action-cell { position: relative; width: 48px; text-align: right; white-space: nowrap; }
@@ -553,14 +581,14 @@ NO LIMIT SQUAD
       <!-- CZŁONKOWIE (DLA WSZYSTKICH) -->
       <div class="card tab hidden" id="tab-directory">
         <h3>Lista członków klubu</h3>
-        <div class="muted" style="margin-bottom:8px;">Widoczne są wyłącznie imię, pierwsza litera nazwiska oraz ksywka. Pełne dane kontaktowe ma wyłącznie Zarząd.</div>
+        <div class="muted" style="margin-bottom:8px;">Widoczne są wyłącznie imię, pierwsza litera nazwiska, ksywka oraz role. Pełne dane kontaktowe ma wyłącznie Zarząd.</div>
         <div id="members-directory-list"></div>
       </div>
 
       <!-- CZŁONKOWIE I ROLE (TYLKO ZARZĄD) -->
       <div class="card tab hidden board-only" id="tab-members">
         <h3>Zarządzanie uprawnieniami członków</h3>
-        <div class="muted" style="margin-bottom:8px;">Zmiana roli jest dodatkowo chroniona triggerem i RLS w Supabase.</div>
+        <div class="muted" style="margin-bottom:8px;">Możesz przypisać kilka ról naraz (np. <code>president</code> + <code>admin</code>). Zmiana jest chroniona RLS i triggerem w Supabase.</div>
         <div id="members-role-list"></div>
       </div>
     </div>
@@ -575,7 +603,7 @@ NO LIMIT SQUAD
     const ALL_ROLES = ["member", "board", "treasurer", "vice_president", "president", "admin"];
 
     let currentUser = null;
-    let currentRole = "member";
+    let currentRoles = ["member"];
     let membersCache = [];
     let publicMembersCache = [];
     let feesCache = [];
@@ -584,8 +612,18 @@ NO LIMIT SQUAD
     let totalFeesAmount = 0;
     let financeBalance = 0;
 
-    function isBoardRole(role) {
-      return BOARD_ROLES.has((role || "").toLowerCase());
+    function normalizeRoles(input) {
+      const raw = Array.isArray(input)
+        ? input
+        : (Array.isArray(input?.roles)
+            ? input.roles
+            : (input?.role ? [input.role] : ["member"]));
+      const cleaned = [...new Set(raw.map(r => String(r || "").trim().toLowerCase()).filter(Boolean))];
+      return cleaned.length ? cleaned : ["member"];
+    }
+
+    function isBoardRole(rolesOrProfile) {
+      return normalizeRoles(rolesOrProfile).some(r => BOARD_ROLES.has(r));
     }
 
     function escapeHtml(str) {
@@ -604,6 +642,11 @@ NO LIMIT SQUAD
       const firstName = parts[0];
       const lastInitial = parts[parts.length - 1].charAt(0).toUpperCase();
       return `${firstName} ${lastInitial}.`;
+    }
+
+    function renderRoleBadges(rolesOrProfile) {
+      const list = normalizeRoles(rolesOrProfile);
+      return list.map(r => `<span class="role-pill">${escapeHtml(r)}</span>`).join("");
     }
 
     function renderClubFinanceSummary() {
@@ -630,7 +673,7 @@ NO LIMIT SQUAD
     }
 
     function applyRoleVisibility() {
-      const canManage = isBoardRole(currentRole);
+      const canManage = isBoardRole(currentRoles);
       document.querySelectorAll(".board-only").forEach(el => {
         el.classList.toggle("hidden", !canManage);
       });
@@ -703,7 +746,7 @@ NO LIMIT SQUAD
     }
 
     async function saveInlineEdit(feeId) {
-      if (!isBoardRole(currentRole)) return alert("Brak uprawnień zarządu.");
+      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień zarządu.");
       const fee = feesCache.find(f => String(f.id) === String(feeId));
       if (!fee) return;
 
@@ -735,7 +778,7 @@ NO LIMIT SQUAD
 
     async function deleteFee(feeId) {
       closeAllDotsMenus();
-      if (!isBoardRole(currentRole)) return alert("Brak uprawnień zarządu.");
+      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień zarządu.");
       if (!confirm("Czy na pewno chcesz usunąć tę składkę?")) return;
 
       const { error } = await sb.from("membership_fees").delete().eq("id", feeId);
@@ -748,7 +791,7 @@ NO LIMIT SQUAD
 
     function renderAdminFeesTable() {
       const adminFeesBox = document.getElementById("admin-fees-list");
-      if (!adminFeesBox || !isBoardRole(currentRole)) return;
+      if (!adminFeesBox || !isBoardRole(currentRoles)) return;
 
       const nameById = new Map(membersCache.map(m => [
         m.id,
@@ -884,7 +927,7 @@ NO LIMIT SQUAD
     }
 
     function showTab(name) {
-      if ((name === "members" || name === "fees") && !isBoardRole(currentRole)) return;
+      if ((name === "members" || name === "fees") && !isBoardRole(currentRoles)) return;
       document.querySelectorAll(".tab").forEach(el => el.classList.add("hidden"));
       const target = document.getElementById("tab-" + name);
       if (target) target.classList.remove("hidden");
@@ -955,7 +998,7 @@ NO LIMIT SQUAD
 
     async function logout() {
       await sb.auth.signOut();
-      currentRole = "member";
+      currentRoles = ["member"];
       editingFeeId = null;
       applyRoleVisibility();
       await refreshSession();
@@ -970,7 +1013,7 @@ NO LIMIT SQUAD
       const logoutBtn = document.getElementById("logout-btn");
 
       if (!currentUser) {
-        currentRole = "member";
+        currentRoles = ["member"];
         applyRoleVisibility();
         info.textContent = "Niezalogowany";
         authCard.classList.remove("hidden");
@@ -992,14 +1035,14 @@ NO LIMIT SQUAD
       if (profileError) {
         console.error("Błąd odczytu profilu:", profileError);
         info.textContent = `Błąd profilu: ${profileError.message}`;
-        currentRole = "member";
+        currentRoles = ["member"];
         applyRoleVisibility();
         return;
       }
 
-      currentRole = profile?.role || "member";
+      currentRoles = normalizeRoles(profile);
       const nick = profile?.nickname ? ` "${String(profile.nickname).toUpperCase()}"` : "";
-      info.textContent = `${profile?.full_name || currentUser.email}${nick} • rola: ${currentRole}`;
+      info.textContent = `${profile?.full_name || currentUser.email}${nick} • role: ${currentRoles.join(", ")}`;
 
       initFeeFormDefaults();
       applyRoleVisibility();
@@ -1012,7 +1055,7 @@ NO LIMIT SQUAD
 
       const { data, error } = await sb
         .from("public_members")
-        .select("id, display_name, nickname, role")
+        .select("id, display_name, nickname, roles")
         .order("display_name", { ascending: true });
 
       if (error) {
@@ -1023,12 +1066,12 @@ NO LIMIT SQUAD
       publicMembersCache = data || [];
       box.innerHTML = publicMembersCache.length
         ? `<div class="table-wrap"><table>
-            <tr><th>Członek</th><th>Ksywka</th><th>Rola</th></tr>
+            <tr><th>Członek</th><th>Ksywka</th><th>Role</th></tr>
             ${publicMembersCache.map(m => `
               <tr>
                 <td>${escapeHtml(m.display_name || "Członek")}</td>
                 <td>${escapeHtml(m.nickname ? String(m.nickname).toUpperCase() : "-")}</td>
-                <td>${escapeHtml(m.role || "member")}</td>
+                <td>${renderRoleBadges(m)}</td>
               </tr>
             `).join("")}
           </table></div>`
@@ -1036,10 +1079,10 @@ NO LIMIT SQUAD
     }
 
     async function loadMembersAndRoles() {
-      if (!isBoardRole(currentRole)) return;
+      if (!isBoardRole(currentRoles)) return;
       const { data, error } = await sb
         .from("profiles")
-        .select("id, full_name, nickname, email, phone, age, motorcycle, role")
+        .select("id, full_name, nickname, email, phone, age, motorcycle, role, roles")
         .order("full_name", { ascending: true });
 
       if (error) {
@@ -1062,39 +1105,65 @@ NO LIMIT SQUAD
       if (!container) return;
       container.innerHTML = membersCache.length
         ? `<div class="table-wrap"><table>
-            <tr><th>Członek</th><th>Ksywka</th><th>Telefon</th><th>E-mail</th><th>Wiek</th><th>Motocykl</th><th>Rola</th></tr>
-            ${membersCache.map(m => `
-              <tr>
-                <td>${escapeHtml(m.full_name || "-")}</td>
-                <td>${escapeHtml(m.nickname ? String(m.nickname).toUpperCase() : "-")}</td>
-                <td>${escapeHtml(m.phone || "-")}</td>
-                <td>${escapeHtml(m.email || "-")}</td>
-                <td>${escapeHtml(m.age ?? "-")}</td>
-                <td>${escapeHtml(m.motorcycle || "-")}</td>
-                <td>
-                  <select class="role-select" data-member="${m.id}">
-                    ${ALL_ROLES.map(r => `<option value="${r}" ${(m.role || "member") === r ? "selected" : ""}>${r}</option>`).join("")}
-                  </select>
-                </td>
-              </tr>
-            `).join("")}
+            <tr><th>Członek</th><th>Ksywka</th><th>Telefon</th><th>E-mail</th><th>Wiek</th><th>Motocykl</th><th>Role</th><th></th></tr>
+            ${membersCache.map(m => {
+              const mRoles = normalizeRoles(m);
+              return `
+                <tr>
+                  <td>${escapeHtml(m.full_name || "-")}</td>
+                  <td>${escapeHtml(m.nickname ? String(m.nickname).toUpperCase() : "-")}</td>
+                  <td>${escapeHtml(m.phone || "-")}</td>
+                  <td>${escapeHtml(m.email || "-")}</td>
+                  <td>${escapeHtml(m.age ?? "-")}</td>
+                  <td>${escapeHtml(m.motorcycle || "-")}</td>
+                  <td>
+                    <div class="roles-checks">
+                      ${ALL_ROLES.map(r => `
+                        <label>
+                          <input type="checkbox" class="role-cb" data-member="${m.id}" value="${r}" ${mRoles.includes(r) ? "checked" : ""} />
+                          <span>${escapeHtml(r)}</span>
+                        </label>
+                      `).join("")}
+                    </div>
+                  </td>
+                  <td><button type="button" class="sm save-roles-btn" data-member="${m.id}">Zapisz</button></td>
+                </tr>
+              `;
+            }).join("")}
           </table></div>`
         : `<div class="muted">Brak profili.</div>`;
 
-      container.querySelectorAll(".role-select").forEach(sel => {
-        sel.addEventListener("change", () => updateMemberRole(sel.dataset.member, sel.value));
+      container.querySelectorAll(".save-roles-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const memberId = btn.dataset.member;
+          const checked = [...container.querySelectorAll(`.role-cb[data-member="${memberId}"]:checked`)]
+            .map(cb => cb.value);
+          updateMemberRoles(memberId, checked);
+        });
       });
     }
 
-    async function updateMemberRole(memberId, role) {
-      if (!isBoardRole(currentRole)) return alert("Brak uprawnień zarządu.");
-      const { error } = await sb.from("profiles").update({ role }).eq("id", memberId);
+    async function updateMemberRoles(memberId, roles) {
+      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień zarządu.");
+      const nextRoles = normalizeRoles(roles);
+      const primaryRole = nextRoles.includes("president") ? "president"
+        : nextRoles.includes("admin") ? "admin"
+        : nextRoles.includes("vice_president") ? "vice_president"
+        : nextRoles.includes("treasurer") ? "treasurer"
+        : nextRoles.includes("board") ? "board"
+        : "member";
+
+      const { error } = await sb
+        .from("profiles")
+        .update({ roles: nextRoles, role: primaryRole })
+        .eq("id", memberId);
+
       if (error) {
-        alert("Błąd zmiany roli: " + error.message);
+        alert("Błąd zapisu ról: " + error.message);
         await loadMembersAndRoles();
         return;
       }
-      alert("Rola zaktualizowana.");
+      alert("Role zaktualizowane.");
       await refreshSession();
     }
 
@@ -1235,7 +1304,7 @@ NO LIMIT SQUAD
     }
 
     async function addFinanceEntry() {
-      if (!isBoardRole(currentRole)) return alert("Brak uprawnień zarządu/skarbnika.");
+      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień zarządu/skarbnika.");
       const entry_type = document.getElementById("fin-type").value;
       const title = document.getElementById("fin-title").value.trim();
       const amount = Number(document.getElementById("fin-amount").value);
@@ -1254,7 +1323,7 @@ NO LIMIT SQUAD
     }
 
     async function addFee() {
-      if (!isBoardRole(currentRole)) return alert("Brak uprawnień zarządu/skarbnika.");
+      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień zarządu/skarbnika.");
       const paid_date = document.getElementById("fee-date").value;
       const amount = Number(document.getElementById("fee-amount").value);
       const payment_ref = document.getElementById("fee-ref").value.trim();
@@ -1333,7 +1402,7 @@ NO LIMIT SQUAD
       const rows = data || [];
       document.getElementById("rides-list").innerHTML = rows.length
         ? rows.map(r => {
-            const author = isBoardRole(currentRole)
+            const author = isBoardRole(currentRoles)
               ? (r.profiles?.full_name || "Członek")
               : formatMemberShortName(r.profiles?.full_name, "Członek");
             return `<div class="muted" style="margin-bottom:6px;">🏍️ <b>${escapeHtml(author)}</b>: ${escapeHtml(r.start_location)} → ${escapeHtml(r.destination)} ${r.note ? "(" + escapeHtml(r.note) + ")" : ""}</div>`;
@@ -1353,7 +1422,7 @@ NO LIMIT SQUAD
     }
 
     async function addEvent() {
-      if (!isBoardRole(currentRole)) return alert("Brak uprawnień zarządu.");
+      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień zarządu.");
       const title = document.getElementById("evt-title").value.trim();
       const event_type = document.getElementById("evt-type").value;
       const startsRaw = document.getElementById("evt-starts").value;
@@ -1397,7 +1466,7 @@ NO LIMIT SQUAD
     }
 
     async function addPoll() {
-      if (!isBoardRole(currentRole)) return alert("Brak uprawnień zarządu.");
+      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień zarządu.");
       const question = document.getElementById("poll-question").value.trim();
       if (!question) return alert("Wpisz treść pytania.");
 
@@ -1448,7 +1517,7 @@ NO LIMIT SQUAD
     }
 
     async function addProduct() {
-      if (!isBoardRole(currentRole)) return alert("Brak uprawnień zarządu.");
+      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień zarządu.");
       const name = document.getElementById("prod-name").value.trim();
       const price = Number(document.getElementById("prod-price").value);
       const sizesRaw = document.getElementById("prod-sizes").value.trim();
@@ -1465,7 +1534,7 @@ NO LIMIT SQUAD
     }
 
     async function loadAdminOrders() {
-      if (!isBoardRole(currentRole)) return;
+      if (!isBoardRole(currentRoles)) return;
       const box = document.getElementById("admin-orders-list");
       if (!box) return;
 
@@ -1509,7 +1578,7 @@ NO LIMIT SQUAD
     }
 
     async function updateOrderStatus(orderId, status) {
-      if (!isBoardRole(currentRole)) return alert("Brak uprawnień zarządu.");
+      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień zarządu.");
       const { error } = await sb.from("merch_orders").update({ status }).eq("id", orderId);
       if (error) return alert("Błąd aktualizacji statusu: " + error.message);
       await loadShop();
