@@ -72,6 +72,7 @@
     }
     input, select { background: #0f172a; color: #f8fafc; min-width: 0; flex: 1 1 180px; }
     .field input, .field select { width: 100%; flex: none; }
+    .uppercase-input { text-transform: uppercase; }
     button { background: #f97316; color: #fff; border: none; font-weight: 600; cursor: pointer; flex: 0 0 auto; }
     button.secondary { background: #334155; }
     button.danger { background: #b91c1c; }
@@ -193,24 +194,24 @@
         </div>
       </div>
 
-      <div id="signup-form" class="hidden">
+      <form id="signup-form" class="hidden" novalidate>
         <h3 style="margin-top:0;">Rejestracja nowego członka</h3>
         <div class="row" style="margin-bottom:8px;">
           <input id="reg-name" placeholder="Imię i nazwisko *" required />
-          <input id="reg-nickname" placeholder="Pseudonim *" required />
+          <input id="reg-nickname" class="uppercase-input" placeholder="Pseudonim / ksywka *" required />
         </div>
         <div class="row" style="margin-bottom:8px;">
-          <input id="reg-phone" type="tel" placeholder="Telefon *" required />
+          <input id="reg-phone" type="tel" placeholder="Telefon (np. +48 600 000 000) *" required />
           <input id="reg-age" type="number" min="16" max="100" placeholder="Wiek *" required />
           <input id="reg-moto" placeholder="Motocykl (np. Honda Hornet 600) *" required />
         </div>
         <div class="row" style="margin-bottom:8px;">
           <input id="reg-email" type="email" placeholder="E-mail *" required />
-          <input id="reg-password" type="password" placeholder="Hasło (min. 6 znaków) *" required />
-          <button type="button" id="btn-signup">Załóż konto</button>
+          <input id="reg-password" type="password" minlength="6" placeholder="Hasło (min. 6 znaków) *" required />
+          <button type="submit" id="btn-signup">Załóż konto</button>
         </div>
-        <div class="muted">Wszystkie pola oznaczone * są obowiązkowe. Po rejestracji ręcznie wpisane składki podepną się automatycznie.</div>
-      </div>
+        <div class="muted">Wszystkie pola oznaczone * są obowiązkowe. Ksywka zapisuje się zawsze WIELKIMI LITERAMI.</div>
+      </form>
     </div>
 
     <!-- Panel główny -->
@@ -288,7 +289,7 @@
           </div>
           <div class="field hidden" id="fee-manual-nick-field">
             <label for="fee-manual-nick">Pseudonim / ksywka (np. JAMAJ)</label>
-            <input id="fee-manual-nick" placeholder="Pseudonim / ksywka" />
+            <input id="fee-manual-nick" class="uppercase-input" placeholder="Pseudonim / ksywka" />
           </div>
 
           <div class="field">
@@ -431,7 +432,7 @@
         </div>
         <div class="field">
           <label for="edit-fee-pending-nick">Pseudonim / ksywka</label>
-          <input id="edit-fee-pending-nick" />
+          <input id="edit-fee-pending-nick" class="uppercase-input" />
         </div>
       </div>
       <div class="row" style="margin-bottom:8px;">
@@ -569,7 +570,7 @@
       const isManual = !fee.member_id;
       document.getElementById("edit-fee-manual-wrap").classList.toggle("hidden", !isManual);
       document.getElementById("edit-fee-pending-name").value = fee.pending_full_name || "";
-      document.getElementById("edit-fee-pending-nick").value = fee.pending_nickname || "";
+      document.getElementById("edit-fee-pending-nick").value = (fee.pending_nickname || "").toUpperCase();
 
       document.getElementById("edit-fee-modal").classList.remove("hidden");
     }
@@ -600,7 +601,7 @@
 
       if (fee && !fee.member_id) {
         const pending_full_name = document.getElementById("edit-fee-pending-name").value.trim();
-        const pending_nickname = document.getElementById("edit-fee-pending-nick").value.trim();
+        const pending_nickname = document.getElementById("edit-fee-pending-nick").value.trim().toUpperCase();
         if (!pending_full_name) return alert("Wpisz imię i nazwisko.");
         patch.pending_full_name = pending_full_name;
         patch.pending_nickname = pending_nickname || null;
@@ -656,17 +657,30 @@
       await refreshSession();
     }
 
-    async function signup() {
+    async function signup(event) {
+      if (event) event.preventDefault();
+
       const full_name  = document.getElementById("reg-name").value.trim();
-      const nickname   = document.getElementById("reg-nickname").value.trim();
+      const nickname   = document.getElementById("reg-nickname").value.trim().toUpperCase();
       const phone      = document.getElementById("reg-phone").value.trim();
-      const age        = document.getElementById("reg-age").value.trim();
+      const ageRaw     = document.getElementById("reg-age").value.trim();
+      const age        = Number(ageRaw);
       const motorcycle = document.getElementById("reg-moto").value.trim();
       const email      = document.getElementById("reg-email").value.trim();
       const password   = document.getElementById("reg-password").value;
 
-      if (!full_name || !nickname || !phone || !age || !motorcycle || !email || !password) {
+      if (!full_name || !nickname || !phone || !ageRaw || !motorcycle || !email || !password) {
         return alert("Wypełnij wszystkie wymagane pola (*).");
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return alert("Podaj poprawny adres e-mail.");
+      }
+      const digitsOnlyPhone = phone.replace(/\D/g, "");
+      if (digitsOnlyPhone.length < 7) {
+        return alert("Podaj poprawny numer telefonu.");
+      }
+      if (!Number.isFinite(age) || age < 16 || age > 100) {
+        return alert("Podaj poprawny wiek (16–100).");
       }
       if (password.length < 6) {
         return alert("Hasło musi mieć minimum 6 znaków.");
@@ -676,7 +690,7 @@
         email,
         password,
         options: {
-          data: { full_name, nickname, phone, age: Number(age), motorcycle }
+          data: { full_name, nickname, phone, age, motorcycle }
         }
       });
 
@@ -729,7 +743,7 @@
       }
 
       currentRole = profile?.role || "member";
-      const nick = profile?.nickname ? ` "${profile.nickname}"` : "";
+      const nick = profile?.nickname ? ` "${String(profile.nickname).toUpperCase()}"` : "";
       info.textContent = `${profile?.full_name || currentUser.email}${nick} • rola: ${currentRole}`;
 
       initFeeFormDefaults();
@@ -754,7 +768,7 @@
       if (select) {
         select.innerHTML = membersCache.length
           ? membersCache.map(m => {
-              const label = `${m.full_name || m.email}${m.nickname ? ` ("${m.nickname}")` : ""}`;
+              const label = `${m.full_name || m.email}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}`;
               return `<option value="${m.id}">${label}</option>`;
             }).join("")
           : `<option value="">Brak członków</option>`;
@@ -766,7 +780,7 @@
         ? `<div class="table-wrap"><table><tr><th>Członek</th><th>Pseudonim</th><th>Rola</th></tr>${membersCache.map(m => `
             <tr>
               <td>${m.full_name || m.email || m.id}</td>
-              <td>${m.nickname || "-"}</td>
+              <td>${m.nickname ? String(m.nickname).toUpperCase() : "-"}</td>
               <td>
                 <select class="role-select" data-member="${m.id}">
                   ${ALL_ROLES.map(r => `<option value="${r}" ${(m.role || "member") === r ? "selected" : ""}>${r}</option>`).join("")}
@@ -907,13 +921,14 @@
 
       const adminFeesBox = document.getElementById("admin-fees-list");
       if (adminFeesBox && isBoardRole(currentRole)) {
-        const nameById = new Map(membersCache.map(m => [m.id, `${m.full_name || m.email}${m.nickname ? ` ("${m.nickname}")` : ""}`]));
+        const nameById = new Map(membersCache.map(m => [m.id, `${m.full_name || m.email}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}`]));
         adminFeesBox.innerHTML = rows.length
           ? `<div class="table-wrap"><table><tr><th>Członek</th><th>Status</th><th>Okres</th><th>Data</th><th>Kwota</th><th>Tytuł</th><th></th></tr>${rows.slice(0, 50).map(r => {
               const isLinked = Boolean(r.member_id);
+              const nickUpper = r.pending_nickname ? ` ("${String(r.pending_nickname).toUpperCase()}")` : "";
               const who = isLinked
                 ? (nameById.get(r.member_id) || r.member_id)
-                : `${r.pending_full_name || "Nieznany"}${r.pending_nickname ? ` ("${r.pending_nickname}")` : ""}`;
+                : `${r.pending_full_name || "Nieznany"}${nickUpper}`;
               const statusBadge = isLinked
                 ? `<span class="badge-ok">Powiązane</span>`
                 : `<span class="badge-pending">Czeka na rejestrację</span>`;
@@ -998,7 +1013,7 @@
       let payload;
       if (feeMode === "manual") {
         const pending_full_name = document.getElementById("fee-manual-name").value.trim();
-        const pending_nickname = document.getElementById("fee-manual-nick").value.trim();
+        const pending_nickname = document.getElementById("fee-manual-nick").value.trim().toUpperCase();
         if (!pending_full_name) {
           return alert("Wpisz imię i nazwisko osoby (np. Paweł Ziora).");
         }
@@ -1210,7 +1225,7 @@
       const statuses = ["pending", "paid", "shipped", "completed", "cancelled"];
       box.innerHTML = `<div class="table-wrap"><table><tr><th>Członek</th><th>Produkt</th><th>Kod</th><th>Status</th></tr>${rows.map(o => {
         const memberLabel = o.profiles?.full_name || o.user_id;
-        const nick = o.profiles?.nickname ? ` ("${o.profiles.nickname}")` : "";
+        const nick = o.profiles?.nickname ? ` ("${String(o.profiles.nickname).toUpperCase()}")` : "";
         return `
           <tr>
             <td>${memberLabel}${nick}</td>
@@ -1253,7 +1268,7 @@
       document.getElementById("btn-show-login")?.addEventListener("click", () => switchAuth("login"));
       document.getElementById("btn-show-signup")?.addEventListener("click", () => switchAuth("signup"));
       document.getElementById("btn-login")?.addEventListener("click", login);
-      document.getElementById("btn-signup")?.addEventListener("click", signup);
+      document.getElementById("signup-form")?.addEventListener("submit", signup);
       document.getElementById("logout-btn")?.addEventListener("click", logout);
       document.getElementById("btn-fee-mode-member")?.addEventListener("click", () => setFeeMode("member"));
       document.getElementById("btn-fee-mode-manual")?.addEventListener("click", () => setFeeMode("manual"));
@@ -1265,6 +1280,16 @@
       document.getElementById("btn-add-product")?.addEventListener("click", addProduct);
       document.getElementById("btn-cancel-edit-fee")?.addEventListener("click", closeEditFeeModal);
       document.getElementById("btn-save-edit-fee")?.addEventListener("click", saveEditedFee);
+      document.querySelectorAll(".uppercase-input").forEach(input => {
+        input.addEventListener("input", () => {
+          const pos = input.selectionStart;
+          const upper = input.value.toUpperCase();
+          if (input.value !== upper) {
+            input.value = upper;
+            if (pos !== null) input.setSelectionRange(pos, pos);
+          }
+        });
+      });
       ["fee-start-month", "fee-start-year", "fee-months-count"].forEach(id => {
         document.getElementById(id)?.addEventListener("change", updateFeePeriodPreview);
         document.getElementById(id)?.addEventListener("input", updateFeePeriodPreview);
