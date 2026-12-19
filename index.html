@@ -86,6 +86,7 @@
     .field input, .field select { width: 100%; flex: none; }
     .uppercase-input { text-transform: uppercase; }
     button { background: #f97316; color: #fff; border: none; font-weight: 600; cursor: pointer; flex: 0 0 auto; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.secondary { background: #334155; }
     button.sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -536,21 +537,38 @@ NO LIMIT SQUAD
 
       <!-- SKLEPIK / ZAMÓWIENIA -->
       <div class="card tab hidden" id="tab-shop">
-        <h3>Sklepik / sondaż zamówień klubowych</h3>
-        <div class="muted" style="margin-bottom:8px;">Pozycje oznaczone jako <b>sondaż</b> służą do zebrania zapotrzebowania i rozmiarów przed ustaleniem ostatecznej ceny.</div>
+        <h3 style="margin-top:0;">Sklepik / sondaż zamówień klubowych</h3>
+        <div class="muted" style="margin-bottom:10px;">
+          Wybierz produkt, kolor (jeśli dotyczy), rozmiar i ilość, kliknij <b>Dodaj do zamówienia</b>, a po skompletowaniu całości wyślij przyciskiem <b>Zamów</b>. Pozycje oznaczone jako <b>sondaż</b> służą do zebrania zapotrzebowania przed ustaleniem ceny[span_0](start_span)[span_0](end_span).
+        </div>
+
+        <!-- KOSZYK U GÓRY -->
+        <div class="board-box" style="border-style:solid; border-color:#475569; margin-top:0; margin-bottom:14px;">
+          <h4 class="board-title" style="color:#f8fafc;">Twoje bieżące zamówienie</h4>
+          <div id="cart-items-list" class="muted">Koszyk jest pusty. Dodaj pozycje poniżej.</div>
+          <div class="row" style="margin-top:10px; justify-content:space-between;">
+            <div class="muted" id="cart-summary-text">Razem pozycji: 0 (0 szt.)</div>
+            <div class="row" style="gap:8px;">
+              <button type="button" class="secondary sm" id="btn-clear-cart">Wyczyść</button>
+              <button type="button" id="btn-submit-cart" disabled>Zamów</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KONFIGURATOR PRODUKTÓW -->
         <div id="products-list"></div>
 
         <div class="board-box board-only hidden">
           <h4 class="board-title">Zarząd — Dodaj produkt do sklepiku</h4>
           <div class="row">
-            <input id="prod-name" placeholder="Nazwa produktu (np. Bluza kangurka czarna)" />
+            <input id="prod-name" placeholder="Nazwa produktu (np. T-shirt, Bluza kangurka)" />
             <input id="prod-price" type="number" step="0.01" min="0" placeholder="Cena (0 = sondaż)" value="0" />
             <input id="prod-sizes" placeholder="Rozmiary (np. S,M,L,XL,XXL,3XL,4XL lub UNI)" value="S,M,L,XL,XXL,3XL,4XL" />
             <button type="button" id="btn-add-product">Dodaj produkt</button>
           </div>
         </div>
 
-        <h4 style="margin-top:14px;">Moje zgłoszenia / zamówienia</h4>
+        <h4 style="margin-top:16px;">Moje wysłane zgłoszenia / zamówienia</h4>
         <div id="orders-list"></div>
 
         <div class="board-box board-only hidden">
@@ -595,6 +613,8 @@ NO LIMIT SQUAD
     let feeMode = "member";
     let totalFeesAmount = 0;
     let financeBalance = 0;
+    let shopCart = [];
+    let groupedProductsCache = [];
 
     function normalizeRoles(input) {
       const raw = Array.isArray(input)
@@ -984,6 +1004,7 @@ NO LIMIT SQUAD
       await sb.auth.signOut();
       currentRoles = ["member"];
       editingFeeId = null;
+      shopCart = [];
       applyRoleVisibility();
       await refreshSession();
     }
@@ -1474,50 +1495,229 @@ NO LIMIT SQUAD
       return size === "UNI" ? "UNI (rozmiar uniwersalny)" : size;
     }
 
-    async function loadShop() {
-      const { data: products } = await sb.from("merch_products").select("*").eq("is_active", true).order("id", { ascending: true });
-      const prods = products || [];
-      const prodContainer = document.getElementById("products-list");
-      if (!prods.length) {
-        prodContainer.innerHTML = `<div class="muted">Brak aktywnych produktów w sklepiku.</div>`;
-      } else {
-        prodContainer.innerHTML = prods.map(p => {
-          const sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes : ["UNI"];
-          const isSurvey = Number(p.price || 0) <= 0;
-          const priceBadge = isSurvey
-            ? `<span class="badge-survey">sondaż</span>`
-            : `<b>${Number(p.price).toFixed(2)} zł</b>`;
-          return `
-            <div class="row" style="justify-content:space-between; border-bottom:1px solid #334155; padding:10px 0;">
-              <div><b>${escapeHtml(p.name)}</b> — ${priceBadge}</div>
-              <div class="row" style="gap:6px;">
-                <select class="order-size-select" data-product="${p.id}" style="flex:0 0 auto; min-width:110px; padding:8px;">
-                  ${sizes.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(formatSizeOptionLabel(s))}</option>`).join("")}
-                </select>
-                <input type="number" min="1" max="20" value="1" class="order-qty-input" data-product="${p.id}" style="flex:0 0 auto; width:68px; padding:8px;" title="Ilość" />
-                <button type="button" class="order-btn" data-product="${p.id}">${isSurvey ? "Zgłoś" : "Zamów"}</button>
-              </div>
-            </div>
-          `;
-        }).join("");
+    function extractProductGroup(rawName) {
+      const name = String(rawName || "").trim();
+      const lower = name.toLowerCase();
 
-        prodContainer.querySelectorAll(".order-btn").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const pid = btn.dataset.product;
-            const sel = prodContainer.querySelector(`.order-size-select[data-product="${pid}"]`);
-            const qtyEl = prodContainer.querySelector(`.order-qty-input[data-product="${pid}"]`);
-            const size = sel ? sel.value : "UNI";
-            const qty = Math.min(20, Math.max(1, Number(qtyEl?.value || 1)));
-            orderProduct(pid, size, qty);
-          });
+      const colorMatchers = [
+        { re: /\(?\s*czarn[aeyo]?\s*\)?/i, color: "Czarny" },
+        { re: /\(?\s*biał[aeyo]?\s*\)?/i, color: "Biały" }
+      ];
+
+      let detectedColor = null;
+      let cleaned = name;
+      for (const m of colorMatchers) {
+        if (m.re.test(cleaned)) {
+          detectedColor = m.color;
+          cleaned = cleaned.replace(m.re, "").replace(/\(\s*\)/g, "").trim();
+          break;
+        }
+      }
+      cleaned = cleaned.replace(/\s*[-–—]\s*wycena.*$/i, "").replace(/\s*—\s*sondaż.*$/i, "").trim();
+
+      let groupKey = cleaned.toLowerCase();
+      let groupLabel = cleaned || name;
+
+      if (lower.includes("t-shirt") || lower.includes("tshirt") || lower.includes("koszulk")) {
+        groupKey = "t-shirt";
+        groupLabel = "T-shirt";
+      } else if (lower.includes("kangur")) {
+        groupKey = "bluza-kangurka";
+        groupLabel = "Bluza kangurka";
+      } else if (lower.includes("rozpinan")) {
+        groupKey = "bluza-rozpinana";
+        groupLabel = "Bluza rozpinana";
+      } else if (lower.includes("czapk")) {
+        groupKey = "czapka";
+        groupLabel = "Czapka";
+      } else if (lower.includes("kubek")) {
+        groupKey = "kubek";
+        groupLabel = "Kubek";
+      }
+
+      return { groupKey, groupLabel, color: detectedColor };
+    }
+
+    function renderCart() {
+      const listEl = document.getElementById("cart-items-list");
+      const summaryEl = document.getElementById("cart-summary-text");
+      const submitBtn = document.getElementById("btn-submit-cart");
+      if (!listEl || !summaryEl || !submitBtn) return;
+
+      if (!shopCart.length) {
+        listEl.innerHTML = `<div class="muted">Koszyk jest pusty. Dodaj pozycje poniżej.</div>`;
+        summaryEl.textContent = "Razem pozycji: 0 (0 szt.)";
+        submitBtn.disabled = true;
+        return;
+      }
+
+      const totalQty = shopCart.reduce((s, i) => s + Number(i.quantity || 1), 0);
+      listEl.innerHTML = `<div class="table-wrap"><table>
+        <tr><th>Produkt</th><th>Kolor</th><th>Rozmiar</th><th>Ilość</th><th></th></tr>
+        ${shopCart.map((item, idx) => `
+          <tr>
+            <td><b>${escapeHtml(item.baseName)}</b> ${item.isSurvey ? `<span class="badge-survey">sondaż</span>` : ""}</td>
+            <td>${escapeHtml(item.color || "Standard")}</td>
+            <td>${escapeHtml(item.size)}</td>
+            <td><b>${item.quantity}</b></td>
+            <td style="text-align:right;">
+              <button type="button" class="sm secondary cart-remove-btn" data-idx="${idx}">Usuń</button>
+            </td>
+          </tr>
+        `).join("")}
+      </table></div>`;
+
+      summaryEl.textContent = `Razem pozycji: ${shopCart.length} (${totalQty} szt.)`;
+      submitBtn.disabled = false;
+
+      listEl.querySelectorAll(".cart-remove-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.idx);
+          shopCart.splice(idx, 1);
+          renderCart();
+        });
+      });
+    }
+
+    function addToCart(groupKey) {
+      const group = groupedProductsCache.find(g => g.groupKey === groupKey);
+      if (!group) return;
+
+      const colorSel = document.querySelector(`.shop-color-select[data-group="${groupKey}"]`);
+      const sizeSel = document.querySelector(`.shop-size-select[data-group="${groupKey}"]`);
+      const qtyInp = document.querySelector(`.shop-qty-input[data-group="${groupKey}"]`);
+
+      const selectedColor = colorSel ? colorSel.value : (group.colors[0] || "Standard");
+      const size = sizeSel ? sizeSel.value : (group.sizes[0] || "UNI");
+      const quantity = Math.min(20, Math.max(1, Number(qtyInp?.value || 1)));
+
+      const variant = group.variants.find(v => (v.color || "Standard") === selectedColor) || group.variants[0];
+      if (!variant) return alert("Brak wariantu produktu.");
+
+      const existing = shopCart.find(
+        i => i.productId === variant.id && i.size === size && (i.color || "Standard") === selectedColor
+      );
+      if (existing) {
+        existing.quantity = Math.min(20, existing.quantity + quantity);
+      } else {
+        shopCart.push({
+          productId: variant.id,
+          baseName: group.groupLabel,
+          color: selectedColor,
+          size,
+          quantity,
+          isSurvey: Number(variant.price || 0) <= 0,
+          price: Number(variant.price || 0)
         });
       }
+
+      renderCart();
+    }
+
+    async function submitCartOrder() {
+      if (!shopCart.length) return;
+      if (!currentUser) return alert("Musisz być zalogowany.");
+
+      const batchCode = "ZAM-" + Math.floor(1000 + Math.random() * 9000);
+      const rowsToInsert = shopCart.map(item => ({
+        user_id: currentUser.id,
+        product_id: item.productId,
+        size: item.color && item.color !== "Standard" ? `${item.size} (${item.color})` : item.size,
+        quantity: item.quantity,
+        transfer_code: batchCode
+      }));
+
+      const { error } = await sb.from("merch_orders").insert(rowsToInsert);
+      if (error) return alert("Błąd wysyłania zamówienia: " + error.message);
+
+      shopCart = [];
+      renderCart();
+      await loadShop();
+      alert(`Zamówienie wysłane! Kod: ${batchCode}`);
+    }
+
+    async function loadShop() {
+      const { data: products } = await sb
+        .from("merch_products")
+        .select("*")
+        .eq("is_active", true)
+        .order("id", { ascending: true });
+
+      const prods = products || [];
+      const groupsMap = new Map();
+
+      for (const p of prods) {
+        const meta = extractProductGroup(p.name);
+        const sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes : ["UNI"];
+        const isClothing = !meta.groupKey.includes("czapk") && !meta.groupKey.includes("kubek");
+        const normalizedSizes = isClothing
+          ? [...new Set([...sizes, "S", "M", "L", "XL", "XXL", "3XL", "4XL"].filter(s => sizes.includes(s) || s !== "UNI"))]
+          : ["UNI"];
+
+        const color = meta.color || "Standard";
+        const current = groupsMap.get(meta.groupKey) || {
+          groupKey: meta.groupKey,
+          groupLabel: meta.groupLabel,
+          colors: [],
+          sizes: normalizedSizes.length ? normalizedSizes : ["UNI"],
+          variants: [],
+          hasSurvey: false
+        };
+
+        if (!current.colors.includes(color)) current.colors.push(color);
+        if (Number(p.price || 0) <= 0) current.hasSurvey = true;
+        current.variants.push({ ...p, color });
+        groupsMap.set(meta.groupKey, current);
+      }
+
+      groupedProductsCache = [...groupsMap.values()];
+      const prodContainer = document.getElementById("products-list");
+
+      if (!groupedProductsCache.length) {
+        prodContainer.innerHTML = `<div class="muted">Brak aktywnych produktów w sklepiku.</div>`;
+      } else {
+        prodContainer.innerHTML = `<div class="table-wrap"><table>
+          <tr><th>Produkt</th><th>Kolor</th><th>Rozmiar</th><th>Ilość</th><th></th></tr>
+          ${groupedProductsCache.map(g => {
+            const hasMultipleColors = g.colors.length > 1 || (g.colors.length === 1 && g.colors[0] !== "Standard");
+            const colorControl = hasMultipleColors
+              ? `<select class="shop-color-select" data-group="${g.groupKey}" style="min-width:110px; padding:8px;">
+                   ${g.colors.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("")}
+                 </select>`
+              : `<span class="muted">Standard</span>`;
+
+            const sizeControl = `<select class="shop-size-select" data-group="${g.groupKey}" style="min-width:120px; padding:8px;">
+              ${g.sizes.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(formatSizeOptionLabel(s))}</option>`).join("")}
+            </select>`;
+
+            return `
+              <tr>
+                <td><b>${escapeHtml(g.groupLabel)}</b> ${g.hasSurvey ? `<span class="badge-survey">sondaż</span>` : ""}</td>
+                <td>${colorControl}</td>
+                <td>${sizeControl}</td>
+                <td style="width:80px;">
+                  <input type="number" min="1" max="20" value="1" class="shop-qty-input" data-group="${g.groupKey}" style="width:68px; padding:8px;" />
+                </td>
+                <td style="text-align:right; white-space:nowrap;">
+                  <button type="button" class="sm add-to-cart-btn" data-group="${g.groupKey}">Dodaj do zamówienia</button>
+                </td>
+              </tr>
+            `;
+          }).join("")}
+        </table></div>`;
+
+        prodContainer.querySelectorAll(".add-to-cart-btn").forEach(btn => {
+          btn.addEventListener("click", () => addToCart(btn.dataset.group));
+        });
+      }
+
+      renderCart();
 
       const { data: orders } = await sb.from("merch_orders").select("*, merch_products(name)").order("created_at", { ascending: false });
       const ords = orders || [];
       document.getElementById("orders-list").innerHTML = ords.length
-        ? ords.map(o => `<div class="muted">• ${escapeHtml(o.merch_products?.name || "Produkt")} — rozmiar: <b>${escapeHtml(o.size)}</b>, ilość: <b>${o.quantity}</b> (status: ${escapeHtml(o.status)})</div>`).join("")
-        : `<div class="muted">Nie masz jeszcze zgłoszeń ani zamówień.</div>`;
+        ? ords.map(o => `<div class="muted">• ${escapeHtml(o.merch_products?.name || "Produkt")} — <b>${escapeHtml(o.size)}</b>, ilość: <b>${o.quantity}</b> (kod: ${escapeHtml(o.transfer_code || "-")}, status: ${escapeHtml(o.status)})</div>`).join("")
+        : `<div class="muted">Nie masz jeszcze wysłanych zgłoszeń ani zamówień.</div>`;
 
       await loadAdminOrders();
     }
@@ -1551,7 +1751,8 @@ NO LIMIT SQUAD
 
       const map = new Map();
       for (const o of activeRows) {
-        const productName = o.merch_products?.name || "Produkt";
+        const meta = extractProductGroup(o.merch_products?.name || "Produkt");
+        const productName = meta.groupLabel;
         const size = o.size || "UNI";
         const key = `${productName}|||${size}`;
         const cur = map.get(key) || { productName, size, totalQty: 0, entriesCount: 0 };
@@ -1565,7 +1766,7 @@ NO LIMIT SQUAD
       );
 
       box.innerHTML = `<div class="table-wrap"><table>
-        <tr><th>Produkt</th><th>Rozmiar</th><th>Łącznie sztuk</th><th>Liczba zgłoszeń</th></tr>
+        <tr><th>Produkt</th><th>Rozmiar / Kolor</th><th>Łącznie sztuk</th><th>Liczba zgłoszeń</th></tr>
         ${summary.map(item => `
           <tr>
             <td><b>${escapeHtml(item.productName)}</b></td>
@@ -1631,19 +1832,6 @@ NO LIMIT SQUAD
       await loadShop();
     }
 
-    async function orderProduct(productId, size, quantity = 1) {
-      const { error } = await sb.from("merch_orders").insert({
-        user_id: currentUser.id,
-        product_id: productId,
-        size,
-        quantity,
-        transfer_code: "SONDAZ-" + Math.floor(1000 + Math.random() * 9000)
-      });
-      if (error) return alert("Błąd zapisu zgłoszenia: " + error.message);
-      alert(`Zgłoszenie zapisane (${size}, x${quantity})!`);
-      await loadShop();
-    }
-
     document.addEventListener("click", closeAllDotsMenus);
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -1660,6 +1848,8 @@ NO LIMIT SQUAD
       document.getElementById("btn-add-event")?.addEventListener("click", addEvent);
       document.getElementById("btn-add-poll")?.addEventListener("click", addPoll);
       document.getElementById("btn-add-product")?.addEventListener("click", addProduct);
+      document.getElementById("btn-clear-cart")?.addEventListener("click", () => { shopCart = []; renderCart(); });
+      document.getElementById("btn-submit-cart")?.addEventListener("click", submitCartOrder);
       bindUppercaseInputs(document);
       ["fee-start-month", "fee-start-year", "fee-months-count"].forEach(id => {
         document.getElementById(id)?.addEventListener("change", updateFeePeriodPreview);
