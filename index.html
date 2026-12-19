@@ -539,7 +539,7 @@ NO LIMIT SQUAD
       <div class="card tab hidden" id="tab-shop">
         <h3 style="margin-top:0;">Sklepik / sondaż zamówień klubowych</h3>
         <div class="muted" style="margin-bottom:10px;">
-          Wybierz produkt, kolor (jeśli dotyczy), rozmiar i ilość, kliknij <b>Dodaj do zamówienia</b>, a po skompletowaniu całości wyślij przyciskiem <b>Zamów</b>. Pozycje oznaczone jako <b>sondaż</b> służą do zebrania zapotrzebowania przed ustaleniem ceny.
+          Wybierz produkt, kolor (jeśli dotyczy), rozmiar, <b>ksywkę na nadruk</b> (wymagana dla T-shirtów i bluz — możesz wpisać ksywkę innej osoby) oraz ilość, kliknij <b>Dodaj do zamówienia</b>, a po skompletowaniu całości wyślij przyciskiem <b>Zamów</b>. Pozycje oznaczone jako <b>sondaż</b> służą do zebrania zapotrzebowania przed ustaleniem ceny.
         </div>
 
         <div class="board-box" style="border-style:solid; border-color:#475569; margin-top:0; margin-bottom:14px;">
@@ -1661,6 +1661,10 @@ NO LIMIT SQUAD
       return size === "UNI" ? "UNI (rozmiar uniwersalny)" : size;
     }
 
+    function isNicknameRequiredGroup(groupKey) {
+      return ["t-shirt", "bluza-kangurka", "bluza-rozpinana"].includes(groupKey);
+    }
+
     function extractProductGroup(rawName) {
       const name = String(rawName || "").trim();
       const lower = name.toLowerCase();
@@ -1719,12 +1723,13 @@ NO LIMIT SQUAD
 
       const totalQty = shopCart.reduce((s, i) => s + Number(i.quantity || 1), 0);
       listEl.innerHTML = `<div class="table-wrap"><table>
-        <tr><th>Produkt</th><th>Kolor</th><th>Rozmiar</th><th>Ilość</th><th></th></tr>
+        <tr><th>Produkt</th><th>Kolor</th><th>Rozmiar</th><th>Ksywka</th><th>Ilość</th><th></th></tr>
         ${shopCart.map((item, idx) => `
           <tr>
             <td><b>${escapeHtml(item.baseName)}</b> ${item.isSurvey ? `<span class="badge-survey">sondaż</span>` : ""}</td>
             <td>${escapeHtml(item.color || "Standard")}</td>
             <td>${escapeHtml(item.size)}</td>
+            <td>${item.nickname ? `<b>${escapeHtml(item.nickname)}</b>` : `<span class="muted">—</span>`}</td>
             <td><b>${item.quantity}</b></td>
             <td style="text-align:right;">
               <button type="button" class="sm secondary cart-remove-btn" data-idx="${idx}">Usuń</button>
@@ -1752,16 +1757,28 @@ NO LIMIT SQUAD
       const colorSel = document.querySelector(`.shop-color-select[data-group="${groupKey}"]`);
       const sizeSel = document.querySelector(`.shop-size-select[data-group="${groupKey}"]`);
       const qtyInp = document.querySelector(`.shop-qty-input[data-group="${groupKey}"]`);
+      const nickInp = document.querySelector(`.shop-nick-input[data-group="${groupKey}"]`);
 
       const selectedColor = colorSel ? colorSel.value : (group.colors[0] || "Standard");
       const size = sizeSel ? sizeSel.value : (group.sizes[0] || "UNI");
       const quantity = Math.min(20, Math.max(1, Number(qtyInp?.value || 1)));
+      const needsNick = isNicknameRequiredGroup(groupKey);
+      const nickname = nickInp ? nickInp.value.trim().toUpperCase() : "";
+
+      if (needsNick && !nickname) {
+        nickInp?.focus();
+        return alert("Podaj ksywkę, która ma znaleźć się na nadruku (np. dla siebie lub osoby, dla której zamawiasz).");
+      }
 
       const variant = group.variants.find(v => (v.color || "Standard") === selectedColor) || group.variants[0];
       if (!variant) return alert("Brak wariantu produktu.");
 
       const existing = shopCart.find(
-        i => i.productId === variant.id && i.size === size && (i.color || "Standard") === selectedColor
+        i =>
+          i.productId === variant.id &&
+          i.size === size &&
+          (i.color || "Standard") === selectedColor &&
+          (i.nickname || "") === nickname
       );
       if (existing) {
         existing.quantity = Math.min(20, existing.quantity + quantity);
@@ -1771,6 +1788,7 @@ NO LIMIT SQUAD
           baseName: group.groupLabel,
           color: selectedColor,
           size,
+          nickname,
           quantity,
           isSurvey: Number(variant.price || 0) <= 0,
           price: Number(variant.price || 0)
@@ -1785,13 +1803,17 @@ NO LIMIT SQUAD
       if (!currentUser) return alert("Musisz być zalogowany.");
 
       const batchCode = "ZAM-" + Math.floor(1000 + Math.random() * 9000);
-      const rowsToInsert = shopCart.map(item => ({
-        user_id: currentUser.id,
-        product_id: item.productId,
-        size: item.color && item.color !== "Standard" ? `${item.size} (${item.color})` : item.size,
-        quantity: item.quantity,
-        transfer_code: batchCode
-      }));
+      const rowsToInsert = shopCart.map(item => {
+        const baseSize = item.color && item.color !== "Standard" ? `${item.size} (${item.color})` : item.size;
+        const sizeWithNick = item.nickname ? `${baseSize} • ksywka: ${item.nickname}` : baseSize;
+        return {
+          user_id: currentUser.id,
+          product_id: item.productId,
+          size: sizeWithNick,
+          quantity: item.quantity,
+          transfer_code: batchCode
+        };
+      });
 
       const { error } = await sb.from("merch_orders").insert(rowsToInsert);
       if (error) return alert("Błąd wysyłania zamówienia: " + error.message);
@@ -1842,8 +1864,9 @@ NO LIMIT SQUAD
       if (!groupedProductsCache.length) {
         prodContainer.innerHTML = `<div class="muted">Brak aktywnych produktów w sklepiku.</div>`;
       } else {
+        const defaultNick = (publicMembersCache.find(m => m.id === currentUser?.id)?.nickname || "").toUpperCase();
         prodContainer.innerHTML = `<div class="table-wrap"><table>
-          <tr><th>Produkt</th><th>Kolor</th><th>Rozmiar</th><th>Ilość</th><th></th></tr>
+          <tr><th>Produkt</th><th>Kolor</th><th>Rozmiar</th><th>Ksywka na nadruk</th><th>Ilość</th><th></th></tr>
           ${groupedProductsCache.map(g => {
             const hasMultipleColors = g.colors.length > 1 || (g.colors.length === 1 && g.colors[0] !== "Standard");
             const colorControl = hasMultipleColors
@@ -1856,11 +1879,17 @@ NO LIMIT SQUAD
               ${g.sizes.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(formatSizeOptionLabel(s))}</option>`).join("")}
             </select>`;
 
+            const needsNick = isNicknameRequiredGroup(g.groupKey);
+            const nickControl = needsNick
+              ? `<input type="text" maxlength="24" value="${escapeHtml(defaultNick)}" placeholder="KSYWKA *" class="shop-nick-input uppercase-input" data-group="${g.groupKey}" style="min-width:125px; padding:8px;" />`
+              : `<span class="muted">Nie dotyczy</span>`;
+
             return `
               <tr>
                 <td><b>${escapeHtml(g.groupLabel)}</b> ${g.hasSurvey ? `<span class="badge-survey">sondaż</span>` : ""}</td>
                 <td>${colorControl}</td>
                 <td>${sizeControl}</td>
+                <td>${nickControl}</td>
                 <td style="width:80px;">
                   <input type="number" min="1" max="20" value="1" class="shop-qty-input" data-group="${g.groupKey}" style="width:68px; padding:8px;" />
                 </td>
@@ -1875,6 +1904,7 @@ NO LIMIT SQUAD
         prodContainer.querySelectorAll(".add-to-cart-btn").forEach(btn => {
           btn.addEventListener("click", () => addToCart(btn.dataset.group));
         });
+        bindUppercaseInputs(prodContainer);
       }
 
       renderCart();
@@ -1932,7 +1962,7 @@ NO LIMIT SQUAD
       );
 
       box.innerHTML = `<div class="table-wrap"><table>
-        <tr><th>Produkt</th><th>Rozmiar / Kolor</th><th>Łącznie sztuk</th><th>Liczba zgłoszeń</th></tr>
+        <tr><th>Produkt</th><th>Rozmiar / Kolor / Ksywka</th><th>Łącznie sztuk</th><th>Liczba zgłoszeń</th></tr>
         ${summary.map(item => `
           <tr>
             <td><b>${escapeHtml(item.productName)}</b></td>
@@ -1968,7 +1998,7 @@ NO LIMIT SQUAD
       }
 
       const statuses = ["pending", "paid", "shipped", "completed", "cancelled"];
-      box.innerHTML = `<div class="table-wrap"><table><tr><th>Członek</th><th>Produkt</th><th>Rozmiar / Ilość</th><th>Kod</th><th>Status</th></tr>${rows.map(o => {
+      box.innerHTML = `<div class="table-wrap"><table><tr><th>Członek</th><th>Produkt</th><th>Rozmiar / Ksywka / Ilość</th><th>Kod</th><th>Status</th></tr>${rows.map(o => {
         const memberLabel = o.profiles?.full_name || o.user_id;
         const nick = o.profiles?.nickname ? ` ("${String(o.profiles.nickname).toUpperCase()}")` : "";
         return `
