@@ -35,6 +35,8 @@
     .board-box { background: rgba(23, 32, 51, 0.94); border: 1px dashed #f97316; border-radius: 10px; padding: 14px; margin-top: 14px; }
     .board-title { margin: 0 0 10px; color: #fb923c; font-size: 15px; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; color: #cbd5e1; }
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .stat-box { background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 10px; padding: 12px; }
     .stat-label { color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -108,6 +110,7 @@
         <button type="button" class="secondary" data-tab="rides">Jazdy i wydarzenia</button>
         <button type="button" class="secondary" data-tab="polls">Głosowania</button>
         <button type="button" class="secondary" data-tab="shop">Zamówienia</button>
+        <button type="button" class="secondary board-only hidden" data-tab="fees">Składki (Zarząd)</button>
         <button type="button" class="secondary board-only hidden" data-tab="members">Członkowie i role</button>
       </div>
 
@@ -152,18 +155,66 @@
 
         <h3>Moje składki członkowskie — historia</h3>
         <div id="fees-list"></div>
+      </div>
 
-        <div class="board-box board-only hidden">
-          <h4 class="board-title">Zarząd / Skarbnik — Zarejestruj składkę członkowską</h4>
-          <div class="row">
-            <select id="fee-member" style="min-width:210px;"></select>
-            <input id="fee-period" placeholder="Okres (np. 2026-12 lub 2027-Q1)" style="width:190px;" />
-            <input id="fee-amount" type="number" step="0.01" min="0.01" placeholder="Kwota (zł)" style="width:130px;" />
+      <!-- SKŁADKI (ZAKŁADKA ZARZĄDU) -->
+      <div class="card tab hidden board-only" id="tab-fees">
+        <h3 style="margin-top:0;">Dodawanie składek członkowskich (Zarząd / Skarbnik)</h3>
+        <div class="row" style="margin-bottom:10px;">
+          <div class="field" style="flex:1; min-width:220px;">
+            <label for="fee-member">Członek</label>
+            <select id="fee-member"></select>
+          </div>
+          <div class="field">
+            <label for="fee-date">Data opłacenia</label>
             <input id="fee-date" type="date" />
-            <input id="fee-ref" placeholder="Tytuł / nr przelewu" style="flex:1; min-width:160px;" />
-            <button type="button" id="btn-add-fee">Dodaj składkę</button>
+          </div>
+          <div class="field">
+            <label for="fee-start-month">Miesiąc od którego zapłacono</label>
+            <select id="fee-start-month">
+              <option value="1">01 — Styczeń</option>
+              <option value="2">02 — Luty</option>
+              <option value="3">03 — Marzec</option>
+              <option value="4">04 — Kwiecień</option>
+              <option value="5">05 — Maj</option>
+              <option value="6">06 — Czerwiec</option>
+              <option value="7">07 — Lipiec</option>
+              <option value="8">08 — Sierpień</option>
+              <option value="9">09 — Wrzesień</option>
+              <option value="10">10 — Październik</option>
+              <option value="11">11 — Listopad</option>
+              <option value="12">12 — Grudzień</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fee-start-year">Rok</label>
+            <input id="fee-start-year" type="number" min="2020" max="2040" style="width:105px;" />
+          </div>
+          <div class="field">
+            <label for="fee-months-count">Na ile miesięcy (max 24)</label>
+            <select id="fee-months-count"></select>
           </div>
         </div>
+
+        <div class="row" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="fee-amount">Kwota łączna (zł)</label>
+            <input id="fee-amount" type="number" step="0.01" min="0.01" placeholder="np. 120.00" style="width:140px;" />
+          </div>
+          <div class="field" style="flex:1; min-width:200px;">
+            <label for="fee-ref">Tytuł / nr przelewu (opcjonalnie)</label>
+            <input id="fee-ref" placeholder="np. Składka przelew / gotówka" />
+          </div>
+          <div class="field" style="align-self:flex-end;">
+            <button type="button" id="btn-add-fee">Zapisz składkę</button>
+          </div>
+        </div>
+
+        <div class="muted" id="fee-period-preview">Okres: —</div>
+
+        <hr style="border-color:#334155; margin:16px 0;" />
+        <h4>Ostatnio zarejestrowane składki w klubie</h4>
+        <div id="admin-fees-list"></div>
       </div>
 
       <!-- JAZDY I WYDARZENIA -->
@@ -264,19 +315,56 @@
         el.classList.toggle("hidden", !canManage);
       });
       if (!canManage) {
-        const membersTab = document.getElementById("tab-members");
-        if (membersTab && !membersTab.classList.contains("hidden")) {
+        const boardTabs = ["tab-fees", "tab-members"];
+        if (boardTabs.some(id => !document.getElementById(id)?.classList.contains("hidden"))) {
           showTab("finance");
         }
       }
     }
 
-    function setDefaultDates() {
-      const today = new Date().toISOString().slice(0, 10);
+    function initFeeFormDefaults() {
+      const today = new Date();
+      const isoToday = today.toISOString().slice(0, 10);
       const finDate = document.getElementById("fin-date");
       const feeDate = document.getElementById("fee-date");
-      if (finDate && !finDate.value) finDate.value = today;
-      if (feeDate && !feeDate.value) feeDate.value = today;
+      const startMonth = document.getElementById("fee-start-month");
+      const startYear = document.getElementById("fee-start-year");
+      const monthsSelect = document.getElementById("fee-months-count");
+
+      if (finDate && !finDate.value) finDate.value = isoToday;
+      if (feeDate && !feeDate.value) feeDate.value = isoToday;
+      if (startMonth && !startMonth.value) startMonth.value = String(today.getMonth() + 1);
+      if (startYear && !startYear.value) startYear.value = String(today.getFullYear());
+
+      if (monthsSelect && monthsSelect.options.length === 0) {
+        for (let i = 1; i <= 24; i++) {
+          const opt = document.createElement("option");
+          opt.value = String(i);
+          opt.textContent = i === 1 ? "1 miesiąc" : `${i} mies.`;
+          monthsSelect.appendChild(opt);
+        }
+      }
+      updateFeePeriodPreview();
+    }
+
+    function getFeePeriodDetails() {
+      const month = Number(document.getElementById("fee-start-month")?.value || 1);
+      const year = Number(document.getElementById("fee-start-year")?.value || new Date().getFullYear());
+      const count = Math.min(24, Math.max(1, Number(document.getElementById("fee-months-count")?.value || 1)));
+
+      const startYM = `${year}-${String(month).padStart(2, "0")}`;
+      const endDateObj = new Date(year, month - 1 + count, 0);
+      const endYM = `${endDateObj.getFullYear()}-${String(endDateObj.getMonth() + 1).padStart(2, "0")}`;
+      const periodLabel = count === 1 ? startYM : `${startYM}..${endYM}`;
+
+      return { month, year, count, startYM, endYM, endDateObj, periodLabel };
+    }
+
+    function updateFeePeriodPreview() {
+      const preview = document.getElementById("fee-period-preview");
+      if (!preview) return;
+      const d = getFeePeriodDetails();
+      preview.textContent = `Okres: ${d.periodLabel} • Opłacone do: ${formatDatePl(d.endDateObj)} (${d.count} mies.)`;
     }
 
     function switchAuth(mode) {
@@ -294,7 +382,7 @@
     }
 
     function showTab(name) {
-      if (name === "members" && !isBoardRole(currentRole)) return;
+      if ((name === "members" || name === "fees") && !isBoardRole(currentRole)) return;
       document.querySelectorAll(".tab").forEach(el => el.classList.add("hidden"));
       const target = document.getElementById("tab-" + name);
       if (target) target.classList.remove("hidden");
@@ -371,7 +459,7 @@
       appPanel.classList.remove("hidden");
       logoutBtn.classList.remove("hidden");
 
-      setDefaultDates();
+      initFeeFormDefaults();
       applyRoleVisibility();
       await loadAll();
     }
@@ -457,6 +545,8 @@
 
     function parsePeriodEndDate(periodLabel, paidDate) {
       const clean = (periodLabel || "").trim();
+      const range = clean.match(/^(\d{4})[-/.](\d{1,2})\.\.(\d{4})[-/.](\d{1,2})$/);
+      if (range) return new Date(Number(range[3]), Number(range[4]), 0);
       const ym = clean.match(/^(\d{4})[-/.](\d{1,2})$/);
       if (ym) return new Date(Number(ym[1]), Number(ym[2]), 0);
       const qm = clean.match(/^(\d{4})[-_\s]?Q([1-4])$/i);
@@ -540,6 +630,16 @@
             `<tr><td>${r.period_label || "-"}</td><td>${r.paid_date}</td><td>${Number(r.amount).toFixed(2)} zł</td><td>${r.payment_ref || "-"}</td></tr>`
           ).join("")}</table>`
         : `<div class="muted">Brak zarejestrowanych składek na Twoim koncie.</div>`;
+
+      const adminFeesBox = document.getElementById("admin-fees-list");
+      if (adminFeesBox && isBoardRole(currentRole)) {
+        const nameById = new Map(membersCache.map(m => [m.id, m.full_name || m.email || m.id]));
+        adminFeesBox.innerHTML = rows.length
+          ? `<table><tr><th>Członek</th><th>Okres</th><th>Data wpłaty</th><th>Kwota</th><th>Tytuł</th></tr>${rows.slice(0, 30).map(r =>
+              `<tr><td>${nameById.get(r.member_id) || r.member_id}</td><td>${r.period_label || "-"}</td><td>${r.paid_date}</td><td>${Number(r.amount).toFixed(2)} zł</td><td>${r.payment_ref || "-"}</td></tr>`
+            ).join("")}</table>`
+          : `<div class="muted">Brak zarejestrowanych składek.</div>`;
+      }
     }
 
     async function addFinanceEntry() {
@@ -564,24 +664,32 @@
     async function addFee() {
       if (!isBoardRole(currentRole)) return alert("Brak uprawnień zarządu/skarbnika.");
       const member_id = document.getElementById("fee-member").value;
-      const period_label = document.getElementById("fee-period").value.trim();
-      const amount = Number(document.getElementById("fee-amount").value);
       const paid_date = document.getElementById("fee-date").value;
+      const amount = Number(document.getElementById("fee-amount").value);
       const payment_ref = document.getElementById("fee-ref").value.trim();
-      if (!member_id || !period_label || !amount || amount <= 0 || !paid_date) {
-        return alert("Wybierz członka oraz uzupełnij okres, kwotę i datę.");
+      const periodDetails = getFeePeriodDetails();
+
+      if (!member_id || !paid_date || !amount || amount <= 0) {
+        return alert("Wybierz członka oraz uzupełnij datę opłacenia i kwotę.");
       }
 
+      const refText = payment_ref
+        ? `${payment_ref} (${periodDetails.count} mies.)`
+        : `${periodDetails.count} mies.`;
+
       const { error } = await sb.from("membership_fees").insert({
-        member_id, period_label, amount, paid_date, payment_ref: payment_ref || null
+        member_id,
+        period_label: periodDetails.periodLabel,
+        amount,
+        paid_date,
+        payment_ref: refText
       });
       if (error) return alert("Błąd zapisu składki: " + error.message);
 
-      document.getElementById("fee-period").value = "";
       document.getElementById("fee-amount").value = "";
       document.getElementById("fee-ref").value = "";
       await loadFees();
-      alert("Składka zarejestrowana.");
+      alert(`Składka zarejestrowana (${periodDetails.periodLabel}).`);
     }
 
     async function addRide() {
@@ -803,6 +911,10 @@
       document.getElementById("btn-add-event")?.addEventListener("click", addEvent);
       document.getElementById("btn-add-poll")?.addEventListener("click", addPoll);
       document.getElementById("btn-add-product")?.addEventListener("click", addProduct);
+      ["fee-start-month", "fee-start-year", "fee-months-count"].forEach(id => {
+        document.getElementById(id)?.addEventListener("change", updateFeePeriodPreview);
+        document.getElementById(id)?.addEventListener("input", updateFeePeriodPreview);
+      });
       document.querySelectorAll("[data-tab]").forEach(btn => {
         btn.addEventListener("click", () => showTab(btn.dataset.tab));
       });
