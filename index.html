@@ -71,6 +71,7 @@
       max-width: 100%;
     }
     input, select { background: #0f172a; color: #f8fafc; min-width: 0; flex: 1 1 180px; }
+    input[type="checkbox"] { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: #f97316; }
     .field input, .field select { width: 100%; flex: none; }
     .uppercase-input { text-transform: uppercase; }
     button { background: #f97316; color: #fff; border: none; font-weight: 600; cursor: pointer; flex: 0 0 auto; }
@@ -84,6 +85,30 @@
     table { width: 100%; border-collapse: collapse; margin-top: 8px; min-width: 560px; }
     th, td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; font-size: 13px; vertical-align: middle; }
     h1 { font-size: 24px; }
+
+    /* Regulamin */
+    .rules-box {
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 12px;
+      max-height: 240px;
+      overflow-y: auto;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      margin: 8px 0 10px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: #f8fafc;
+      cursor: pointer;
+    }
 
     /* Menu trzech kropeczek */
     .action-cell { position: relative; width: 48px; text-align: right; white-space: nowrap; }
@@ -197,9 +222,132 @@
         <div class="row" style="margin-bottom:8px;">
           <input id="reg-email" type="email" placeholder="E-mail *" required />
           <input id="reg-password" type="password" minlength="6" placeholder="Hasło (min. 6 znaków) *" required />
+        </div>
+
+        <div class="rules-box" id="club-rules-text">REGULAMIN DZIAŁALNOŚCI STOWARZYSZENIA ZWYKŁEGO
+NO LIMIT SQUAD
+
+§1. Postanowienia ogólne
+1. Stowarzyszenie zwykłe nosi nazwę No Limit Squad, zwane dalej „Stowarzyszeniem”.
+2. Stowarzyszenie działa na podstawie ustawy z dnia 7 kwietnia 1989 r. – Prawo o stowarzyszeniach oraz na podstawie niniejszego Regulaminu.
+3. Stowarzyszenie ma charakter niezarobkowy i jest dobrowolnym, samorządnym, trwałym zrzeszeniem nieposiadającym osobowości prawnej.
+4. Terenem działania Stowarzyszenia jest Rzeczpospolita Polska.
+5. Siedzibą Stowarzyszenia jest Dębie 51, 42-110 Popów.
+
+§2. Cele Stowarzyszenia
+1. Celem Stowarzyszenia jest:
+   1. Integracja motocyklistów i rozwijanie pasji motocyklowej.
+   2. Organizowanie wspólnych przejazdów, spotkań i wydarzeń motocyklowych.
+   3. Promowanie bezpiecznej i odpowiedzialnej jazdy motocyklem.
+   4. Budowanie pozytywnego wizerunku motocyklistów.
+   5. Wspieranie inicjatyw społecznych i charytatywnych.
+2. Stowarzyszenie realizuje swoje cele poprzez:
+   1. Prowadzenie działalności edukacyjnej i informacyjnej w zakresie bezpieczeństwa ruchu drogowego oraz zasad odpowiedzialnej jazdy.
+   2. Współpracę z innymi stowarzyszeniami, klubami motocyklowymi oraz motoryzacyjnymi, instytucjami publicznymi oraz organizacjami społecznymi.
+   3. Organizowanie i wspieranie akcji charytatywnych, społecznych oraz wydarzeń o charakterze dobroczynnym.
+   4. Promowanie kultury motocyklowej oraz pozytywnego wizerunku motocyklistów.
+   5. Prowadzenie działalności informacyjnej za pośrednictwem mediów społecznościowych oraz innych środków przekazu.
+   6. Podejmowanie innych działań zgodnych z celami statutowymi Stowarzyszenia.
+   7. Organizowanie spotkań członków.
+
+§3. Członkostwo
+1. Członkiem Stowarzyszenia może zostać osoba fizyczna posiadająca pełną zdolność do czynności prawnych i niepozbawiona praw publicznych.
+2. Osoba ubiegająca się o członkostwo zgłasza chęć przystąpienia do Stowarzyszenia osobiście lub za pośrednictwem obecnego członka Stowarzyszenia. O przyjęciu w poczet członków decyduje Zarząd w drodze uchwały po rozpatrzeniu zgłoszenia.
+3. Członkostwo ustaje na skutek:
+   1. dobrowolnej rezygnacji,
+   2. wykluczenia uchwałą Zarządu,
+   3. zalegania ze składkami powyżej 3 miesięcy.
+
+§3a. Skutki wykluczenia członka
+1. W przypadku wykluczenia członka ze Stowarzyszenia na podstawie uchwały Zarządu, osoba wykluczona zobowiązana jest do niezwłocznego zwrotu wszelkich rzeczy, ubrań, oznaczeń, emblematów, naszywek, kamizelek, gadżetów oraz innych przedmiotów zawierających nazwę, logo, barwy lub inne oznaczenia identyfikujące Stowarzyszenie.
+2. Zwrot, o którym mowa w ust. 1, powinien nastąpić w terminie 7 dni od dnia doręczenia informacji o wykluczeniu, chyba że Zarząd postanowi inaczej.
+3. Rzeczy i przedmioty, o których mowa w ust. 1, po ich zwrocie przechodzą do dyspozycji Stowarzyszenia i nie podlegają zwrotowi osobie wykluczonej ani rozliczeniu finansowemu.
+4. W przypadku wykluczenia członka, wszelkie wpłacone przez niego składki członkowskie, opłaty, darowizny, koszty zakupu ubrań, gadżetów, oznaczeń lub innych rzeczy związanych z przynależnością do Stowarzyszenia nie podlegają zwrotowi.
+5. Osoba wykluczona traci z dniem podjęcia uchwały o wykluczeniu prawo do posługiwania się nazwą, logo, barwami oraz innymi oznaczeniami identyfikującymi Stowarzyszenie.
+6. Od uchwały Zarządu o wykluczeniu przysługuje odwołanie do Zebrania Członków w terminie 14 dni od doręczenia uchwały. Uchwała Zebrania Członków jest ostateczna.
+
+§4. Prawa i obowiązki członków
+1. Członek ma prawo uczestniczyć w działalności Stowarzyszenia i zgłaszać wnioski.
+2. Członek zobowiązany jest do przestrzegania regulaminu i dbania o dobre imię Stowarzyszenia.
+
+§5. Składki członkowskie
+1. Składka członkowska wynosi 15 zł miesięcznie.
+2. Środki przeznaczane są na realizację celów Stowarzyszenia.
+3. Ewidencję składek prowadzi Skarbnik.
+4. Stowarzyszenie uzyskuje środki na działalność z:
+   1. Składek członkowskich,
+   2. Darowizn,
+   3. Spadków,
+   4. Zapisów,
+   5. Dochodów z majątku,
+   6. Ofiarności publicznej.
+
+§6. Władze Stowarzyszenia
+1. Zarząd jest organem wykonawczym Stowarzyszenia i kieruje jego działalnością.
+2. Zarząd składa się z:
+   1. Prezesa,
+   2. Zastępcy Prezesa,
+   3. Skarbnika.
+3. Kadencja Zarządu trwa 5 lat. Po upływie kadencji członkowie Zarządu mogą być wybierani ponownie na kolejne kadencje bez ograniczeń.
+4. Do kompetencji Zarządu należy w szczególności:
+   1. Kierowanie bieżącą działalnością Stowarzyszenia,
+   2. Reprezentowanie Stowarzyszenia na zewnątrz,
+   3. Wykonywanie uchwał Zebrania Członków,
+   4. Przyjmowanie nowych członków oraz podejmowanie uchwał o ich wykluczeniu,
+   5. Zarządzanie majątkiem i środkami finansowymi Stowarzyszenia,
+   6. Prowadzenie dokumentacji Stowarzyszenia,
+   7. Zwoływanie Zebrań Członków,
+   8. Podejmowanie decyzji we wszystkich sprawach niezastrzeżonych do kompetencji Zebrania Członków.
+5. Zarząd podejmuje uchwały zwykłą większością głosów. W przypadku równej liczby głosów decyduje głos Prezesa.
+6. Najwyższą władzą Stowarzyszenia jest Zebranie Członków, które tworzą wszyscy członkowie Stowarzyszenia.
+7. Zebranie Członków zwołuje Zarząd z własnej inicjatywy lub na pisemny wniosek co najmniej 1/3 członków Stowarzyszenia.
+8. O terminie, miejscu i proponowanym porządku obrad członkowie są informowani przez Zarząd co najmniej 7 dni przed planowanym terminem Zebrania, w sposób zwyczajowo przyjęty w Stowarzyszeniu (w szczególności za pośrednictwem wiadomości elektronicznej, komunikatora internetowego lub wiadomości SMS).
+9. Uchwały Zebrania Członków zapadają zwykłą większością głosów w obecności co najmniej połowy ogólnej liczby członków Stowarzyszenia, chyba że regulamin stanowi inaczej.
+10. Do kompetencji Zebrania Członków należy w szczególności:
+    1. Wybór i odwoływanie Członków Zarządu,
+    2. Rozpatrywanie odwołań od uchwał Zarządu,
+    3. Uchwalanie zmian regulaminu,
+    4. Ustalenie kierunków działalności Stowarzyszenia,
+    5. Rozpatrywanie i zatwierdzanie sprawozdań Zarządu,
+    6. Podejmowanie uchwał w innych sprawach należących do kompetencji Zebrania Członków,
+    7. Podejmowanie uchwały o rozwiązaniu Stowarzyszenia.
+
+§7. Reprezentacja
+1. Stowarzyszenie reprezentują jednoosobowo: Prezes, Zastępca Prezesa oraz Skarbnik, tj. każdy z członków Zarządu jest uprawniony do samodzielnej reprezentacji Stowarzyszenia.
+2. Zarząd podejmuje decyzje zwykłą większością głosów.
+
+§8. Odpowiedzialność
+1. Stowarzyszenie nie ponosi odpowiedzialności za indywidualne działania członków.
+2. Każdy członek odpowiada za szkody wyrządzone z własnej winy.
+
+§9. Zmiana regulaminu
+1. Zmiana regulaminu następuje w drodze uchwały Zebrania Członków podjętej większością 2/3 głosów w obecności co najmniej połowy liczby członków Stowarzyszenia.
+
+§10. Rozwiązanie Stowarzyszenia
+1. Rozwiązanie Stowarzyszenia wymaga uchwały Zebrania Członków podjętej większością 2/3 głosów ogólnej liczby członków Stowarzyszenia.
+2. Środki finansowe przeznacza się na cele zbieżne z celami Stowarzyszenia.
+
+§11. Czynności przekraczające zakres zwykłego zarządu
+1. Do czynności przekraczających zakres zwykłego zarządu, wymagających uprzedniej uchwały Zebrania Członków, należą w szczególności:
+   1. Nabywanie, zbywanie lub obciążanie majątku Stowarzyszenia, jeżeli czynność ta wykracza poza bieżącą działalność Stowarzyszenia,
+   2. Zaciąganie zobowiązań finansowych wykraczających poza bieżącą działalność Stowarzyszenia,
+   3. Podejmowanie decyzji o przystąpieniu do innych organizacji lub wystąpieniu z nich,
+   4. Podejmowanie decyzji w sprawach, które Zarząd uzna za przekraczające zakres zwykłego zarządu,
+   5. Podejmowanie innych uchwał zastrzeżonych przepisami prawa lub niniejszym Regulaminem do kompetencji Zebrania Członków.
+2. W pozostałych sprawach decyzje podejmuje Zarząd zgodnie z kompetencjami określonymi w niniejszym Regulaminie.
+
+§12. Postanowienia końcowe
+1. Regulamin wchodzi w życie z dniem uchwalenia.</div>
+
+        <label class="checkbox-row">
+          <input id="reg-rules" type="checkbox" required />
+          <span>Oświadczam, że zapoznałem/am się i akceptuję Regulamin działalności Stowarzyszenia zwykłego No Limit Squad (w tym składkę 15 zł/mies. oraz zasady wykluczenia). *</span>
+        </label>
+
+        <div class="row">
           <button type="submit" id="btn-signup">Załóż konto</button>
         </div>
-        <div class="muted">Wszystkie pola oznaczone * są obowiązkowe. Ksywka zapisuje się zawsze WIELKIMI LITERAMI.</div>
+        <div class="muted" style="margin-top:6px;">Wszystkie pola oznaczone * są obowiązkowe. Ksywka zapisuje się zawsze WIELKIMI LITERAMI.</div>
       </form>
     </div>
 
@@ -230,7 +378,7 @@
             <div class="stat-value" id="next-due-box">—</div>
           </div>
         </div>
-        <div class="muted" style="margin-bottom:14px;">Składki członkowskie są płatne zawsze do <b>15. dnia każdego miesiąca</b>.</div>
+        <div class="muted" style="margin-bottom:14px;">Składki członkowskie wynoszą <b>15 zł/mies.</b> i są płatne do <b>15. dnia każdego miesiąca</b>.</div>
 
         <div class="board-only hidden">
           <h3>Stan finansów stowarzyszenia (Zarząd / Skarbnik)</h3>
@@ -315,7 +463,7 @@
         <div class="row" style="margin-bottom:10px;">
           <div class="field">
             <label for="fee-amount">Kwota łączna (zł)</label>
-            <input id="fee-amount" type="number" step="0.01" min="0.01" placeholder="np. 120.00" />
+            <input id="fee-amount" type="number" step="0.01" min="0.01" placeholder="np. 15.00 / 60.00" />
           </div>
           <div class="field">
             <label for="fee-ref">Tytuł / nr przelewu (opcjonalnie)</label>
@@ -537,13 +685,7 @@
         return alert("Uzupełnij okres, datę i poprawną kwotę.");
       }
 
-      const patch = {
-        period_label,
-        paid_date,
-        amount,
-        payment_ref: payment_ref || null
-      };
-
+      const patch = { period_label, paid_date, amount, payment_ref: payment_ref || null };
       if (!fee.member_id) {
         const pending_full_name = document.getElementById(`edit-name-${feeId}`)?.value.trim();
         const pending_nickname = document.getElementById(`edit-nick-${feeId}`)?.value.trim().toUpperCase();
@@ -729,14 +871,15 @@
     async function signup(event) {
       if (event) event.preventDefault();
 
-      const full_name  = document.getElementById("reg-name").value.trim();
-      const nickname   = document.getElementById("reg-nickname").value.trim().toUpperCase();
-      const phone      = document.getElementById("reg-phone").value.trim();
-      const ageRaw     = document.getElementById("reg-age").value.trim();
-      const age        = Number(ageRaw);
-      const motorcycle = document.getElementById("reg-moto").value.trim();
-      const email      = document.getElementById("reg-email").value.trim();
-      const password   = document.getElementById("reg-password").value;
+      const full_name     = document.getElementById("reg-name").value.trim();
+      const nickname      = document.getElementById("reg-nickname").value.trim().toUpperCase();
+      const phone         = document.getElementById("reg-phone").value.trim();
+      const ageRaw        = document.getElementById("reg-age").value.trim();
+      const age           = Number(ageRaw);
+      const motorcycle    = document.getElementById("reg-moto").value.trim();
+      const email         = document.getElementById("reg-email").value.trim();
+      const password      = document.getElementById("reg-password").value;
+      const rulesAccepted = Boolean(document.getElementById("reg-rules")?.checked);
 
       if (!full_name || !nickname || !phone || !ageRaw || !motorcycle || !email || !password) {
         return alert("Wypełnij wszystkie wymagane pola (*).");
@@ -753,17 +896,29 @@
       if (password.length < 6) {
         return alert("Hasło musi mieć minimum 6 znaków.");
       }
+      if (!rulesAccepted) {
+        return alert("Musisz zaakceptować Regulamin Stowarzyszenia zwykłego No Limit Squad.");
+      }
 
+      const acceptedAt = new Date().toISOString();
       const { error } = await sb.auth.signUp({
         email,
         password,
         options: {
-          data: { full_name, nickname, phone, age, motorcycle }
+          data: {
+            full_name,
+            nickname,
+            phone,
+            age,
+            motorcycle,
+            rules_accepted: true,
+            rules_accepted_at: acceptedAt
+          }
         }
       });
 
       if (error) return alert("Błąd rejestracji: " + error.message);
-      alert("Konto utworzone! Jeśli wymagane jest potwierdzenie e-maila, sprawdź skrzynkę.");
+      alert("Konto utworzone! Regulamin został zaakceptowany. Sprawdź skrzynkę e-mail (jeśli wymagane jest potwierdzenie).");
       switchAuth("login");
     }
 
