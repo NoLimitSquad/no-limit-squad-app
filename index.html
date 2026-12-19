@@ -30,15 +30,15 @@
           <h1 style="margin:0;">No Limit Squad</h1>
           <div class="muted" id="session-info">Niezalogowany</div>
         </div>
-        <button id="logout-btn" class="secondary hidden" onclick="logout()">Wyloguj</button>
+        <button type="button" id="logout-btn" class="secondary hidden">Wyloguj</button>
       </div>
     </div>
 
     <!-- Ekran logowania / rejestracji -->
     <div class="card" id="auth-card">
       <div class="tabs" style="margin-bottom:12px;">
-        <button onclick="switchAuth('login')" id="btn-show-login">Mam konto — Logowanie</button>
-        <button class="secondary" onclick="switchAuth('signup')" id="btn-show-signup">Nowy członek — Rejestracja</button>
+        <button type="button" id="btn-show-login">Mam konto — Logowanie</button>
+        <button type="button" class="secondary" id="btn-show-signup">Nowy członek — Rejestracja</button>
       </div>
 
       <div id="login-form">
@@ -46,7 +46,7 @@
         <div class="row">
           <input id="login-email" type="email" placeholder="Twój e-mail" />
           <input id="login-password" type="password" placeholder="Hasło" />
-          <button onclick="login()">Zaloguj</button>
+          <button type="button" id="btn-login">Zaloguj</button>
         </div>
       </div>
 
@@ -64,7 +64,7 @@
         <div class="row" style="margin-bottom:8px;">
           <input id="reg-email" type="email" placeholder="E-mail *" required />
           <input id="reg-password" type="password" placeholder="Hasło (min. 6 znaków) *" required />
-          <button onclick="signup()">Załóż konto</button>
+          <button type="button" id="btn-signup">Załóż konto</button>
         </div>
         <div class="muted">Wszystkie pola oznaczone * są obowiązkowe. Po rejestracji zarząd może nadać odpowiednią rolę w tabeli <code>profiles</code>.</div>
       </div>
@@ -73,10 +73,10 @@
     <!-- Panel główny -->
     <div id="app-panel" class="hidden">
       <div class="tabs">
-        <button class="secondary" onclick="showTab('finance')">Finanse i składki</button>
-        <button class="secondary" onclick="showTab('rides')">Jazdy i wydarzenia</button>
-        <button class="secondary" onclick="showTab('polls')">Głosowania</button>
-        <button class="secondary" onclick="showTab('shop')">Zamówienia</button>
+        <button type="button" class="secondary" data-tab="finance">Finanse i składki</button>
+        <button type="button" class="secondary" data-tab="rides">Jazdy i wydarzenia</button>
+        <button type="button" class="secondary" data-tab="polls">Głosowania</button>
+        <button type="button" class="secondary" data-tab="shop">Zamówienia</button>
       </div>
 
       <div class="card tab" id="tab-finance">
@@ -89,12 +89,12 @@
       </div>
 
       <div class="card tab hidden" id="tab-rides">
-        <h3>Wyjeżdżam za 30 min / dostępność</h3>
+        <h3>Szybkie Lotki</h3>
         <div class="row">
           <input id="ride-start" placeholder="Start (np. Częstochowa)" />
           <input id="ride-dest" placeholder="Cel (np. Jura)" />
           <input id="ride-note" placeholder="Notatka (np. spokojne tempo)" />
-          <button onclick="addRide()">Dodaj wyjazd</button>
+          <button type="button" id="btn-add-ride">Dodaj wyjazd</button>
         </div>
         <div id="rides-list" style="margin-top:10px;"></div>
         <hr style="border-color:#334155; margin:16px 0;" />
@@ -124,15 +124,23 @@
     let currentUser = null;
 
     function switchAuth(mode) {
-      document.getElementById("login-form").classList.toggle("hidden", mode !== "login");
-      document.getElementById("signup-form").classList.toggle("hidden", mode !== "signup");
-      document.getElementById("btn-show-login").className = mode === "login" ? "" : "secondary";
-      document.getElementById("btn-show-signup").className = mode === "signup" ? "" : "secondary";
+      const loginForm = document.getElementById("login-form");
+      const signupForm = document.getElementById("signup-form");
+      const btnLogin = document.getElementById("btn-show-login");
+      const btnSignup = document.getElementById("btn-show-signup");
+      if (!loginForm || !signupForm || !btnLogin || !btnSignup) return;
+
+      const isLogin = mode === "login";
+      loginForm.classList.toggle("hidden", !isLogin);
+      signupForm.classList.toggle("hidden", isLogin);
+      btnLogin.className = isLogin ? "" : "secondary";
+      btnSignup.className = isLogin ? "secondary" : "";
     }
 
     function showTab(name) {
       document.querySelectorAll(".tab").forEach(el => el.classList.add("hidden"));
-      document.getElementById("tab-" + name).classList.remove("hidden");
+      const target = document.getElementById("tab-" + name);
+      if (target) target.classList.remove("hidden");
     }
 
     async function login() {
@@ -266,18 +274,24 @@
     async function loadPolls() {
       const { data } = await sb.from("polls").select("*").order("created_at", { ascending: false });
       const rows = data || [];
-      document.getElementById("polls-list").innerHTML = rows.length
-        ? rows.map(p => `
-            <div style="border-bottom:1px solid #334155; padding:10px 0;">
-              <div><b>${p.question}</b></div>
-              <div class="row" style="margin-top:8px;">
-                <button onclick="vote('${p.id}','for')">Za</button>
-                <button class="secondary" onclick="vote('${p.id}','against')">Przeciw</button>
-                <button class="secondary" onclick="vote('${p.id}','abstain')">Wstrzymuję się</button>
-              </div>
-            </div>
-          `).join("")
-        : `<div class="muted">Brak aktywnych głosowań.</div>`;
+      const container = document.getElementById("polls-list");
+      if (!rows.length) {
+        container.innerHTML = `<div class="muted">Brak aktywnych głosowań.</div>`;
+        return;
+      }
+      container.innerHTML = rows.map(p => `
+        <div style="border-bottom:1px solid #334155; padding:10px 0;">
+          <div><b>${p.question}</b></div>
+          <div class="row" style="margin-top:8px;">
+            <button type="button" class="vote-btn" data-poll="${p.id}" data-choice="for">Za</button>
+            <button type="button" class="secondary vote-btn" data-poll="${p.id}" data-choice="against">Przeciw</button>
+            <button type="button" class="secondary vote-btn" data-poll="${p.id}" data-choice="abstain">Wstrzymuję się</button>
+          </div>
+        </div>
+      `).join("");
+      container.querySelectorAll(".vote-btn").forEach(btn => {
+        btn.addEventListener("click", () => vote(btn.dataset.poll, btn.dataset.choice));
+      });
     }
 
     async function vote(pollId, choice) {
@@ -293,4 +307,56 @@
     async function loadShop() {
       const { data: products } = await sb.from("merch_products").select("*").eq("is_active", true);
       const prods = products || [];
-      document.
+      const prodContainer = document.getElementById("products-list");
+      if (!prods.length) {
+        prodContainer.innerHTML = `<div class="muted">Brak aktywnych produktów w sklepiku.</div>`;
+      } else {
+        prodContainer.innerHTML = prods.map(p => {
+          const size = (p.sizes && p.sizes[0]) || "L";
+          return `
+            <div class="row" style="justify-content:space-between; border-bottom:1px solid #334155; padding:8px 0;">
+              <div><b>${p.name}</b> — ${Number(p.price).toFixed(2)} zł</div>
+              <button type="button" class="order-btn" data-product="${p.id}" data-size="${size}">Zamów (rozm. ${size})</button>
+            </div>
+          `;
+        }).join("");
+        prodContainer.querySelectorAll(".order-btn").forEach(btn => {
+          btn.addEventListener("click", () => orderProduct(btn.dataset.product, btn.dataset.size));
+        });
+      }
+
+      const { data: orders } = await sb.from("merch_orders").select("*, merch_products(name)").order("created_at", { ascending: false });
+      const ords = orders || [];
+      document.getElementById("orders-list").innerHTML = ords.length
+        ? ords.map(o => `<div class="muted">• ${o.merch_products?.name || "Produkt"} (${o.size}, x${o.quantity}) — status: <b>${o.status}</b></div>`).join("")
+        : `<div class="muted">Nie masz jeszcze zamówień.</div>`;
+    }
+
+    async function orderProduct(productId, size) {
+      const { error } = await sb.from("merch_orders").insert({
+        user_id: currentUser.id,
+        product_id: productId,
+        size,
+        quantity: 1,
+        transfer_code: "NLS-" + Math.floor(1000 + Math.random() * 9000)
+      });
+      if (error) return alert("Błąd zamówienia: " + error.message);
+      alert("Zamówienie złożone!");
+      await loadShop();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("btn-show-login")?.addEventListener("click", () => switchAuth("login"));
+      document.getElementById("btn-show-signup")?.addEventListener("click", () => switchAuth("signup"));
+      document.getElementById("btn-login")?.addEventListener("click", login);
+      document.getElementById("btn-signup")?.addEventListener("click", signup);
+      document.getElementById("logout-btn")?.addEventListener("click", logout);
+      document.getElementById("btn-add-ride")?.addEventListener("click", addRide);
+      document.querySelectorAll("[data-tab]").forEach(btn => {
+        btn.addEventListener("click", () => showTab(btn.dataset.tab));
+      });
+      refreshSession();
+    });
+  </script>
+</body>
+</html>
