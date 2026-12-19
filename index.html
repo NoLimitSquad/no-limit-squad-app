@@ -116,12 +116,7 @@
     async function signup() {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
-  const redirectUrl = window.location.origin + window.location.pathname;
-  const { data, error } = await sb.auth.signUp({
-    email,
-    password,
-    options: { emailRedirectTo: redirectUrl }
-  });
+  const { data, error } = await sb.auth.signUp({ email, password });
   if (error) return alert("Błąd rejestracji: " + error.message);
   if (data.user) {
     await sb.from("profiles").upsert({
@@ -132,6 +127,7 @@
   }
   alert("Konto utworzone. Jeśli wymagane jest potwierdzenie e-maila, sprawdź skrzynkę.");
 }
+
 
 
     async function logout() {
