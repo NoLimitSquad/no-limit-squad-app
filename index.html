@@ -75,18 +75,18 @@
     .uppercase-input { text-transform: uppercase; }
     button { background: #f97316; color: #fff; border: none; font-weight: 600; cursor: pointer; flex: 0 0 auto; }
     button.secondary { background: #334155; }
-    button.danger { background: #b91c1c; }
+    button.sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .tabs button { flex: 1 1 auto; }
     .muted { color: #94a3b8; font-size: 13px; overflow-wrap: anywhere; }
     .hidden { display: none; }
     .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; min-width: 520px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; min-width: 560px; }
     th, td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; font-size: 13px; vertical-align: middle; }
     h1 { font-size: 24px; }
 
     /* Menu trzech kropeczek */
-    .action-cell { position: relative; width: 44px; text-align: right; }
+    .action-cell { position: relative; width: 48px; text-align: right; white-space: nowrap; }
     .dots-btn {
       background: transparent;
       border: 1px solid #475569;
@@ -104,7 +104,7 @@
       background: #0f172a;
       border: 1px solid #475569;
       border-radius: 8px;
-      min-width: 140px;
+      min-width: 130px;
       z-index: 30;
       box-shadow: 0 10px 25px rgba(0,0,0,0.45);
       overflow: hidden;
@@ -126,25 +126,14 @@
     .dots-menu button:hover { background: #1e293b; }
     .dots-menu button.delete-opt { color: #f87171; }
 
-    /* Modal edycji */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal-card {
+    .inline-input {
+      padding: 6px 8px;
+      font-size: 12px;
+      border-radius: 6px;
       width: 100%;
-      max-width: 480px;
-      background: #1e293b;
-      border: 1px solid #475569;
-      border-radius: 12px;
-      padding: 16px;
+      min-width: 90px;
     }
+    .inline-actions { display: flex; gap: 4px; justify-content: flex-end; }
 
     @media (max-width: 640px) {
       .wrap { padding: 10px; }
@@ -162,7 +151,7 @@
         font-size: 13px;
         padding: 9px 10px;
       }
-      table { min-width: 420px; }
+      table { min-width: 460px; }
     }
   </style>
 </head>
@@ -420,48 +409,6 @@
     </div>
   </div>
 
-  <!-- MODAL EDYCJI SKŁADKI -->
-  <div class="modal-backdrop hidden" id="edit-fee-modal">
-    <div class="modal-card">
-      <h3 style="margin-top:0;">Edytuj składkę</h3>
-      <input type="hidden" id="edit-fee-id" />
-      <div id="edit-fee-manual-wrap" class="row" style="margin-bottom:8px;">
-        <div class="field">
-          <label for="edit-fee-pending-name">Imię i nazwisko (wpis z ręki)</label>
-          <input id="edit-fee-pending-name" />
-        </div>
-        <div class="field">
-          <label for="edit-fee-pending-nick">Pseudonim / ksywka</label>
-          <input id="edit-fee-pending-nick" class="uppercase-input" />
-        </div>
-      </div>
-      <div class="row" style="margin-bottom:8px;">
-        <div class="field">
-          <label for="edit-fee-period">Okres (np. 2025-09..2025-12)</label>
-          <input id="edit-fee-period" />
-        </div>
-        <div class="field">
-          <label for="edit-fee-date">Data wpłaty</label>
-          <input id="edit-fee-date" type="date" />
-        </div>
-      </div>
-      <div class="row" style="margin-bottom:12px;">
-        <div class="field">
-          <label for="edit-fee-amount">Kwota (zł)</label>
-          <input id="edit-fee-amount" type="number" step="0.01" min="0.01" />
-        </div>
-        <div class="field">
-          <label for="edit-fee-ref">Tytuł / opis</label>
-          <input id="edit-fee-ref" />
-        </div>
-      </div>
-      <div class="row" style="justify-content:flex-end;">
-        <button type="button" class="secondary" id="btn-cancel-edit-fee">Anuluj</button>
-        <button type="button" id="btn-save-edit-fee">Zapisz zmiany</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     const SUPABASE_URL = "https://cybiujutkcqzhbzdjali.supabase.co";
     const SUPABASE_KEY = "sb_publishable_BkwXn-kom2THTqTebaR9_A_zMwfvw9y";
@@ -474,10 +421,19 @@
     let currentRole = "member";
     let membersCache = [];
     let feesCache = [];
+    let editingFeeId = null;
     let feeMode = "member";
 
     function isBoardRole(role) {
       return BOARD_ROLES.has((role || "").toLowerCase());
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function setFeeMode(mode) {
@@ -556,42 +512,31 @@
       document.querySelectorAll(".dots-menu").forEach(m => m.classList.add("hidden"));
     }
 
-    function openEditFeeModal(feeId) {
+    function startInlineEdit(feeId) {
       closeAllDotsMenus();
+      editingFeeId = String(feeId);
+      renderAdminFeesTable();
+    }
+
+    function cancelInlineEdit() {
+      editingFeeId = null;
+      renderAdminFeesTable();
+    }
+
+    async function saveInlineEdit(feeId) {
+      if (!isBoardRole(currentRole)) return alert("Brak uprawnień zarządu.");
       const fee = feesCache.find(f => String(f.id) === String(feeId));
       if (!fee) return;
 
-      document.getElementById("edit-fee-id").value = fee.id;
-      document.getElementById("edit-fee-period").value = fee.period_label || "";
-      document.getElementById("edit-fee-date").value = fee.paid_date || "";
-      document.getElementById("edit-fee-amount").value = fee.amount || "";
-      document.getElementById("edit-fee-ref").value = fee.payment_ref || "";
-
-      const isManual = !fee.member_id;
-      document.getElementById("edit-fee-manual-wrap").classList.toggle("hidden", !isManual);
-      document.getElementById("edit-fee-pending-name").value = fee.pending_full_name || "";
-      document.getElementById("edit-fee-pending-nick").value = (fee.pending_nickname || "").toUpperCase();
-
-      document.getElementById("edit-fee-modal").classList.remove("hidden");
-    }
-
-    function closeEditFeeModal() {
-      document.getElementById("edit-fee-modal").classList.add("hidden");
-    }
-
-    async function saveEditedFee() {
-      if (!isBoardRole(currentRole)) return alert("Brak uprawnień zarządu.");
-      const id = document.getElementById("edit-fee-id").value;
-      const period_label = document.getElementById("edit-fee-period").value.trim();
-      const paid_date = document.getElementById("edit-fee-date").value;
-      const amount = Number(document.getElementById("edit-fee-amount").value);
-      const payment_ref = document.getElementById("edit-fee-ref").value.trim();
+      const period_label = document.getElementById(`edit-period-${feeId}`)?.value.trim();
+      const paid_date = document.getElementById(`edit-date-${feeId}`)?.value;
+      const amount = Number(document.getElementById(`edit-amount-${feeId}`)?.value);
+      const payment_ref = document.getElementById(`edit-ref-${feeId}`)?.value.trim();
 
       if (!period_label || !paid_date || !amount || amount <= 0) {
         return alert("Uzupełnij okres, datę i poprawną kwotę.");
       }
 
-      const fee = feesCache.find(f => String(f.id) === String(id));
       const patch = {
         period_label,
         paid_date,
@@ -599,18 +544,18 @@
         payment_ref: payment_ref || null
       };
 
-      if (fee && !fee.member_id) {
-        const pending_full_name = document.getElementById("edit-fee-pending-name").value.trim();
-        const pending_nickname = document.getElementById("edit-fee-pending-nick").value.trim().toUpperCase();
+      if (!fee.member_id) {
+        const pending_full_name = document.getElementById(`edit-name-${feeId}`)?.value.trim();
+        const pending_nickname = document.getElementById(`edit-nick-${feeId}`)?.value.trim().toUpperCase();
         if (!pending_full_name) return alert("Wpisz imię i nazwisko.");
         patch.pending_full_name = pending_full_name;
         patch.pending_nickname = pending_nickname || null;
       }
 
-      const { error } = await sb.from("membership_fees").update(patch).eq("id", id);
+      const { error } = await sb.from("membership_fees").update(patch).eq("id", feeId);
       if (error) return alert("Błąd edycji składki: " + error.message);
 
-      closeEditFeeModal();
+      editingFeeId = null;
       await loadFees();
       alert("Składka zaktualizowana.");
     }
@@ -623,8 +568,132 @@
       const { error } = await sb.from("membership_fees").delete().eq("id", feeId);
       if (error) return alert("Błąd usuwania składki: " + error.message);
 
+      if (String(editingFeeId) === String(feeId)) editingFeeId = null;
       await loadFees();
       alert("Składka usunięta.");
+    }
+
+    function renderAdminFeesTable() {
+      const adminFeesBox = document.getElementById("admin-fees-list");
+      if (!adminFeesBox || !isBoardRole(currentRole)) return;
+
+      const nameById = new Map(membersCache.map(m => [
+        m.id,
+        `${m.full_name || m.email}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}`
+      ]));
+
+      if (!feesCache.length) {
+        adminFeesBox.innerHTML = `<div class="muted">Brak zarejestrowanych składek.</div>`;
+        return;
+      }
+
+      adminFeesBox.innerHTML = `<div class="table-wrap"><table>
+        <tr><th>Członek</th><th>Status</th><th>Okres</th><th>Data</th><th>Kwota</th><th>Tytuł</th><th></th></tr>
+        ${feesCache.slice(0, 60).map(r => {
+          const isLinked = Boolean(r.member_id);
+          const isEditing = String(editingFeeId) === String(r.id);
+          const nickUpper = r.pending_nickname ? ` ("${String(r.pending_nickname).toUpperCase()}")` : "";
+          const who = isLinked
+            ? (nameById.get(r.member_id) || r.member_id)
+            : `${r.pending_full_name || "Nieznany"}${nickUpper}`;
+          const statusBadge = isLinked
+            ? `<span class="badge-ok">Powiązane</span>`
+            : `<span class="badge-pending">Czeka na rejestrację</span>`;
+
+          if (isEditing) {
+            const memberCol = isLinked
+              ? escapeHtml(who)
+              : `<div style="display:flex; gap:4px; flex-direction:column;">
+                   <input class="inline-input" id="edit-name-${r.id}" value="${escapeHtml(r.pending_full_name || "")}" placeholder="Imię i nazwisko" />
+                   <input class="inline-input uppercase-input" id="edit-nick-${r.id}" value="${escapeHtml((r.pending_nickname || "").toUpperCase())}" placeholder="Ksywka" />
+                 </div>`;
+            return `
+              <tr>
+                <td>${memberCol}</td>
+                <td>${statusBadge}</td>
+                <td><input class="inline-input" id="edit-period-${r.id}" value="${escapeHtml(r.period_label || "")}" /></td>
+                <td><input type="date" class="inline-input" id="edit-date-${r.id}" value="${escapeHtml(r.paid_date || "")}" /></td>
+                <td><input type="number" step="0.01" min="0.01" class="inline-input" id="edit-amount-${r.id}" value="${escapeHtml(r.amount)}" /></td>
+                <td><input class="inline-input" id="edit-ref-${r.id}" value="${escapeHtml(r.payment_ref || "")}" /></td>
+                <td class="action-cell">
+                  <div class="inline-actions">
+                    <button type="button" class="sm" data-save-fee="${r.id}">Zapisz</button>
+                    <button type="button" class="sm secondary" data-cancel-fee="1">Anuluj</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }
+
+          return `
+            <tr>
+              <td>${escapeHtml(who)}</td>
+              <td>${statusBadge}</td>
+              <td>${escapeHtml(r.period_label || "-")}</td>
+              <td>${escapeHtml(r.paid_date)}</td>
+              <td>${Number(r.amount).toFixed(2)} zł</td>
+              <td>${escapeHtml(r.payment_ref || "-")}</td>
+              <td class="action-cell">
+                <button type="button" class="dots-btn" data-dots-toggle="${r.id}" aria-label="Opcje">⋮</button>
+                <div class="dots-menu hidden" id="dots-menu-${r.id}">
+                  <button type="button" data-edit-fee="${r.id}">Edytuj</button>
+                  <button type="button" class="delete-opt" data-delete-fee="${r.id}">Usuń</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("")}
+      </table></div>`;
+
+      adminFeesBox.querySelectorAll("[data-dots-toggle]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const menu = document.getElementById("dots-menu-" + btn.dataset.dotsToggle);
+          const wasHidden = menu?.classList.contains("hidden");
+          closeAllDotsMenus();
+          if (menu && wasHidden) menu.classList.remove("hidden");
+        });
+      });
+      adminFeesBox.querySelectorAll("[data-edit-fee]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          startInlineEdit(btn.dataset.editFee);
+        });
+      });
+      adminFeesBox.querySelectorAll("[data-delete-fee]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          deleteFee(btn.dataset.deleteFee);
+        });
+      });
+      adminFeesBox.querySelectorAll("[data-save-fee]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          saveInlineEdit(btn.dataset.saveFee);
+        });
+      });
+      adminFeesBox.querySelectorAll("[data-cancel-fee]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          cancelInlineEdit();
+        });
+      });
+      bindUppercaseInputs(adminFeesBox);
+    }
+
+    function bindUppercaseInputs(root = document) {
+      root.querySelectorAll(".uppercase-input").forEach(input => {
+        if (input.dataset.upperBound) return;
+        input.dataset.upperBound = "1";
+        input.addEventListener("input", () => {
+          const pos = input.selectionStart;
+          const upper = input.value.toUpperCase();
+          if (input.value !== upper) {
+            input.value = upper;
+            if (pos !== null) input.setSelectionRange(pos, pos);
+          }
+        });
+      });
     }
 
     function switchAuth(mode) {
@@ -675,8 +744,7 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return alert("Podaj poprawny adres e-mail.");
       }
-      const digitsOnlyPhone = phone.replace(/\D/g, "");
-      if (digitsOnlyPhone.length < 7) {
+      if (phone.replace(/\D/g, "").length < 7) {
         return alert("Podaj poprawny numer telefonu.");
       }
       if (!Number.isFinite(age) || age < 16 || age > 100) {
@@ -702,6 +770,7 @@
     async function logout() {
       await sb.auth.signOut();
       currentRole = "member";
+      editingFeeId = null;
       applyRoleVisibility();
       await refreshSession();
     }
@@ -769,7 +838,7 @@
         select.innerHTML = membersCache.length
           ? membersCache.map(m => {
               const label = `${m.full_name || m.email}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}`;
-              return `<option value="${m.id}">${label}</option>`;
+              return `<option value="${m.id}">${escapeHtml(label)}</option>`;
             }).join("")
           : `<option value="">Brak członków</option>`;
       }
@@ -779,8 +848,8 @@
       container.innerHTML = membersCache.length
         ? `<div class="table-wrap"><table><tr><th>Członek</th><th>Pseudonim</th><th>Rola</th></tr>${membersCache.map(m => `
             <tr>
-              <td>${m.full_name || m.email || m.id}</td>
-              <td>${m.nickname ? String(m.nickname).toUpperCase() : "-"}</td>
+              <td>${escapeHtml(m.full_name || m.email || m.id)}</td>
+              <td>${escapeHtml(m.nickname ? String(m.nickname).toUpperCase() : "-")}</td>
               <td>
                 <select class="role-select" data-member="${m.id}">
                   ${ALL_ROLES.map(r => `<option value="${r}" ${(m.role || "member") === r ? "selected" : ""}>${r}</option>`).join("")}
@@ -825,7 +894,7 @@
       document.getElementById("balance-box").textContent = `Saldo: ${balance.toFixed(2)} zł`;
       document.getElementById("finance-list").innerHTML = rows.length
         ? `<div class="table-wrap"><table><tr><th>Data</th><th>Typ</th><th>Tytuł</th><th>Kwota</th></tr>${rows.map(r =>
-            `<tr><td>${r.entry_date}</td><td>${r.entry_type === "income" ? "Wpływ" : "Wydatek"}</td><td>${r.title}</td><td>${Number(r.amount).toFixed(2)} zł</td></tr>`
+            `<tr><td>${escapeHtml(r.entry_date)}</td><td>${r.entry_type === "income" ? "Wpływ" : "Wydatek"}</td><td>${escapeHtml(r.title)}</td><td>${Number(r.amount).toFixed(2)} zł</td></tr>`
           ).join("")}</table></div>`
         : `<div class="muted">Brak wpisów finansowych.</div>`;
     }
@@ -915,65 +984,11 @@
 
       document.getElementById("fees-list").innerHTML = summary.myRows.length
         ? `<div class="table-wrap"><table><tr><th>Okres</th><th>Data wpłaty</th><th>Kwota</th><th>Tytuł</th></tr>${summary.myRows.map(r =>
-            `<tr><td>${r.period_label || "-"}</td><td>${r.paid_date}</td><td>${Number(r.amount).toFixed(2)} zł</td><td>${r.payment_ref || "-"}</td></tr>`
+            `<tr><td>${escapeHtml(r.period_label || "-")}</td><td>${escapeHtml(r.paid_date)}</td><td>${Number(r.amount).toFixed(2)} zł</td><td>${escapeHtml(r.payment_ref || "-")}</td></tr>`
           ).join("")}</table></div>`
         : `<div class="muted">Brak zarejestrowanych składek na Twoim koncie.</div>`;
 
-      const adminFeesBox = document.getElementById("admin-fees-list");
-      if (adminFeesBox && isBoardRole(currentRole)) {
-        const nameById = new Map(membersCache.map(m => [m.id, `${m.full_name || m.email}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}`]));
-        adminFeesBox.innerHTML = rows.length
-          ? `<div class="table-wrap"><table><tr><th>Członek</th><th>Status</th><th>Okres</th><th>Data</th><th>Kwota</th><th>Tytuł</th><th></th></tr>${rows.slice(0, 50).map(r => {
-              const isLinked = Boolean(r.member_id);
-              const nickUpper = r.pending_nickname ? ` ("${String(r.pending_nickname).toUpperCase()}")` : "";
-              const who = isLinked
-                ? (nameById.get(r.member_id) || r.member_id)
-                : `${r.pending_full_name || "Nieznany"}${nickUpper}`;
-              const statusBadge = isLinked
-                ? `<span class="badge-ok">Powiązane</span>`
-                : `<span class="badge-pending">Czeka na rejestrację</span>`;
-              return `
-                <tr>
-                  <td>${who}</td>
-                  <td>${statusBadge}</td>
-                  <td>${r.period_label || "-"}</td>
-                  <td>${r.paid_date}</td>
-                  <td>${Number(r.amount).toFixed(2)} zł</td>
-                  <td>${r.payment_ref || "-"}</td>
-                  <td class="action-cell">
-                    <button type="button" class="dots-btn" data-dots-toggle="${r.id}" aria-label="Opcje">⋮</button>
-                    <div class="dots-menu hidden" id="dots-menu-${r.id}">
-                      <button type="button" data-edit-fee="${r.id}">Edytuj</button>
-                      <button type="button" class="delete-opt" data-delete-fee="${r.id}">Usuń</button>
-                    </div>
-                  </td>
-                </tr>
-              `;
-            }).join("")}</table></div>`
-          : `<div class="muted">Brak zarejestrowanych składek.</div>`;
-
-        adminFeesBox.querySelectorAll("[data-dots-toggle]").forEach(btn => {
-          btn.addEventListener("click", e => {
-            e.stopPropagation();
-            const menu = document.getElementById("dots-menu-" + btn.dataset.dotsToggle);
-            const wasHidden = menu?.classList.contains("hidden");
-            closeAllDotsMenus();
-            if (menu && wasHidden) menu.classList.remove("hidden");
-          });
-        });
-        adminFeesBox.querySelectorAll("[data-edit-fee]").forEach(btn => {
-          btn.addEventListener("click", e => {
-            e.stopPropagation();
-            openEditFeeModal(btn.dataset.editFee);
-          });
-        });
-        adminFeesBox.querySelectorAll("[data-delete-fee]").forEach(btn => {
-          btn.addEventListener("click", e => {
-            e.stopPropagation();
-            deleteFee(btn.dataset.deleteFee);
-          });
-        });
-      }
+      renderAdminFeesTable();
     }
 
     async function addFinanceEntry() {
@@ -1074,7 +1089,7 @@
       const { data } = await sb.from("ride_checkins").select("*, profiles(full_name)").order("created_at", { ascending: false }).limit(20);
       const rows = data || [];
       document.getElementById("rides-list").innerHTML = rows.length
-        ? rows.map(r => `<div class="muted" style="margin-bottom:6px;">🏍️ <b>${r.profiles?.full_name || "Członek"}</b>: ${r.start_location} → ${r.destination} ${r.note ? "(" + r.note + ")" : ""}</div>`).join("")
+        ? rows.map(r => `<div class="muted" style="margin-bottom:6px;">🏍️ <b>${escapeHtml(r.profiles?.full_name || "Członek")}</b>: ${escapeHtml(r.start_location)} → ${escapeHtml(r.destination)} ${r.note ? "(" + escapeHtml(r.note) + ")" : ""}</div>`).join("")
         : `<div class="muted">Brak aktywnych zgłoszeń wyjazdów.</div>`;
     }
 
@@ -1084,7 +1099,7 @@
       document.getElementById("events-list").innerHTML = rows.length
         ? rows.map(e => {
             const dt = e.starts_at ? new Date(e.starts_at).toLocaleString("pl-PL") : "";
-            return `<div style="margin-bottom:8px;"><b>${e.title}</b> <span class="muted">(${e.event_type === "club_event" ? "Wydarzenie klubu" : "Propozycja wyjazdu"}${dt ? " • " + dt : ""})</span></div>`;
+            return `<div style="margin-bottom:8px;"><b>${escapeHtml(e.title)}</b> <span class="muted">(${e.event_type === "club_event" ? "Wydarzenie klubu" : "Propozycja wyjazdu"}${dt ? " • " + escapeHtml(dt) : ""})</span></div>`;
           }).join("")
         : `<div class="muted">Brak zaplanowanych wydarzeń.</div>`;
     }
@@ -1120,7 +1135,7 @@
       }
       container.innerHTML = rows.map(p => `
         <div style="border-bottom:1px solid #334155; padding:10px 0;">
-          <div><b>${p.question}</b></div>
+          <div><b>${escapeHtml(p.question)}</b></div>
           <div class="row" style="margin-top:8px;">
             <button type="button" class="vote-btn" data-poll="${p.id}" data-choice="for">Za</button>
             <button type="button" class="secondary vote-btn" data-poll="${p.id}" data-choice="against">Przeciw</button>
@@ -1165,8 +1180,8 @@
           const size = (p.sizes && p.sizes[0]) || "L";
           return `
             <div class="row" style="justify-content:space-between; border-bottom:1px solid #334155; padding:8px 0;">
-              <div><b>${p.name}</b> — ${Number(p.price).toFixed(2)} zł</div>
-              <button type="button" class="order-btn" data-product="${p.id}" data-size="${size}">Zamów (rozm. ${size})</button>
+              <div><b>${escapeHtml(p.name)}</b> — ${Number(p.price).toFixed(2)} zł</div>
+              <button type="button" class="order-btn" data-product="${p.id}" data-size="${escapeHtml(size)}">Zamów (rozm. ${escapeHtml(size)})</button>
             </div>
           `;
         }).join("");
@@ -1178,7 +1193,7 @@
       const { data: orders } = await sb.from("merch_orders").select("*, merch_products(name)").order("created_at", { ascending: false });
       const ords = orders || [];
       document.getElementById("orders-list").innerHTML = ords.length
-        ? ords.map(o => `<div class="muted">• ${o.merch_products?.name || "Produkt"} (${o.size}, x${o.quantity}) — status: <b>${o.status}</b></div>`).join("")
+        ? ords.map(o => `<div class="muted">• ${escapeHtml(o.merch_products?.name || "Produkt")} (${escapeHtml(o.size)}, x${o.quantity}) — status: <b>${escapeHtml(o.status)}</b></div>`).join("")
         : `<div class="muted">Nie masz jeszcze zamówień.</div>`;
 
       await loadAdminOrders();
@@ -1212,7 +1227,7 @@
         .order("created_at", { ascending: false });
 
       if (error) {
-        box.innerHTML = `<div class="muted">Nie udało się pobrać zamówień: ${error.message}</div>`;
+        box.innerHTML = `<div class="muted">Nie udało się pobrać zamówień: ${escapeHtml(error.message)}</div>`;
         return;
       }
 
@@ -1228,9 +1243,9 @@
         const nick = o.profiles?.nickname ? ` ("${String(o.profiles.nickname).toUpperCase()}")` : "";
         return `
           <tr>
-            <td>${memberLabel}${nick}</td>
-            <td>${o.merch_products?.name || "Produkt"} (${o.size}, x${o.quantity})</td>
-            <td>${o.transfer_code || "-"}</td>
+            <td>${escapeHtml(memberLabel + nick)}</td>
+            <td>${escapeHtml(o.merch_products?.name || "Produkt")} (${escapeHtml(o.size)}, x${o.quantity})</td>
+            <td>${escapeHtml(o.transfer_code || "-")}</td>
             <td>
               <select class="order-status-select" data-order="${o.id}">
                 ${statuses.map(st => `<option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>`).join("")}
@@ -1278,18 +1293,7 @@
       document.getElementById("btn-add-event")?.addEventListener("click", addEvent);
       document.getElementById("btn-add-poll")?.addEventListener("click", addPoll);
       document.getElementById("btn-add-product")?.addEventListener("click", addProduct);
-      document.getElementById("btn-cancel-edit-fee")?.addEventListener("click", closeEditFeeModal);
-      document.getElementById("btn-save-edit-fee")?.addEventListener("click", saveEditedFee);
-      document.querySelectorAll(".uppercase-input").forEach(input => {
-        input.addEventListener("input", () => {
-          const pos = input.selectionStart;
-          const upper = input.value.toUpperCase();
-          if (input.value !== upper) {
-            input.value = upper;
-            if (pos !== null) input.setSelectionRange(pos, pos);
-          }
-        });
-      });
+      bindUppercaseInputs(document);
       ["fee-start-month", "fee-start-year", "fee-months-count"].forEach(id => {
         document.getElementById(id)?.addEventListener("change", updateFeePeriodPreview);
         document.getElementById(id)?.addEventListener("input", updateFeePeriodPreview);
