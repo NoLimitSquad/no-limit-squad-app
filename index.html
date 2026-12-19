@@ -96,7 +96,9 @@
     .hidden { display: none; }
     .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; min-width: 560px; }
+    table.fees-admin-table { min-width: 780px; }
     th, td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; font-size: 13px; vertical-align: middle; }
+    th.nowrap, td.nowrap { white-space: nowrap; }
     h1 { font-size: 24px; }
 
     .rules-box {
@@ -185,6 +187,7 @@
         padding: 9px 10px;
       }
       table { min-width: 460px; }
+      table.fees-admin-table { min-width: 740px; }
     }
   </style>
 </head>
@@ -754,11 +757,34 @@ NO LIMIT SQUAD
       return { month, year, count, startYM, endYM, endDateObj, periodLabel };
     }
 
+    function formatFeePeriodRange(periodLabel, paidDate) {
+      const clean = String(periodLabel || "").trim();
+      const range = clean.match(/^(\d{4})[-/.](\d{1,2})\.\.(\d{4})[-/.](\d{1,2})$/);
+      if (range) {
+        const start = `${String(range[2]).padStart(2, "0")}.${range[1]}`;
+        const end = `${String(range[4]).padStart(2, "0")}.${range[3]}`;
+        return start === end ? start : `${start} – ${end}`;
+      }
+      const ym = clean.match(/^(\d{4})[-/.](\d{1,2})$/);
+      if (ym) {
+        return `${String(ym[2]).padStart(2, "0")}.${ym[1]}`;
+      }
+      if (clean) return clean;
+      if (paidDate) {
+        const d = new Date(paidDate);
+        if (!Number.isNaN(d.getTime())) {
+          return `${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
+        }
+      }
+      return "-";
+    }
+
     function updateFeePeriodPreview() {
       const preview = document.getElementById("fee-period-preview");
       if (!preview) return;
       const d = getFeePeriodDetails();
-      preview.textContent = `Okres: ${d.periodLabel} • Opłacone do: ${formatDatePl(d.endDateObj)} (${d.count} mies.)`;
+      const rangeText = formatFeePeriodRange(d.periodLabel, null);
+      preview.textContent = `Okres: ${rangeText} • Opłacone do: ${formatDatePl(d.endDateObj)} (${d.count} mies.)`;
     }
 
     function closeAllDotsMenus() {
@@ -834,8 +860,8 @@ NO LIMIT SQUAD
         return;
       }
 
-      adminFeesBox.innerHTML = `<div class="table-wrap"><table>
-        <tr><th>Członek</th><th>Status</th><th>Okres</th><th>Data</th><th>Kwota</th><th>Tytuł</th><th></th></tr>
+      adminFeesBox.innerHTML = `<div class="table-wrap"><table class="fees-admin-table">
+        <tr><th>Członek</th><th>Status</th><th class="nowrap">Okres (od – do)</th><th class="nowrap">Data wpłaty</th><th class="nowrap">Kwota</th><th>Tytuł</th><th></th></tr>
         ${feesCache.slice(0, 60).map(r => {
           const isLinked = Boolean(r.member_id);
           const isEditing = String(editingFeeId) === String(r.id);
@@ -858,7 +884,7 @@ NO LIMIT SQUAD
               <tr>
                 <td>${memberCol}</td>
                 <td>${statusBadge}</td>
-                <td><input class="inline-input" id="edit-period-${r.id}" value="${escapeHtml(r.period_label || "")}" /></td>
+                <td><input class="inline-input" id="edit-period-${r.id}" value="${escapeHtml(r.period_label || "")}" placeholder="np. 2026-01..2026-03" /></td>
                 <td><input type="date" class="inline-input" id="edit-date-${r.id}" value="${escapeHtml(r.paid_date || "")}" /></td>
                 <td><input type="number" step="0.01" min="0.01" class="inline-input" id="edit-amount-${r.id}" value="${escapeHtml(r.amount)}" /></td>
                 <td><input class="inline-input" id="edit-ref-${r.id}" value="${escapeHtml(r.payment_ref || "")}" /></td>
@@ -872,13 +898,15 @@ NO LIMIT SQUAD
             `;
           }
 
+          const periodDisplay = formatFeePeriodRange(r.period_label, r.paid_date);
+
           return `
             <tr>
               <td>${escapeHtml(who)}</td>
-              <td>${statusBadge}</td>
-              <td>${escapeHtml(r.period_label || "-")}</td>
-              <td>${escapeHtml(r.paid_date)}</td>
-              <td>${Number(r.amount).toFixed(2)} zł</td>
+              <td class="nowrap">${statusBadge}</td>
+              <td class="nowrap"><b>${escapeHtml(periodDisplay)}</b></td>
+              <td class="nowrap">${escapeHtml(r.paid_date)}</td>
+              <td class="nowrap">${Number(r.amount).toFixed(2)} zł</td>
               <td>${escapeHtml(r.payment_ref || "-")}</td>
               <td class="action-cell">
                 <button type="button" class="dots-btn" data-dots-toggle="${r.id}" aria-label="Opcje">⋮</button>
@@ -1472,8 +1500,8 @@ NO LIMIT SQUAD
       nextDueBox.className = `stat-value ${summary.isOverdue ? "late" : "warn"}`;
 
       document.getElementById("fees-list").innerHTML = summary.myRows.length
-        ? `<div class="table-wrap"><table><tr><th>Okres</th><th>Data wpłaty</th><th>Kwota</th><th>Tytuł</th></tr>${summary.myRows.map(r =>
-            `<tr><td>${escapeHtml(r.period_label || "-")}</td><td>${escapeHtml(r.paid_date)}</td><td>${Number(r.amount).toFixed(2)} zł</td><td>${escapeHtml(r.payment_ref || "-")}</td></tr>`
+        ? `<div class="table-wrap"><table><tr><th>Okres (od – do)</th><th>Data wpłaty</th><th>Kwota</th><th>Tytuł</th></tr>${summary.myRows.map(r =>
+            `<tr><td class="nowrap"><b>${escapeHtml(formatFeePeriodRange(r.period_label, r.paid_date))}</b></td><td class="nowrap">${escapeHtml(r.paid_date)}</td><td class="nowrap">${Number(r.amount).toFixed(2)} zł</td><td>${escapeHtml(r.payment_ref || "-")}</td></tr>`
           ).join("")}</table></div>`
         : `<div class="muted">Brak zarejestrowanych składek na Twoim koncie.</div>`;
 
