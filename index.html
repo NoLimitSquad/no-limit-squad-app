@@ -90,6 +90,7 @@
     button.secondary { background: #334155; }
     button.danger { background: #991b1b; color: #fee2e2; }
     button.sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+    button.active-rsvp { outline: 2px solid #f8fafc; }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .tabs button { flex: 1 1 auto; }
     .muted { color: #94a3b8; font-size: 13px; overflow-wrap: anywhere; }
@@ -100,6 +101,47 @@
     th, td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; font-size: 13px; vertical-align: middle; }
     th.nowrap, td.nowrap { white-space: nowrap; }
     h1 { font-size: 24px; }
+
+    .rsvp-box {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .rsvp-counts { font-size: 12px; color: #cbd5e1; margin: 6px 0; }
+    .rsvp-notes { font-size: 12px; color: #94a3b8; margin-top: 6px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.80);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-card {
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #1e293b;
+      border: 1px solid #f97316;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .nick-warn {
+      background: #431407;
+      border: 1px solid #f97316;
+      color: #fed7aa;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
 
     .rules-box {
       background: #0f172a;
@@ -543,7 +585,7 @@ NO LIMIT SQUAD
       <div class="card tab hidden" id="tab-shop">
         <h3 style="margin-top:0;">Sklepik / sondaż zamówień klubowych</h3>
         <div class="muted" style="margin-bottom:10px;">
-          Wybierz produkt, kolor (jeśli dotyczy), rozmiar, <b>ksywkę na nadruk</b> (wymagana dla T-shirtów i bluz — możesz wpisać ksywkę innej osoby) oraz ilość, kliknij <b>Dodaj do zamówienia</b>, a po skompletowaniu całości wyślij przyciskiem <b>Zamów</b>. Pozycje oznaczone jako <b>sondaż</b> służą do zebrania zapotrzebowania przed ustaleniem ceny.
+          Wybierz produkt, kolor (jeśli dotyczy), rozmiar, <b>ksywkę na nadruk</b> (wymagana dla T-shirtów i bluz — możesz wpisać ksywkę innej osoby) oraz ilość, kliknij <b>Dodaj do zamówienia</b>, a po skompletowaniu całości wyślij przyciskiem <b>Sprawdź i zamów</b>. Pozycje oznaczone jako <b>sondaż</b> służą do zebrania zapotrzebowania przed ustaleniem ceny.
         </div>
 
         <div class="board-box" style="border-style:solid; border-color:#475569; margin-top:0; margin-bottom:14px;">
@@ -553,7 +595,7 @@ NO LIMIT SQUAD
             <div class="muted" id="cart-summary-text">Razem pozycji: 0 (0 szt.)</div>
             <div class="row" style="gap:8px;">
               <button type="button" class="secondary sm" id="btn-clear-cart">Wyczyść</button>
-              <button type="button" id="btn-submit-cart" disabled>Zamów</button>
+              <button type="button" id="btn-submit-cart" disabled>Sprawdź i zamów</button>
             </div>
           </div>
         </div>
@@ -598,6 +640,23 @@ NO LIMIT SQUAD
     </div>
   </div>
 
+  <!-- Modal potwierdzenia ksywki przed wysłaniem zamówienia -->
+  <div class="modal-backdrop hidden" id="order-confirm-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 style="margin-top:0;">Czy na pewno taka ksywka na plecach?</h3>
+      <div class="muted" style="margin-bottom:8px;">Sprawdź pozycje przed wysłaniem zamówienia:</div>
+      <div id="order-confirm-preview"></div>
+      <label class="checkbox-row" style="margin-top:10px;">
+        <input type="checkbox" id="order-confirm-check" />
+        <span>Potwierdzam, że pisownia ksywek, rozmiarów i kolorów jest prawidłowa.</span>
+      </label>
+      <div class="row" style="justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="secondary" id="btn-cancel-confirm">Wróć i popraw</button>
+        <button type="button" id="btn-confirm-send" disabled>Wyślij zamówienie</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://cybiujutkcqzhbzdjali.supabase.co";
     const SUPABASE_KEY = "sb_publishable_BkwXn-kom2THTqTebaR9_A_zMwfvw9y";
@@ -618,6 +677,8 @@ NO LIMIT SQUAD
     let financeBalance = 0;
     let shopCart = [];
     let groupedProductsCache = [];
+    let rideRsvpsMap = new Map();
+    let eventRsvpsMap = new Map();
 
     function normalizeRoles(input) {
       const raw = Array.isArray(input)
@@ -766,15 +827,11 @@ NO LIMIT SQUAD
         return start === end ? start : `${start} – ${end}`;
       }
       const ym = clean.match(/^(\d{4})[-/.](\d{1,2})$/);
-      if (ym) {
-        return `${String(ym[2]).padStart(2, "0")}.${ym[1]}`;
-      }
+      if (ym) return `${String(ym[2]).padStart(2, "0")}.${ym[1]}`;
       if (clean) return clean;
       if (paidDate) {
         const d = new Date(paidDate);
-        if (!Number.isNaN(d.getTime())) {
-          return `${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
-        }
+        if (!Number.isNaN(d.getTime())) return `${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
       }
       return "-";
     }
@@ -1587,6 +1644,72 @@ NO LIMIT SQUAD
       );
     }
 
+    function summarizeRsvp(rows) {
+      const counts = { going: 0, maybe: 0, not_going: 0 };
+      let mine = { status: null, note: "" };
+      const notes = [];
+      for (const r of rows || []) {
+        if (counts[r.status] !== undefined) counts[r.status]++;
+        if (r.user_id === currentUser?.id) mine = { status: r.status, note: r.note || "" };
+        if (r.note && r.note.trim()) {
+          const label = r.status === "going" ? "Jadę" : r.status === "maybe" ? "Może" : "Nie jadę";
+          notes.push(`${label}: ${r.note.trim()}`);
+        }
+      }
+      return { counts, mine, notes };
+    }
+
+    function renderRsvpControls(kind, id, rows) {
+      const { counts, mine, notes } = summarizeRsvp(rows);
+      return `
+        <div class="rsvp-counts">
+          ✅ Jadę: <b>${counts.going}</b> • 🤔 Może: <b>${counts.maybe}</b> • ❌ Nie jadę: <b>${counts.not_going}</b>
+        </div>
+        <div class="row">
+          <button type="button" class="sm ${mine.status === "going" ? "active-rsvp" : "secondary"}" data-rsvp="${kind}" data-id="${id}" data-status="going">Jadę</button>
+          <button type="button" class="sm ${mine.status === "maybe" ? "active-rsvp" : "secondary"}" data-rsvp="${kind}" data-id="${id}" data-status="maybe">Może</button>
+          <button type="button" class="sm ${mine.status === "not_going" ? "active-rsvp" : "secondary"}" data-rsvp="${kind}" data-id="${id}" data-status="not_going">Nie jadę</button>
+          <input type="text" data-rsvp-note="${kind}-${id}" value="${escapeHtml(mine.note)}" placeholder="Notatka (np. start spod stacji X, tempo turystyczne)" />
+          <button type="button" class="sm secondary" data-rsvp-save-note="${kind}" data-id="${id}">Zapisz notatkę</button>
+        </div>
+        ${notes.length ? `<div class="rsvp-notes">Uwagi: ${notes.slice(0, 6).map(escapeHtml).join(" • ")}</div>` : ""}
+      `;
+    }
+
+    async function saveRsvp(kind, id, statusOverride = null) {
+      if (!currentUser) return;
+      const table = kind === "ride" ? "ride_rsvps" : "event_rsvps";
+      const idCol = kind === "ride" ? "ride_id" : "event_id";
+      const note = document.querySelector(`[data-rsvp-note="${kind}-${id}"]`)?.value.trim() || null;
+
+      let status = statusOverride;
+      if (!status) {
+        const currentRows = (kind === "ride" ? rideRsvpsMap : eventRsvpsMap).get(String(id)) || [];
+        const mine = currentRows.find(r => r.user_id === currentUser.id);
+        status = mine?.status || "going";
+      }
+
+      const { error } = await sb.from(table).upsert({
+        [idCol]: id,
+        user_id: currentUser.id,
+        status,
+        note,
+        updated_at: new Date().toISOString()
+      }, { onConflict: `${idCol},user_id` });
+
+      if (error) return alert("Błąd zapisu RSVP (sprawdź tabele ride_rsvps / event_rsvps w Supabase): " + error.message);
+      await Promise.all([loadRides(), loadEvents()]);
+    }
+
+    function bindRsvpHandlers(root) {
+      root.querySelectorAll("[data-rsvp]").forEach(btn => {
+        btn.addEventListener("click", () => saveRsvp(btn.dataset.rsvp, btn.dataset.id, btn.dataset.status));
+      });
+      root.querySelectorAll("[data-rsvp-save-note]").forEach(btn => {
+        btn.addEventListener("click", () => saveRsvp(btn.dataset.rsvpSaveNote, btn.dataset.id, null));
+      });
+    }
+
     async function addRide() {
       const start = document.getElementById("ride-start").value.trim();
       const dest = document.getElementById("ride-dest").value.trim();
@@ -1603,27 +1726,61 @@ NO LIMIT SQUAD
     }
 
     async function loadRides() {
-      const { data } = await sb.from("ride_checkins").select("*, profiles(full_name)").order("created_at", { ascending: false }).limit(20);
-      const rows = data || [];
-      document.getElementById("rides-list").innerHTML = rows.length
+      const [{ data: rides }, { data: rsvps }] = await Promise.all([
+        sb.from("ride_checkins").select("*, profiles(full_name)").order("created_at", { ascending: false }).limit(20),
+        sb.from("ride_rsvps").select("*").then(r => r.error ? { data: [] } : r)
+      ]);
+      rideRsvpsMap = new Map();
+      for (const r of rsvps || []) {
+        const arr = rideRsvpsMap.get(String(r.ride_id)) || [];
+        arr.push(r);
+        rideRsvpsMap.set(String(r.ride_id), arr);
+      }
+
+      const rows = rides || [];
+      const box = document.getElementById("rides-list");
+      box.innerHTML = rows.length
         ? rows.map(r => {
             const author = isBoardRole(currentRoles)
               ? (r.profiles?.full_name || "Członek")
               : formatMemberShortName(r.profiles?.full_name, "Członek");
-            return `<div class="muted" style="margin-bottom:6px;">🏍️ <b>${escapeHtml(author)}</b>: ${escapeHtml(r.start_location)} → ${escapeHtml(r.destination)} ${r.note ? "(" + escapeHtml(r.note) + ")" : ""}</div>`;
+            return `
+              <div class="rsvp-box">
+                <div>🏍️ <b>${escapeHtml(author)}</b>: ${escapeHtml(r.start_location)} → ${escapeHtml(r.destination)} ${r.note ? "(" + escapeHtml(r.note) + ")" : ""}</div>
+                ${renderRsvpControls("ride", r.id, rideRsvpsMap.get(String(r.id)) || [])}
+              </div>
+            `;
           }).join("")
         : `<div class="muted">Brak aktywnych zgłoszeń wyjazdów.</div>`;
+      bindRsvpHandlers(box);
     }
 
     async function loadEvents() {
-      const { data } = await sb.from("events").select("*").order("starts_at", { ascending: true });
-      const rows = data || [];
-      document.getElementById("events-list").innerHTML = rows.length
+      const [{ data: events }, { data: rsvps }] = await Promise.all([
+        sb.from("events").select("*").order("starts_at", { ascending: true }),
+        sb.from("event_rsvps").select("*").then(r => r.error ? { data: [] } : r)
+      ]);
+      eventRsvpsMap = new Map();
+      for (const r of rsvps || []) {
+        const arr = eventRsvpsMap.get(String(r.event_id)) || [];
+        arr.push(r);
+        eventRsvpsMap.set(String(r.event_id), arr);
+      }
+
+      const rows = events || [];
+      const box = document.getElementById("events-list");
+      box.innerHTML = rows.length
         ? rows.map(e => {
             const dt = e.starts_at ? new Date(e.starts_at).toLocaleString("pl-PL") : "";
-            return `<div style="margin-bottom:8px;"><b>${escapeHtml(e.title)}</b> <span class="muted">(${e.event_type === "club_event" ? "Wydarzenie klubu" : "Propozycja wyjazdu"}${dt ? " • " + escapeHtml(dt) : ""})</span></div>`;
+            return `
+              <div class="rsvp-box">
+                <div><b>${escapeHtml(e.title)}</b> <span class="muted">(${e.event_type === "club_event" ? "Wydarzenie klubu" : "Propozycja wyjazdu"}${dt ? " • " + escapeHtml(dt) : ""})</span></div>
+                ${renderRsvpControls("event", e.id, eventRsvpsMap.get(String(e.id)) || [])}
+              </div>
+            `;
           }).join("")
         : `<div class="muted">Brak zaplanowanych wydarzeń.</div>`;
+      bindRsvpHandlers(box);
     }
 
     async function addEvent() {
@@ -1832,6 +1989,34 @@ NO LIMIT SQUAD
       renderCart();
     }
 
+    function openOrderConfirmModal() {
+      if (!shopCart.length) return;
+      const preview = document.getElementById("order-confirm-preview");
+      const check = document.getElementById("order-confirm-check");
+      const sendBtn = document.getElementById("btn-confirm-send");
+      if (!preview || !check || !sendBtn) return;
+
+      const hasNick = shopCart.some(i => Boolean(i.nickname));
+      preview.innerHTML = `
+        ${hasNick ? `<div class="nick-warn">Zamówienie zawiera ksywki na nadruk. Upewnij się, że nie ma literówek.</div>` : ""}
+        <div class="table-wrap"><table>
+          <tr><th>Produkt</th><th>Kolor</th><th>Rozmiar</th><th>Ksywka</th><th>Ilość</th></tr>
+          ${shopCart.map(i => `
+            <tr>
+              <td><b>${escapeHtml(i.baseName)}</b></td>
+              <td>${escapeHtml(i.color || "Standard")}</td>
+              <td>${escapeHtml(i.size)}</td>
+              <td>${i.nickname ? `<b>${escapeHtml(i.nickname)}</b>` : `<span class="muted">—</span>`}</td>
+              <td><b>${i.quantity}</b></td>
+            </tr>
+          `).join("")}
+        </table></div>
+      `;
+      check.checked = false;
+      sendBtn.disabled = true;
+      document.getElementById("order-confirm-modal").classList.remove("hidden");
+    }
+
     async function submitCartOrder() {
       if (!shopCart.length) return;
       if (!currentUser) return alert("Musisz być zalogowany.");
@@ -1854,6 +2039,7 @@ NO LIMIT SQUAD
       if (error) return alert("Błąd wysyłania zamówienia: " + error.message);
 
       shopCart = [];
+      document.getElementById("order-confirm-modal").classList.add("hidden");
       renderCart();
       await loadShop();
       alert(`Zamówienie wysłane! Kod: ${batchCode}`);
@@ -2095,7 +2281,14 @@ NO LIMIT SQUAD
       document.getElementById("btn-add-poll")?.addEventListener("click", addPoll);
       document.getElementById("btn-add-product")?.addEventListener("click", addProduct);
       document.getElementById("btn-clear-cart")?.addEventListener("click", () => { shopCart = []; renderCart(); });
-      document.getElementById("btn-submit-cart")?.addEventListener("click", submitCartOrder);
+      document.getElementById("btn-submit-cart")?.addEventListener("click", openOrderConfirmModal);
+      document.getElementById("btn-cancel-confirm")?.addEventListener("click", () => {
+        document.getElementById("order-confirm-modal").classList.add("hidden");
+      });
+      document.getElementById("order-confirm-check")?.addEventListener("change", e => {
+        document.getElementById("btn-confirm-send").disabled = !e.target.checked;
+      });
+      document.getElementById("btn-confirm-send")?.addEventListener("click", submitCartOrder);
       bindUppercaseInputs(document);
       ["fee-start-month", "fee-start-year", "fee-months-count"].forEach(id => {
         document.getElementById(id)?.addEventListener("change", updateFeePeriodPreview);
