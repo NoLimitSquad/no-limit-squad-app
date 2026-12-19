@@ -531,13 +531,27 @@
         return;
       }
 
-      const { data: profile } = await sb.from("profiles").select("*").eq("id", currentUser.id).single();
-      currentRole = profile?.role || "member";
-      const nick = profile?.nickname ? ` "${profile.nickname}"` : "";
-      info.textContent = `${profile?.full_name || currentUser.email}${nick} • rola: ${currentRole}`;
+      const { data: profile, error: profileError } = await sb
+        .from("profiles")
+        .select("*")
+        .eq("id", currentUser.id)
+        .single();
+
       authCard.classList.add("hidden");
       appPanel.classList.remove("hidden");
       logoutBtn.classList.remove("hidden");
+
+      if (profileError) {
+        console.error("Błąd odczytu profilu:", profileError);
+        info.textContent = `Błąd profilu: ${profileError.message}`;
+        currentRole = "member";
+        applyRoleVisibility();
+        return;
+      }
+
+      currentRole = profile?.role || "member";
+      const nick = profile?.nickname ? ` "${profile.nickname}"` : "";
+      info.textContent = `${profile?.full_name || currentUser.email}${nick} • rola: ${currentRole}`;
 
       initFeeFormDefaults();
       applyRoleVisibility();
