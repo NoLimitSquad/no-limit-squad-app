@@ -88,6 +88,7 @@
     button { background: #f97316; color: #fff; border: none; font-weight: 600; cursor: pointer; flex: 0 0 auto; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.secondary { background: #334155; }
+    button.danger { background: #991b1b; color: #fee2e2; }
     button.sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .tabs button { flex: 1 1 auto; }
@@ -627,6 +628,10 @@ NO LIMIT SQUAD
 
     function isBoardRole(rolesOrProfile) {
       return normalizeRoles(rolesOrProfile).some(r => BOARD_ROLES.has(r));
+    }
+
+    function isAdminOnly(rolesOrProfile) {
+      return normalizeRoles(rolesOrProfile).includes("admin");
     }
 
     function isAdminOrPresident(rolesOrProfile) {
@@ -1999,7 +2004,8 @@ NO LIMIT SQUAD
         return;
       }
 
-      box.innerHTML = `<div class="table-wrap"><table><tr><th>Członek</th><th>Produkt</th><th>Rozmiar / Ksywka / Ilość</th><th>Kod</th><th>Status</th></tr>${rows.map(o => {
+      const canDeleteOrder = isAdminOnly(currentRoles);
+      box.innerHTML = `<div class="table-wrap"><table><tr><th>Członek</th><th>Produkt</th><th>Rozmiar / Ksywka / Ilość</th><th>Kod</th><th>Status</th>${canDeleteOrder ? "<th></th>" : ""}</tr>${rows.map(o => {
         const memberLabel = o.profiles?.full_name || o.user_id;
         const nick = o.profiles?.nickname ? ` ("${String(o.profiles.nickname).toUpperCase()}")` : "";
         const options = ORDER_STATUSES.includes(o.status) ? ORDER_STATUSES : [o.status, ...ORDER_STATUSES];
@@ -2014,12 +2020,16 @@ NO LIMIT SQUAD
                 ${options.map(st => `<option value="${escapeHtml(st)}" ${o.status === st ? "selected" : ""}>${escapeHtml(st)}</option>`).join("")}
               </select>
             </td>
+            ${canDeleteOrder ? `<td style="text-align:right; white-space:nowrap;"><button type="button" class="sm danger delete-order-btn" data-order="${o.id}">Usuń</button></td>` : ""}
           </tr>
         `;
       }).join("")}</table></div>`;
 
       box.querySelectorAll(".order-status-select").forEach(sel => {
         sel.addEventListener("change", () => updateOrderStatus(sel.dataset.order, sel.value));
+      });
+      box.querySelectorAll(".delete-order-btn").forEach(btn => {
+        btn.addEventListener("click", () => deleteOrder(btn.dataset.order));
       });
     }
 
@@ -2028,6 +2038,16 @@ NO LIMIT SQUAD
       const { error } = await sb.from("merch_orders").update({ status }).eq("id", orderId);
       if (error) return alert("Błąd aktualizacji statusu: " + error.message);
       await loadShop();
+    }
+
+    async function deleteOrder(orderId) {
+      if (!isAdminOnly(currentRoles)) return alert("Tylko admin może trwale usunąć zamówienie.");
+      if (!confirm("Na pewno TRWALE usunąć to zamówienie? Zniknie u wszystkich, łącznie z zamawiającym.")) return;
+
+      const { error } = await sb.from("merch_orders").delete().eq("id", orderId);
+      if (error) return alert("Błąd usuwania zamówienia: " + error.message);
+      await loadShop();
+      alert("Zamówienie zostało trwale usunięte.");
     }
 
     document.addEventListener("click", closeAllDotsMenus);
