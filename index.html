@@ -31,11 +31,17 @@
     .board-box { background: rgba(23, 32, 51, 0.94); border: 1px dashed #f97316; border-radius: 10px; padding: 14px; margin-top: 14px; }
     .board-title { margin: 0 0 10px; color: #fb923c; font-size: 15px; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 10px; padding: 12px; }
+    .stat-label { color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 19px; font-weight: 700; margin-top: 4px; }
+    .ok { color: #4ade80; }
+    .warn { color: #fbbf24; }
+    .late { color: #f87171; }
     input, select, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; font-size: 14px; }
     input, select { background: #0f172a; color: #f8fafc; }
     button { background: #f97316; color: #fff; border: none; font-weight: 600; cursor: pointer; }
     button.secondary { background: #334155; }
-    button.small { padding: 6px 10px; font-size: 13px; }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .muted { color: #94a3b8; font-size: 13px; }
     .hidden { display: none; }
@@ -87,7 +93,7 @@
           <input id="reg-password" type="password" placeholder="Hasło (min. 6 znaków) *" required />
           <button type="button" id="btn-signup">Załóż konto</button>
         </div>
-        <div class="muted">Wszystkie pola oznaczone * są obowiązkowe. Po rejestracji zarząd może nadać odpowiednią rolę w tabeli <code>profiles</code>.</div>
+        <div class="muted">Wszystkie pola oznaczone * są obowiązkowe. Po rejestracji zarząd nadaje rolę w zakładce <b>Członkowie i role</b>.</div>
       </div>
     </div>
 
@@ -98,37 +104,56 @@
         <button type="button" class="secondary" data-tab="rides">Jazdy i wydarzenia</button>
         <button type="button" class="secondary" data-tab="polls">Głosowania</button>
         <button type="button" class="secondary" data-tab="shop">Zamówienia</button>
+        <button type="button" class="secondary board-only hidden" data-tab="members">Członkowie i role</button>
       </div>
 
       <!-- FINANSE I SKŁADKI -->
       <div class="card tab" id="tab-finance">
-        <h3>Stan finansów stowarzyszenia</h3>
-        <div id="balance-box" style="font-size:20px; font-weight:700; margin-bottom:10px;">Ładowanie...</div>
-        <div id="finance-list"></div>
-
-        <div class="board-box board-only hidden">
-          <h4 class="board-title">Zarząd / Skarbnik — Dodaj wpis finansowy</h4>
-          <div class="row">
-            <select id="fin-type">
-              <option value="income">Wpływ (+)</option>
-              <option value="expense">Wydatek (-)</option>
-            </select>
-            <input id="fin-title" placeholder="Tytuł (np. Naszywki, Wynajem)" style="flex:1; min-width:180px;" />
-            <input id="fin-amount" type="number" step="0.01" min="0.01" placeholder="Kwota (zł)" style="width:130px;" />
-            <input id="fin-date" type="date" />
-            <button type="button" id="btn-add-finance">Zapisz wpis</button>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Saldo wszystkich składek</div>
+            <div class="stat-value" id="fees-total-box">Ładowanie...</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Opłacone składki do</div>
+            <div class="stat-value" id="paid-until-box">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Najbliższy termin składki</div>
+            <div class="stat-value" id="next-due-box">—</div>
           </div>
         </div>
+        <div class="muted" style="margin-bottom:14px;">Składki członkowskie są płatne zawsze do <b>15. dnia każdego miesiąca</b>.</div>
 
-        <hr style="border-color:#334155; margin:16px 0;" />
-        <h3>Moje składki członkowskie</h3>
+        <div class="board-only hidden">
+          <h3>Stan finansów stowarzyszenia (Zarząd / Skarbnik)</h3>
+          <div id="balance-box" style="font-size:20px; font-weight:700; margin-bottom:10px;">Ładowanie...</div>
+          <div id="finance-list"></div>
+
+          <div class="board-box">
+            <h4 class="board-title">Zarząd / Skarbnik — Dodaj wpis finansowy</h4>
+            <div class="row">
+              <select id="fin-type">
+                <option value="income">Wpływ (+)</option>
+                <option value="expense">Wydatek (-)</option>
+              </select>
+              <input id="fin-title" placeholder="Tytuł (np. Naszywki, Wynajem)" style="flex:1; min-width:180px;" />
+              <input id="fin-amount" type="number" step="0.01" min="0.01" placeholder="Kwota (zł)" style="width:130px;" />
+              <input id="fin-date" type="date" />
+              <button type="button" id="btn-add-finance">Zapisz wpis</button>
+            </div>
+          </div>
+          <hr style="border-color:#334155; margin:16px 0;" />
+        </div>
+
+        <h3>Moje składki członkowskie — historia</h3>
         <div id="fees-list"></div>
 
         <div class="board-box board-only hidden">
           <h4 class="board-title">Zarząd / Skarbnik — Zarejestruj składkę członkowską</h4>
           <div class="row">
             <select id="fee-member" style="min-width:210px;"></select>
-            <input id="fee-period" placeholder="Okres (np. 2026-Q4)" style="width:140px;" />
+            <input id="fee-period" placeholder="Okres (np. 2026-12 lub 2027-Q1)" style="width:190px;" />
             <input id="fee-amount" type="number" step="0.01" min="0.01" placeholder="Kwota (zł)" style="width:130px;" />
             <input id="fee-date" type="date" />
             <input id="fee-ref" placeholder="Tytuł / nr przelewu" style="flex:1; min-width:160px;" />
@@ -203,6 +228,13 @@
           <div id="admin-orders-list"></div>
         </div>
       </div>
+
+      <!-- CZŁONKOWIE I ROLE (TYLKO ZARZĄD) -->
+      <div class="card tab hidden board-only" id="tab-members">
+        <h3>Zarządzanie uprawnieniami członków</h3>
+        <div class="muted" style="margin-bottom:8px;">Zmiana roli jest dodatkowo chroniona triggerem i RLS w Supabase.</div>
+        <div id="members-role-list"></div>
+      </div>
     </div>
   </div>
 
@@ -212,6 +244,7 @@
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const BOARD_ROLES = new Set(["president", "vice_president", "treasurer", "admin", "board"]);
+    const ALL_ROLES = ["member", "board", "treasurer", "vice_president", "president", "admin"];
 
     let currentUser = null;
     let currentRole = "member";
@@ -226,6 +259,12 @@
       document.querySelectorAll(".board-only").forEach(el => {
         el.classList.toggle("hidden", !canManage);
       });
+      if (!canManage) {
+        const membersTab = document.getElementById("tab-members");
+        if (membersTab && !membersTab.classList.contains("hidden")) {
+          showTab("finance");
+        }
+      }
     }
 
     function setDefaultDates() {
@@ -251,6 +290,7 @@
     }
 
     function showTab(name) {
+      if (name === "members" && !isBoardRole(currentRole)) return;
       document.querySelectorAll(".tab").forEach(el => el.classList.add("hidden"));
       const target = document.getElementById("tab-" + name);
       if (target) target.classList.remove("hidden");
@@ -332,27 +372,75 @@
       await loadAll();
     }
 
-    async function loadMembersSelect() {
+    async function loadMembersAndRoles() {
       if (!isBoardRole(currentRole)) return;
-      const { data } = await sb.from("profiles").select("id, full_name, nickname, email").order("full_name", { ascending: true });
+      const { data, error } = await sb
+        .from("profiles")
+        .select("id, full_name, nickname, email, role")
+        .order("full_name", { ascending: true });
+
+      if (error) {
+        document.getElementById("members-role-list").innerHTML = `<div class="muted">Błąd: ${error.message}</div>`;
+        return;
+      }
+
       membersCache = data || [];
       const select = document.getElementById("fee-member");
-      if (!select) return;
-      select.innerHTML = membersCache.length
-        ? membersCache.map(m => {
-            const label = `${m.full_name || m.email}${m.nickname ? ` ("${m.nickname}")` : ""}`;
-            return `<option value="${m.id}">${label}</option>`;
-          }).join("")
-        : `<option value="">Brak członków</option>`;
+      if (select) {
+        select.innerHTML = membersCache.length
+          ? membersCache.map(m => {
+              const label = `${m.full_name || m.email}${m.nickname ? ` ("${m.nickname}")` : ""}`;
+              return `<option value="${m.id}">${label}</option>`;
+            }).join("")
+          : `<option value="">Brak członków</option>`;
+      }
+
+      const container = document.getElementById("members-role-list");
+      if (!container) return;
+      container.innerHTML = membersCache.length
+        ? `<table><tr><th>Członek</th><th>Pseudonim</th><th>Rola</th></tr>${membersCache.map(m => `
+            <tr>
+              <td>${m.full_name || m.email || m.id}</td>
+              <td>${m.nickname || "-"}</td>
+              <td>
+                <select class="role-select" data-member="${m.id}">
+                  ${ALL_ROLES.map(r => `<option value="${r}" ${(m.role || "member") === r ? "selected" : ""}>${r}</option>`).join("")}
+                </select>
+              </td>
+            </tr>
+          `).join("")}</table>`
+        : `<div class="muted">Brak profili.</div>`;
+
+      container.querySelectorAll(".role-select").forEach(sel => {
+        sel.addEventListener("change", () => updateMemberRole(sel.dataset.member, sel.value));
+      });
+    }
+
+    async function updateMemberRole(memberId, role) {
+      if (!isBoardRole(currentRole)) return alert("Brak uprawnień zarządu.");
+      const { error } = await sb.from("profiles").update({ role }).eq("id", memberId);
+      if (error) {
+        alert("Błąd zmiany roli: " + error.message);
+        await loadMembersAndRoles();
+        return;
+      }
+      alert("Rola zaktualizowana.");
+      await refreshSession();
     }
 
     async function loadAll() {
-      await loadMembersSelect();
+      await loadMembersAndRoles();
       await Promise.all([loadFinance(), loadFees(), loadRides(), loadEvents(), loadPolls(), loadShop()]);
     }
 
     async function loadFinance() {
-      const { data } = await sb.from("finance_entries").select("*").order("entry_date", { ascending: false });
+      if (!isBoardRole(currentRole)) return;
+      const { data, error } = await sb.from("finance_entries").select("*").order("entry_date", { ascending: false });
+      if (error) {
+        document.getElementById("balance-box").textContent = "Saldo: brak dostępu";
+        document.getElementById("finance-list").innerHTML = `<div class="muted">Finanse widoczne tylko dla zarządu/skarbnika.</div>`;
+        return;
+      }
       const rows = data || [];
       const balance = rows.reduce((sum, r) => sum + (r.entry_type === "income" ? Number(r.amount) : -Number(r.amount)), 0);
       document.getElementById("balance-box").textContent = `Saldo: ${balance.toFixed(2)} zł`;
@@ -361,6 +449,104 @@
             `<tr><td>${r.entry_date}</td><td>${r.entry_type === "income" ? "Wpływ" : "Wydatek"}</td><td>${r.title}</td><td>${Number(r.amount).toFixed(2)} zł</td></tr>`
           ).join("")}</table>`
         : `<div class="muted">Brak wpisów finansowych.</div>`;
+    }
+
+    function parsePeriodEndDate(periodLabel, paidDate) {
+      const clean = (periodLabel || "").trim();
+      const ym = clean.match(/^(\d{4})[-/.](\d{1,2})$/);
+      if (ym) {
+        const year = Number(ym[1]);
+        const month = Number(ym[2]);
+        return new Date(year, month, 0);
+      }
+      const qm = clean.match(/^(\d{4})[-_\s]?Q([1-4])$/i);
+      if (qm) {
+        const year = Number(qm[1]);
+        const endMonth = Number(qm[2]) * 3;
+        return new Date(year, endMonth, 0);
+      }
+      const ymMatch = clean.match(/(\d{4})[-/.](\d{1,2})/);
+      if (ymMatch) {
+        return new Date(Number(ymMatch[1]), Number(ymMatch[2]), 0);
+      }
+      if (paidDate) {
+        const d = new Date(paidDate);
+        if (!Number.isNaN(d.getTime())) {
+          return new Date(d.getFullYear(), d.getMonth() + 1, 0);
+        }
+      }
+      return null;
+    }
+
+    function formatDatePl(dateObj) {
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const yyyy = dateObj.getFullYear();
+      return `${dd}.${mm}.${yyyy}`;
+    }
+
+    function computeFeeSummary(rows) {
+      const totalFees = rows.reduce((sum, r) => sum + Number(r.amount || 0), 0);
+      const myRows = rows.filter(r => r.member_id === currentUser?.id);
+      const sourceRows = myRows.length ? myRows : (isBoardRole(currentRole) ? [] : rows);
+
+      let maxPaidEnd = null;
+      for (const r of sourceRows) {
+        const endDate = parsePeriodEndDate(r.period_label, r.paid_date);
+        if (endDate && (!maxPaidEnd || endDate > maxPaidEnd)) {
+          maxPaidEnd = endDate;
+        }
+      }
+
+      const now = new Date();
+      const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+      const isPaidCurrentOrFuture = maxPaidEnd && maxPaidEnd >= currentMonthStart;
+
+      let nextDueDate;
+      if (isPaidCurrentOrFuture) {
+        nextDueDate = new Date(maxPaidEnd.getFullYear(), maxPaidEnd.getMonth() + 1, 15);
+      } else {
+        nextDueDate = new Date(now.getFullYear(), now.getMonth(), 15);
+      }
+
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const isOverdue = !isPaidCurrentOrFuture && todayStart > nextDueDate;
+
+      return { totalFees, maxPaidEnd, nextDueDate, isPaidCurrentOrFuture, isOverdue };
+    }
+
+    async function loadFees() {
+      const { data, error } = await sb.from("membership_fees").select("*").order("paid_date", { ascending: false });
+      const rows = error ? [] : (data || []);
+      const summary = computeFeeSummary(rows);
+
+      const totalBox = document.getElementById("fees-total-box");
+      const paidUntilBox = document.getElementById("paid-until-box");
+      const nextDueBox = document.getElementById("next-due-box");
+
+      totalBox.textContent = `${summary.totalFees.toFixed(2)} zł`;
+      totalBox.className = "stat-value";
+
+      if (summary.maxPaidEnd) {
+        paidUntilBox.textContent = formatDatePl(summary.maxPaidEnd);
+        paidUntilBox.className = `stat-value ${summary.isPaidCurrentOrFuture ? "ok" : "late"}`;
+      } else {
+        paidUntilBox.textContent = "Brak wpłat";
+        paidUntilBox.className = "stat-value late";
+      }
+
+      nextDueBox.textContent = formatDatePl(summary.nextDueDate);
+      nextDueBox.className = `stat-value ${summary.isOverdue ? "late" : "warn"}`;
+
+      const memberHistoryRows = isBoardRole(currentRole)
+        ? rows.filter(r => r.member_id === currentUser.id)
+        : rows;
+
+      document.getElementById("fees-list").innerHTML = memberHistoryRows.length
+        ? `<table><tr><th>Okres</th><th>Data wpłaty</th><th>Kwota</th><th>Tytuł</th></tr>${memberHistoryRows.map(r =>
+            `<tr><td>${r.period_label || "-"}</td><td>${r.paid_date}</td><td>${Number(r.amount).toFixed(2)} zł</td><td>${r.payment_ref || "-"}</td></tr>`
+          ).join("")}</table>`
+        : `<div class="muted">Brak zarejestrowanych składek na Twoim koncie.</div>`;
     }
 
     async function addFinanceEntry() {
@@ -372,11 +558,7 @@
       if (!title || !amount || amount <= 0 || !entry_date) return alert("Uzupełnij tytuł, kwotę i datę.");
 
       const { error } = await sb.from("finance_entries").insert({
-        entry_type,
-        title,
-        amount,
-        entry_date,
-        created_by: currentUser.id
+        entry_type, title, amount, entry_date, created_by: currentUser.id
       });
       if (error) return alert("Błąd zapisu finansów: " + error.message);
 
@@ -384,16 +566,6 @@
       document.getElementById("fin-amount").value = "";
       await loadFinance();
       alert("Wpis finansowy zapisany.");
-    }
-
-    async function loadFees() {
-      const { data } = await sb.from("membership_fees").select("*").order("paid_date", { ascending: false });
-      const rows = data || [];
-      document.getElementById("fees-list").innerHTML = rows.length
-        ? `<table><tr><th>Okres</th><th>Data wpłaty</th><th>Kwota</th><th>Tytuł</th></tr>${rows.map(r =>
-            `<tr><td>${r.period_label}</td><td>${r.paid_date}</td><td>${Number(r.amount).toFixed(2)} zł</td><td>${r.payment_ref || "-"}</td></tr>`
-          ).join("")}</table>`
-        : `<div class="muted">Brak zarejestrowanych składek dla Twojego konta.</div>`;
     }
 
     async function addFee() {
@@ -408,11 +580,7 @@
       }
 
       const { error } = await sb.from("membership_fees").insert({
-        member_id,
-        period_label,
-        amount,
-        paid_date,
-        payment_ref: payment_ref || null
+        member_id, period_label, amount, paid_date, payment_ref: payment_ref || null
       });
       if (error) return alert("Błąd zapisu składki: " + error.message);
 
@@ -429,10 +597,7 @@
       const note = document.getElementById("ride-note").value.trim();
       if (!start || !dest) return alert("Podaj miejsce startu i cel.");
       const { error } = await sb.from("ride_checkins").insert({
-        user_id: currentUser.id,
-        start_location: start,
-        destination: dest,
-        note
+        user_id: currentUser.id, start_location: start, destination: dest, note
       });
       if (error) return alert(error.message);
       document.getElementById("ride-start").value = "";
@@ -467,13 +632,12 @@
       const startsRaw = document.getElementById("evt-starts").value;
       if (!title) return alert("Podaj nazwę wydarzenia.");
 
-      const payload = {
+      const { error } = await sb.from("events").insert({
         title,
         event_type,
         starts_at: startsRaw ? new Date(startsRaw).toISOString() : new Date().toISOString(),
         created_by: currentUser.id
-      };
-      const { error } = await sb.from("events").insert(payload);
+      });
       if (error) return alert("Błąd dodawania wydarzenia: " + error.message);
 
       document.getElementById("evt-title").value = "";
@@ -510,10 +674,7 @@
       const question = document.getElementById("poll-question").value.trim();
       if (!question) return alert("Wpisz treść pytania.");
 
-      const { error } = await sb.from("polls").insert({
-        question,
-        created_by: currentUser.id
-      });
+      const { error } = await sb.from("polls").insert({ question, created_by: currentUser.id });
       if (error) return alert("Błąd tworzenia głosowania: " + error.message);
 
       document.getElementById("poll-question").value = "";
@@ -523,9 +684,7 @@
 
     async function vote(pollId, choice) {
       const { error } = await sb.from("poll_votes").upsert({
-        poll_id: pollId,
-        user_id: currentUser.id,
-        choice
+        poll_id: pollId, user_id: currentUser.id, choice
       }, { onConflict: "poll_id,user_id" });
       if (error) return alert("Błąd głosowania: " + error.message);
       alert("Głos zapisany!");
@@ -569,12 +728,7 @@
       const sizes = sizesRaw ? sizesRaw.split(",").map(s => s.trim()).filter(Boolean) : ["L"];
       if (!name || !price || price <= 0) return alert("Podaj nazwę i poprawną cenę produktu.");
 
-      const { error } = await sb.from("merch_products").insert({
-        name,
-        price,
-        sizes,
-        is_active: true
-      });
+      const { error } = await sb.from("merch_products").insert({ name, price, sizes, is_active: true });
       if (error) return alert("Błąd dodawania produktu: " + error.message);
 
       document.getElementById("prod-name").value = "";
@@ -636,10 +790,7 @@
 
     async function orderProduct(productId, size) {
       const { error } = await sb.from("merch_orders").insert({
-        user_id: currentUser.id,
-        product_id: productId,
-        size,
-        quantity: 1,
+        user_id: currentUser.id, product_id: productId, size, quantity: 1,
         transfer_code: "NLS-" + Math.floor(1000 + Math.random() * 9000)
       });
       if (error) return alert("Błąd zamówienia: " + error.message);
