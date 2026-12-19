@@ -356,6 +356,7 @@ NO LIMIT SQUAD
         <button type="button" class="secondary" data-tab="rides">Jazdy i wydarzenia</button>
         <button type="button" class="secondary" data-tab="polls">Głosowania</button>
         <button type="button" class="secondary" data-tab="shop">Zamówienia</button>
+        <button type="button" class="secondary" data-tab="directory">Członkowie</button>
         <button type="button" class="secondary board-only hidden" data-tab="fees">Składki (Zarząd)</button>
         <button type="button" class="secondary board-only hidden" data-tab="members">Członkowie i role</button>
       </div>
@@ -549,6 +550,13 @@ NO LIMIT SQUAD
         </div>
       </div>
 
+      <!-- CZŁONKOWIE (DLA WSZYSTKICH) -->
+      <div class="card tab hidden" id="tab-directory">
+        <h3>Lista członków klubu</h3>
+        <div class="muted" style="margin-bottom:8px;">Widoczne są wyłącznie imię, pierwsza litera nazwiska oraz ksywka. Pełne dane kontaktowe ma wyłącznie Zarząd.</div>
+        <div id="members-directory-list"></div>
+      </div>
+
       <!-- CZŁONKOWIE I ROLE (TYLKO ZARZĄD) -->
       <div class="card tab hidden board-only" id="tab-members">
         <h3>Zarządzanie uprawnieniami członków</h3>
@@ -569,6 +577,7 @@ NO LIMIT SQUAD
     let currentUser = null;
     let currentRole = "member";
     let membersCache = [];
+    let publicMembersCache = [];
     let feesCache = [];
     let editingFeeId = null;
     let feeMode = "member";
@@ -585,6 +594,16 @@ NO LIMIT SQUAD
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function formatMemberShortName(fullName, fallback = "Członek") {
+      const clean = String(fullName || "").trim().replace(/\s+/g, " ");
+      if (!clean) return fallback;
+      const parts = clean.split(" ");
+      if (parts.length === 1) return parts[0];
+      const firstName = parts[0];
+      const lastInitial = parts[parts.length - 1].charAt(0).toUpperCase();
+      return `${firstName} ${lastInitial}.`;
     }
 
     function renderClubFinanceSummary() {
@@ -987,11 +1006,40 @@ NO LIMIT SQUAD
       await loadAll();
     }
 
+    async function loadPublicMembers() {
+      const box = document.getElementById("members-directory-list");
+      if (!box) return;
+
+      const { data, error } = await sb
+        .from("public_members")
+        .select("id, display_name, nickname, role")
+        .order("display_name", { ascending: true });
+
+      if (error) {
+        box.innerHTML = `<div class="muted">Nie udało się pobrać listy członków: ${escapeHtml(error.message)}</div>`;
+        return;
+      }
+
+      publicMembersCache = data || [];
+      box.innerHTML = publicMembersCache.length
+        ? `<div class="table-wrap"><table>
+            <tr><th>Członek</th><th>Ksywka</th><th>Rola</th></tr>
+            ${publicMembersCache.map(m => `
+              <tr>
+                <td>${escapeHtml(m.display_name || "Członek")}</td>
+                <td>${escapeHtml(m.nickname ? String(m.nickname).toUpperCase() : "-")}</td>
+                <td>${escapeHtml(m.role || "member")}</td>
+              </tr>
+            `).join("")}
+          </table></div>`
+        : `<div class="muted">Brak członków na liście.</div>`;
+    }
+
     async function loadMembersAndRoles() {
       if (!isBoardRole(currentRole)) return;
       const { data, error } = await sb
         .from("profiles")
-        .select("id, full_name, nickname, email, role")
+        .select("id, full_name, nickname, email, phone, age, motorcycle, role")
         .order("full_name", { ascending: true });
 
       if (error) {
@@ -1013,17 +1061,24 @@ NO LIMIT SQUAD
       const container = document.getElementById("members-role-list");
       if (!container) return;
       container.innerHTML = membersCache.length
-        ? `<div class="table-wrap"><table><tr><th>Członek</th><th>Pseudonim</th><th>Rola</th></tr>${membersCache.map(m => `
-            <tr>
-              <td>${escapeHtml(m.full_name || m.email || m.id)}</td>
-              <td>${escapeHtml(m.nickname ? String(m.nickname).toUpperCase() : "-")}</td>
-              <td>
-                <select class="role-select" data-member="${m.id}">
-                  ${ALL_ROLES.map(r => `<option value="${r}" ${(m.role || "member") === r ? "selected" : ""}>${r}</option>`).join("")}
-                </select>
-              </td>
-            </tr>
-          `).join("")}</table></div>`
+        ? `<div class="table-wrap"><table>
+            <tr><th>Członek</th><th>Ksywka</th><th>Telefon</th><th>E-mail</th><th>Wiek</th><th>Motocykl</th><th>Rola</th></tr>
+            ${membersCache.map(m => `
+              <tr>
+                <td>${escapeHtml(m.full_name || "-")}</td>
+                <td>${escapeHtml(m.nickname ? String(m.nickname).toUpperCase() : "-")}</td>
+                <td>${escapeHtml(m.phone || "-")}</td>
+                <td>${escapeHtml(m.email || "-")}</td>
+                <td>${escapeHtml(m.age ?? "-")}</td>
+                <td>${escapeHtml(m.motorcycle || "-")}</td>
+                <td>
+                  <select class="role-select" data-member="${m.id}">
+                    ${ALL_ROLES.map(r => `<option value="${r}" ${(m.role || "member") === r ? "selected" : ""}>${r}</option>`).join("")}
+                  </select>
+                </td>
+              </tr>
+            `).join("")}
+          </table></div>`
         : `<div class="muted">Brak profili.</div>`;
 
       container.querySelectorAll(".role-select").forEach(sel => {
@@ -1044,7 +1099,7 @@ NO LIMIT SQUAD
     }
 
     async function loadAll() {
-      await loadMembersAndRoles();
+      await Promise.all([loadPublicMembers(), loadMembersAndRoles()]);
       await Promise.all([loadFinance(), loadFees(), loadRides(), loadEvents(), loadPolls(), loadShop()]);
     }
 
@@ -1277,7 +1332,12 @@ NO LIMIT SQUAD
       const { data } = await sb.from("ride_checkins").select("*, profiles(full_name)").order("created_at", { ascending: false }).limit(20);
       const rows = data || [];
       document.getElementById("rides-list").innerHTML = rows.length
-        ? rows.map(r => `<div class="muted" style="margin-bottom:6px;">🏍️ <b>${escapeHtml(r.profiles?.full_name || "Członek")}</b>: ${escapeHtml(r.start_location)} → ${escapeHtml(r.destination)} ${r.note ? "(" + escapeHtml(r.note) + ")" : ""}</div>`).join("")
+        ? rows.map(r => {
+            const author = isBoardRole(currentRole)
+              ? (r.profiles?.full_name || "Członek")
+              : formatMemberShortName(r.profiles?.full_name, "Członek");
+            return `<div class="muted" style="margin-bottom:6px;">🏍️ <b>${escapeHtml(author)}</b>: ${escapeHtml(r.start_location)} → ${escapeHtml(r.destination)} ${r.note ? "(" + escapeHtml(r.note) + ")" : ""}</div>`;
+          }).join("")
         : `<div class="muted">Brak aktywnych zgłoszeń wyjazdów.</div>`;
     }
 
