@@ -63,6 +63,7 @@
     .late { color: #f87171; }
     .badge-pending { background: #7c2d12; color: #fed7aa; padding: 2px 7px; border-radius: 6px; font-size: 12px; }
     .badge-ok { background: #14532d; color: #bbf7d0; padding: 2px 7px; border-radius: 6px; font-size: 12px; }
+    .badge-survey { background: #1e3a8a; color: #bfdbfe; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
     .role-pill {
       display: inline-block;
       background: #1e293b;
@@ -118,24 +119,9 @@
       color: #f8fafc;
       cursor: pointer;
     }
-    .roles-checks {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .roles-checks label {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 12px;
-      color: #e2e8f0;
-      cursor: pointer;
-    }
-    .roles-checks input[type="checkbox"] {
-      width: 15px;
-      height: 15px;
-    }
+    .roles-checks { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .roles-checks label { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #e2e8f0; cursor: pointer; }
+    .roles-checks input[type="checkbox"] { width: 15px; height: 15px; }
 
     .action-cell { position: relative; width: 48px; text-align: right; white-space: nowrap; }
     .dots-btn {
@@ -177,13 +163,7 @@
     .dots-menu button:hover { background: #1e293b; }
     .dots-menu button.delete-opt { color: #f87171; }
 
-    .inline-input {
-      padding: 6px 8px;
-      font-size: 12px;
-      border-radius: 6px;
-      width: 100%;
-      min-width: 90px;
-    }
+    .inline-input { padding: 6px 8px; font-size: 12px; border-radius: 6px; width: 100%; min-width: 90px; }
     .inline-actions { display: flex; gap: 4px; justify-content: flex-end; }
 
     @media (max-width: 640px) {
@@ -556,24 +536,28 @@ NO LIMIT SQUAD
 
       <!-- SKLEPIK / ZAMÓWIENIA -->
       <div class="card tab hidden" id="tab-shop">
-        <h3>Sklepik / zamówienia klubowe</h3>
+        <h3>Sklepik / sondaż zamówień klubowych</h3>
+        <div class="muted" style="margin-bottom:8px;">Pozycje oznaczone jako <b>sondaż</b> służą do zebrania zapotrzebowania i rozmiarów przed ustaleniem ostatecznej ceny.</div>
         <div id="products-list"></div>
 
         <div class="board-box board-only hidden">
           <h4 class="board-title">Zarząd — Dodaj produkt do sklepiku</h4>
           <div class="row">
-            <input id="prod-name" placeholder="Nazwa produktu (np. Bluza NLS)" />
-            <input id="prod-price" type="number" step="0.01" min="0.01" placeholder="Cena (zł)" />
-            <input id="prod-sizes" placeholder="Rozmiary (np. S,M,L,XL)" value="S,M,L,XL" />
+            <input id="prod-name" placeholder="Nazwa produktu (np. Bluza kangurka czarna)" />
+            <input id="prod-price" type="number" step="0.01" min="0" placeholder="Cena (0 = sondaż)" value="0" />
+            <input id="prod-sizes" placeholder="Rozmiary (np. S,M,L,XL,XXL,3XL,4XL lub UNI)" value="S,M,L,XL,XXL,3XL,4XL" />
             <button type="button" id="btn-add-product">Dodaj produkt</button>
           </div>
         </div>
 
-        <h4 style="margin-top:14px;">Moje zamówienia</h4>
+        <h4 style="margin-top:14px;">Moje zgłoszenia / zamówienia</h4>
         <div id="orders-list"></div>
 
         <div class="board-box board-only hidden">
-          <h4 class="board-title">Zarząd — Wszystkie zamówienia klubowe</h4>
+          <h4 class="board-title">Zarząd — Podsumowanie zapotrzebowania (czego i ile zamawiać)</h4>
+          <div id="admin-orders-summary"></div>
+
+          <h4 class="board-title" style="margin-top:14px;">Zarząd — Wszystkie zgłoszenia / zamówienia</h4>
           <div id="admin-orders-list"></div>
         </div>
       </div>
@@ -1486,32 +1470,54 @@ NO LIMIT SQUAD
       alert("Głos zapisany!");
     }
 
+    function formatSizeOptionLabel(size) {
+      return size === "UNI" ? "UNI (rozmiar uniwersalny)" : size;
+    }
+
     async function loadShop() {
-      const { data: products } = await sb.from("merch_products").select("*").eq("is_active", true);
+      const { data: products } = await sb.from("merch_products").select("*").eq("is_active", true).order("id", { ascending: true });
       const prods = products || [];
       const prodContainer = document.getElementById("products-list");
       if (!prods.length) {
         prodContainer.innerHTML = `<div class="muted">Brak aktywnych produktów w sklepiku.</div>`;
       } else {
         prodContainer.innerHTML = prods.map(p => {
-          const size = (p.sizes && p.sizes[0]) || "L";
+          const sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes : ["UNI"];
+          const isSurvey = Number(p.price || 0) <= 0;
+          const priceBadge = isSurvey
+            ? `<span class="badge-survey">sondaż</span>`
+            : `<b>${Number(p.price).toFixed(2)} zł</b>`;
           return `
-            <div class="row" style="justify-content:space-between; border-bottom:1px solid #334155; padding:8px 0;">
-              <div><b>${escapeHtml(p.name)}</b> — ${Number(p.price).toFixed(2)} zł</div>
-              <button type="button" class="order-btn" data-product="${p.id}" data-size="${escapeHtml(size)}">Zamów (rozm. ${escapeHtml(size)})</button>
+            <div class="row" style="justify-content:space-between; border-bottom:1px solid #334155; padding:10px 0;">
+              <div><b>${escapeHtml(p.name)}</b> — ${priceBadge}</div>
+              <div class="row" style="gap:6px;">
+                <select class="order-size-select" data-product="${p.id}" style="flex:0 0 auto; min-width:110px; padding:8px;">
+                  ${sizes.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(formatSizeOptionLabel(s))}</option>`).join("")}
+                </select>
+                <input type="number" min="1" max="20" value="1" class="order-qty-input" data-product="${p.id}" style="flex:0 0 auto; width:68px; padding:8px;" title="Ilość" />
+                <button type="button" class="order-btn" data-product="${p.id}">${isSurvey ? "Zgłoś" : "Zamów"}</button>
+              </div>
             </div>
           `;
         }).join("");
+
         prodContainer.querySelectorAll(".order-btn").forEach(btn => {
-          btn.addEventListener("click", () => orderProduct(btn.dataset.product, btn.dataset.size));
+          btn.addEventListener("click", () => {
+            const pid = btn.dataset.product;
+            const sel = prodContainer.querySelector(`.order-size-select[data-product="${pid}"]`);
+            const qtyEl = prodContainer.querySelector(`.order-qty-input[data-product="${pid}"]`);
+            const size = sel ? sel.value : "UNI";
+            const qty = Math.min(20, Math.max(1, Number(qtyEl?.value || 1)));
+            orderProduct(pid, size, qty);
+          });
         });
       }
 
       const { data: orders } = await sb.from("merch_orders").select("*, merch_products(name)").order("created_at", { ascending: false });
       const ords = orders || [];
       document.getElementById("orders-list").innerHTML = ords.length
-        ? ords.map(o => `<div class="muted">• ${escapeHtml(o.merch_products?.name || "Produkt")} (${escapeHtml(o.size)}, x${o.quantity}) — status: <b>${escapeHtml(o.status)}</b></div>`).join("")
-        : `<div class="muted">Nie masz jeszcze zamówień.</div>`;
+        ? ords.map(o => `<div class="muted">• ${escapeHtml(o.merch_products?.name || "Produkt")} — rozmiar: <b>${escapeHtml(o.size)}</b>, ilość: <b>${o.quantity}</b> (status: ${escapeHtml(o.status)})</div>`).join("")
+        : `<div class="muted">Nie masz jeszcze zgłoszeń ani zamówień.</div>`;
 
       await loadAdminOrders();
     }
@@ -1519,18 +1525,56 @@ NO LIMIT SQUAD
     async function addProduct() {
       if (!isBoardRole(currentRoles)) return alert("Brak uprawnień zarządu.");
       const name = document.getElementById("prod-name").value.trim();
-      const price = Number(document.getElementById("prod-price").value);
+      const price = Math.max(0, Number(document.getElementById("prod-price").value || 0));
       const sizesRaw = document.getElementById("prod-sizes").value.trim();
-      const sizes = sizesRaw ? sizesRaw.split(",").map(s => s.trim()).filter(Boolean) : ["L"];
-      if (!name || !price || price <= 0) return alert("Podaj nazwę i poprawną cenę produktu.");
+      const sizes = sizesRaw ? sizesRaw.split(",").map(s => s.trim().toUpperCase()).filter(Boolean) : ["UNI"];
+      if (!name) return alert("Podaj nazwę produktu.");
 
       const { error } = await sb.from("merch_products").insert({ name, price, sizes, is_active: true });
       if (error) return alert("Błąd dodawania produktu: " + error.message);
 
       document.getElementById("prod-name").value = "";
-      document.getElementById("prod-price").value = "";
+      document.getElementById("prod-price").value = "0";
       await loadShop();
-      alert("Produkt dodany do sklepiku.");
+      alert("Produkt dodany.");
+    }
+
+    function renderAdminOrdersSummary(rows) {
+      const box = document.getElementById("admin-orders-summary");
+      if (!box) return;
+
+      const activeRows = rows.filter(o => o.status !== "cancelled");
+      if (!activeRows.length) {
+        box.innerHTML = `<div class="muted">Brak aktywnych zgłoszeń do podsumowania.</div>`;
+        return;
+      }
+
+      const map = new Map();
+      for (const o of activeRows) {
+        const productName = o.merch_products?.name || "Produkt";
+        const size = o.size || "UNI";
+        const key = `${productName}|||${size}`;
+        const cur = map.get(key) || { productName, size, totalQty: 0, entriesCount: 0 };
+        cur.totalQty += Number(o.quantity || 1);
+        cur.entriesCount += 1;
+        map.set(key, cur);
+      }
+
+      const summary = [...map.values()].sort((a, b) =>
+        a.productName.localeCompare(b.productName, "pl") || a.size.localeCompare(b.size, "pl")
+      );
+
+      box.innerHTML = `<div class="table-wrap"><table>
+        <tr><th>Produkt</th><th>Rozmiar</th><th>Łącznie sztuk</th><th>Liczba zgłoszeń</th></tr>
+        ${summary.map(item => `
+          <tr>
+            <td><b>${escapeHtml(item.productName)}</b></td>
+            <td>${escapeHtml(item.size)}</td>
+            <td><b>${item.totalQty}</b></td>
+            <td>${item.entriesCount}</td>
+          </tr>
+        `).join("")}
+      </table></div>`;
     }
 
     async function loadAdminOrders() {
@@ -1549,19 +1593,22 @@ NO LIMIT SQUAD
       }
 
       const rows = data || [];
+      renderAdminOrdersSummary(rows);
+
       if (!rows.length) {
-        box.innerHTML = `<div class="muted">Brak zamówień w klubie.</div>`;
+        box.innerHTML = `<div class="muted">Brak zgłoszeń w klubie.</div>`;
         return;
       }
 
       const statuses = ["pending", "paid", "shipped", "completed", "cancelled"];
-      box.innerHTML = `<div class="table-wrap"><table><tr><th>Członek</th><th>Produkt</th><th>Kod</th><th>Status</th></tr>${rows.map(o => {
+      box.innerHTML = `<div class="table-wrap"><table><tr><th>Członek</th><th>Produkt</th><th>Rozmiar / Ilość</th><th>Kod</th><th>Status</th></tr>${rows.map(o => {
         const memberLabel = o.profiles?.full_name || o.user_id;
         const nick = o.profiles?.nickname ? ` ("${String(o.profiles.nickname).toUpperCase()}")` : "";
         return `
           <tr>
             <td>${escapeHtml(memberLabel + nick)}</td>
-            <td>${escapeHtml(o.merch_products?.name || "Produkt")} (${escapeHtml(o.size)}, x${o.quantity})</td>
+            <td>${escapeHtml(o.merch_products?.name || "Produkt")}</td>
+            <td><b>${escapeHtml(o.size)}</b> × ${o.quantity}</td>
             <td>${escapeHtml(o.transfer_code || "-")}</td>
             <td>
               <select class="order-status-select" data-order="${o.id}">
@@ -1584,13 +1631,16 @@ NO LIMIT SQUAD
       await loadShop();
     }
 
-    async function orderProduct(productId, size) {
+    async function orderProduct(productId, size, quantity = 1) {
       const { error } = await sb.from("merch_orders").insert({
-        user_id: currentUser.id, product_id: productId, size, quantity: 1,
-        transfer_code: "NLS-" + Math.floor(1000 + Math.random() * 9000)
+        user_id: currentUser.id,
+        product_id: productId,
+        size,
+        quantity,
+        transfer_code: "SONDAZ-" + Math.floor(1000 + Math.random() * 9000)
       });
-      if (error) return alert("Błąd zamówienia: " + error.message);
-      alert("Zamówienie złożone!");
+      if (error) return alert("Błąd zapisu zgłoszenia: " + error.message);
+      alert(`Zgłoszenie zapisane (${size}, x${quantity})!`);
       await loadShop();
     }
 
