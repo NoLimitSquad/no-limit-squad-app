@@ -86,7 +86,6 @@
     th, td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; font-size: 13px; vertical-align: middle; }
     h1 { font-size: 24px; }
 
-    /* Regulamin */
     .rules-box {
       background: #0f172a;
       border: 1px solid #475569;
@@ -110,7 +109,6 @@
       cursor: pointer;
     }
 
-    /* Menu trzech kropeczek */
     .action-cell { position: relative; width: 48px; text-align: right; white-space: nowrap; }
     .dots-btn {
       background: transparent;
@@ -366,7 +364,11 @@ NO LIMIT SQUAD
       <div class="card tab" id="tab-finance">
         <div class="stats-grid">
           <div class="stat-box">
-            <div class="stat-label">Saldo wszystkich składek</div>
+            <div class="stat-label">Stan kasy stowarzyszenia</div>
+            <div class="stat-value" id="club-balance-box">Ładowanie...</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Suma składek</div>
             <div class="stat-value" id="fees-total-box">Ładowanie...</div>
           </div>
           <div class="stat-box">
@@ -380,26 +382,25 @@ NO LIMIT SQUAD
         </div>
         <div class="muted" style="margin-bottom:14px;">Składki członkowskie wynoszą <b>15 zł/mies.</b> i są płatne do <b>15. dnia każdego miesiąca</b>.</div>
 
-        <div class="board-only hidden">
-          <h3>Stan finansów stowarzyszenia (Zarząd / Skarbnik)</h3>
-          <div id="balance-box" style="font-size:20px; font-weight:700; margin-bottom:10px;">Ładowanie...</div>
-          <div id="finance-list"></div>
+        <h3>Finanse stowarzyszenia — wpływy i wydatki</h3>
+        <div id="balance-box" style="font-size:16px; font-weight:700; margin-bottom:10px;">Ładowanie...</div>
+        <div id="finance-list"></div>
 
-          <div class="board-box">
-            <h4 class="board-title">Zarząd / Skarbnik — Dodaj wpis finansowy</h4>
-            <div class="row">
-              <select id="fin-type">
-                <option value="income">Wpływ (+)</option>
-                <option value="expense">Wydatek (-)</option>
-              </select>
-              <input id="fin-title" placeholder="Tytuł (np. Naszywki, Wynajem)" />
-              <input id="fin-amount" type="number" step="0.01" min="0.01" placeholder="Kwota (zł)" />
-              <input id="fin-date" type="date" />
-              <button type="button" id="btn-add-finance">Zapisz wpis</button>
-            </div>
+        <div class="board-box board-only hidden">
+          <h4 class="board-title">Zarząd / Skarbnik — Dodaj wpis finansowy</h4>
+          <div class="row">
+            <select id="fin-type">
+              <option value="income">Wpływ (+)</option>
+              <option value="expense">Wydatek (-)</option>
+            </select>
+            <input id="fin-title" placeholder="Tytuł (np. Naszywki, Wynajem)" />
+            <input id="fin-amount" type="number" step="0.01" min="0.01" placeholder="Kwota (zł)" />
+            <input id="fin-date" type="date" />
+            <button type="button" id="btn-add-finance">Zapisz wpis</button>
           </div>
-          <hr style="border-color:#334155; margin:16px 0;" />
         </div>
+
+        <hr style="border-color:#334155; margin:16px 0;" />
 
         <h3>Moje składki członkowskie — historia</h3>
         <div id="fees-list"></div>
@@ -571,6 +572,8 @@ NO LIMIT SQUAD
     let feesCache = [];
     let editingFeeId = null;
     let feeMode = "member";
+    let totalFeesAmount = 0;
+    let financeBalance = 0;
 
     function isBoardRole(role) {
       return BOARD_ROLES.has((role || "").toLowerCase());
@@ -582,6 +585,15 @@ NO LIMIT SQUAD
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function renderClubFinanceSummary() {
+      const netBalance = Number(totalFeesAmount || 0) + Number(financeBalance || 0);
+      const clubBalanceBox = document.getElementById("club-balance-box");
+      if (clubBalanceBox) {
+        clubBalanceBox.textContent = `${netBalance.toFixed(2)} zł`;
+        clubBalanceBox.className = `stat-value ${netBalance >= 0 ? "ok" : "late"}`;
+      }
     }
 
     function setFeeMode(mode) {
@@ -1037,21 +1049,42 @@ NO LIMIT SQUAD
     }
 
     async function loadFinance() {
-      if (!isBoardRole(currentRole)) return;
-      const { data, error } = await sb.from("finance_entries").select("*").order("entry_date", { ascending: false });
+      const { data, error } = await sb
+        .from("finance_entries")
+        .select("*")
+        .order("entry_date", { ascending: false });
+
+      const balanceBox = document.getElementById("balance-box");
+      const listBox = document.getElementById("finance-list");
+
       if (error) {
-        document.getElementById("balance-box").textContent = "Saldo: brak dostępu";
-        document.getElementById("finance-list").innerHTML = `<div class="muted">Finanse widoczne tylko dla zarządu/skarbnika.</div>`;
+        financeBalance = 0;
+        renderClubFinanceSummary();
+        if (balanceBox) balanceBox.textContent = "Bilans wpisów: brak dostępu";
+        if (listBox) listBox.innerHTML = `<div class="muted">Historia wpływów i wydatków wymaga uprawnienia SELECT w Supabase.</div>`;
         return;
       }
+
       const rows = data || [];
-      const balance = rows.reduce((sum, r) => sum + (r.entry_type === "income" ? Number(r.amount) : -Number(r.amount)), 0);
-      document.getElementById("balance-box").textContent = `Saldo: ${balance.toFixed(2)} zł`;
-      document.getElementById("finance-list").innerHTML = rows.length
-        ? `<div class="table-wrap"><table><tr><th>Data</th><th>Typ</th><th>Tytuł</th><th>Kwota</th></tr>${rows.map(r =>
-            `<tr><td>${escapeHtml(r.entry_date)}</td><td>${r.entry_type === "income" ? "Wpływ" : "Wydatek"}</td><td>${escapeHtml(r.title)}</td><td>${Number(r.amount).toFixed(2)} zł</td></tr>`
-          ).join("")}</table></div>`
-        : `<div class="muted">Brak wpisów finansowych.</div>`;
+      financeBalance = rows.reduce(
+        (sum, r) => sum + (r.entry_type === "income" ? Number(r.amount) : -Number(r.amount)),
+        0
+      );
+      renderClubFinanceSummary();
+
+      if (balanceBox) {
+        balanceBox.textContent = `Bilans wpisów (wpływy / wydatki): ${financeBalance.toFixed(2)} zł`;
+      }
+
+      if (listBox) {
+        listBox.innerHTML = rows.length
+          ? `<div class="table-wrap"><table><tr><th>Data</th><th>Typ</th><th>Na co / Tytuł</th><th>Kwota</th></tr>${rows.map(r => {
+              const sign = r.entry_type === "income" ? "+" : "-";
+              const label = r.entry_type === "income" ? "Wpływ" : "Wydatek";
+              return `<tr><td>${escapeHtml(r.entry_date)}</td><td>${label}</td><td>${escapeHtml(r.title)}</td><td>${sign}${Number(r.amount).toFixed(2)} zł</td></tr>`;
+            }).join("")}</table></div>`
+          : `<div class="muted">Brak wpisów finansowych.</div>`;
+      }
     }
 
     function parsePeriodEndDate(periodLabel, paidDate) {
@@ -1112,19 +1145,19 @@ NO LIMIT SQUAD
       feesCache = rows;
       const summary = computeFeeSummary(rows);
 
-      let totalFees = 0;
       if (!rpcError && totalRpc !== null && totalRpc !== undefined) {
-        totalFees = Number(totalRpc);
+        totalFeesAmount = Number(totalRpc);
       } else {
-        totalFees = rows.reduce((sum, r) => sum + Number(r.amount || 0), 0);
+        totalFeesAmount = rows.reduce((sum, r) => sum + Number(r.amount || 0), 0);
       }
 
       const totalBox = document.getElementById("fees-total-box");
       const paidUntilBox = document.getElementById("paid-until-box");
       const nextDueBox = document.getElementById("next-due-box");
 
-      totalBox.textContent = `${totalFees.toFixed(2)} zł`;
+      totalBox.textContent = `${totalFeesAmount.toFixed(2)} zł`;
       totalBox.className = "stat-value";
+      renderClubFinanceSummary();
 
       if (summary.maxPaidEnd) {
         paidUntilBox.textContent = formatDatePl(summary.maxPaidEnd);
