@@ -16,9 +16,7 @@
       font-family: -apple-system, BlinkMacSystemFont, sans-serif;
       overflow-x: clip;
     }
-    body {
-      position: relative;
-    }
+    body { position: relative; }
     /* Stałe logo.svg dopasowane do całego ekranu */
     body::before {
       content: "";
@@ -64,6 +62,8 @@
     .ok { color: #4ade80; }
     .warn { color: #fbbf24; }
     .late { color: #f87171; }
+    .badge-pending { background: #7c2d12; color: #fed7aa; padding: 2px 7px; border-radius: 6px; font-size: 12px; }
+    .badge-ok { background: #14532d; color: #bbf7d0; padding: 2px 7px; border-radius: 6px; font-size: 12px; }
     input, select, button {
       padding: 10px 12px;
       border-radius: 8px;
@@ -80,16 +80,11 @@
     .muted { color: #94a3b8; font-size: 13px; overflow-wrap: anywhere; }
     .hidden { display: none; }
     .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; min-width: 440px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; min-width: 480px; }
     th, td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; font-size: 13px; }
     h1 { font-size: 24px; }
 
     @media (max-width: 640px) {
-      body::before {
-        background:
-          linear-gradient(rgba(15, 23, 42, 0.82), rgba(15, 23, 42, 0.90)),
-          url("./logo.svg") center center / cover no-repeat;
-      }
       .wrap { padding: 10px; }
       .card { padding: 12px; border-radius: 10px; }
       h1 { font-size: 21px; }
@@ -105,7 +100,7 @@
         font-size: 13px;
         padding: 9px 10px;
       }
-      table { min-width: 360px; }
+      table { min-width: 380px; }
     }
   </style>
 </head>
@@ -153,7 +148,7 @@
           <input id="reg-password" type="password" placeholder="Hasło (min. 6 znaków) *" required />
           <button type="button" id="btn-signup">Załóż konto</button>
         </div>
-        <div class="muted">Wszystkie pola oznaczone * są obowiązkowe. Po rejestracji zarząd nadaje rolę w zakładce <b>Członkowie i role</b>.</div>
+        <div class="muted">Wszystkie pola oznaczone * są obowiązkowe. Po rejestracji ręcznie wpisane składki podepną się automatycznie.</div>
       </div>
     </div>
 
@@ -214,11 +209,27 @@
       <!-- SKŁADKI (ZAKŁADKA ZARZĄDU) -->
       <div class="card tab hidden board-only" id="tab-fees">
         <h3 style="margin-top:0;">Dodawanie składek członkowskich (Zarząd / Skarbnik)</h3>
+
+        <div class="tabs" style="margin-bottom:10px;">
+          <button type="button" id="btn-fee-mode-member">Członek z listy</button>
+          <button type="button" class="secondary" id="btn-fee-mode-manual">Wpis z ręki (przed rejestracją)</button>
+        </div>
+
         <div class="row" style="margin-bottom:10px;">
-          <div class="field">
+          <div class="field" id="fee-member-field">
             <label for="fee-member">Członek</label>
             <select id="fee-member"></select>
           </div>
+
+          <div class="field hidden" id="fee-manual-name-field">
+            <label for="fee-manual-name">Imię i nazwisko (np. Paweł Ziora)</label>
+            <input id="fee-manual-name" placeholder="Imię i nazwisko" />
+          </div>
+          <div class="field hidden" id="fee-manual-nick-field">
+            <label for="fee-manual-nick">Pseudonim / ksywka (np. JAMAJ)</label>
+            <input id="fee-manual-nick" placeholder="Pseudonim / ksywka" />
+          </div>
+
           <div class="field">
             <label for="fee-date">Data opłacenia</label>
             <input id="fee-date" type="date" />
@@ -358,9 +369,24 @@
     let currentUser = null;
     let currentRole = "member";
     let membersCache = [];
+    let feeMode = "member"; // "member" | "manual"
 
     function isBoardRole(role) {
       return BOARD_ROLES.has((role || "").toLowerCase());
+    }
+
+    function setFeeMode(mode) {
+      feeMode = mode === "manual" ? "manual" : "member";
+      const isManual = feeMode === "manual";
+      document.getElementById("fee-member-field")?.classList.toggle("hidden", isManual);
+      document.getElementById("fee-manual-name-field")?.classList.toggle("hidden", !isManual);
+      document.getElementById("fee-manual-nick-field")?.classList.toggle("hidden", !isManual);
+      const btnMember = document.getElementById("btn-fee-mode-member");
+      const btnManual = document.getElementById("btn-fee-mode-manual");
+      if (btnMember && btnManual) {
+        btnMember.className = isManual ? "secondary" : "";
+        btnManual.className = isManual ? "" : "secondary";
+      }
     }
 
     function applyRoleVisibility() {
@@ -687,11 +713,18 @@
 
       const adminFeesBox = document.getElementById("admin-fees-list");
       if (adminFeesBox && isBoardRole(currentRole)) {
-        const nameById = new Map(membersCache.map(m => [m.id, m.full_name || m.email || m.id]));
+        const nameById = new Map(membersCache.map(m => [m.id, `${m.full_name || m.email}${m.nickname ? ` ("${m.nickname}")` : ""}`]));
         adminFeesBox.innerHTML = rows.length
-          ? `<div class="table-wrap"><table><tr><th>Członek</th><th>Okres</th><th>Data wpłaty</th><th>Kwota</th><th>Tytuł</th></tr>${rows.slice(0, 30).map(r =>
-              `<tr><td>${nameById.get(r.member_id) || r.member_id}</td><td>${r.period_label || "-"}</td><td>${r.paid_date}</td><td>${Number(r.amount).toFixed(2)} zł</td><td>${r.payment_ref || "-"}</td></tr>`
-            ).join("")}</table></div>`
+          ? `<div class="table-wrap"><table><tr><th>Członek</th><th>Status</th><th>Okres</th><th>Data</th><th>Kwota</th><th>Tytuł</th></tr>${rows.slice(0, 40).map(r => {
+              const isLinked = Boolean(r.member_id);
+              const who = isLinked
+                ? (nameById.get(r.member_id) || r.member_id)
+                : `${r.pending_full_name || "Nieznany"}${r.pending_nickname ? ` ("${r.pending_nickname}")` : ""}`;
+              const statusBadge = isLinked
+                ? `<span class="badge-ok">Powiązane</span>`
+                : `<span class="badge-pending">Czeka na rejestrację</span>`;
+              return `<tr><td>${who}</td><td>${statusBadge}</td><td>${r.period_label || "-"}</td><td>${r.paid_date}</td><td>${Number(r.amount).toFixed(2)} zł</td><td>${r.payment_ref || "-"}</td></tr>`;
+            }).join("")}</table></div>`
           : `<div class="muted">Brak zarejestrowanych składek.</div>`;
       }
     }
@@ -717,33 +750,62 @@
 
     async function addFee() {
       if (!isBoardRole(currentRole)) return alert("Brak uprawnień zarządu/skarbnika.");
-      const member_id = document.getElementById("fee-member").value;
       const paid_date = document.getElementById("fee-date").value;
       const amount = Number(document.getElementById("fee-amount").value);
       const payment_ref = document.getElementById("fee-ref").value.trim();
       const periodDetails = getFeePeriodDetails();
 
-      if (!member_id || !paid_date || !amount || amount <= 0) {
-        return alert("Wybierz członka oraz uzupełnij datę opłacenia i kwotę.");
+      if (!paid_date || !amount || amount <= 0) {
+        return alert("Uzupełnij datę opłacenia i kwotę.");
       }
 
       const refText = payment_ref
         ? `${payment_ref} (${periodDetails.count} mies.)`
         : `${periodDetails.count} mies.`;
 
-      const { error } = await sb.from("membership_fees").insert({
-        member_id,
-        period_label: periodDetails.periodLabel,
-        amount,
-        paid_date,
-        payment_ref: refText
-      });
+      let payload;
+      if (feeMode === "manual") {
+        const pending_full_name = document.getElementById("fee-manual-name").value.trim();
+        const pending_nickname = document.getElementById("fee-manual-nick").value.trim();
+        if (!pending_full_name) {
+          return alert("Wpisz imię i nazwisko osoby (np. Paweł Ziora).");
+        }
+        payload = {
+          member_id: null,
+          pending_full_name,
+          pending_nickname: pending_nickname || null,
+          period_label: periodDetails.periodLabel,
+          amount,
+          paid_date,
+          payment_ref: refText
+        };
+      } else {
+        const member_id = document.getElementById("fee-member").value;
+        if (!member_id) return alert("Wybierz członka z listy.");
+        payload = {
+          member_id,
+          period_label: periodDetails.periodLabel,
+          amount,
+          paid_date,
+          payment_ref: refText
+        };
+      }
+
+      const { error } = await sb.from("membership_fees").insert(payload);
       if (error) return alert("Błąd zapisu składki: " + error.message);
 
       document.getElementById("fee-amount").value = "";
       document.getElementById("fee-ref").value = "";
+      if (feeMode === "manual") {
+        document.getElementById("fee-manual-name").value = "";
+        document.getElementById("fee-manual-nick").value = "";
+      }
       await loadFees();
-      alert(`Składka zarejestrowana (${periodDetails.periodLabel}).`);
+      alert(
+        feeMode === "manual"
+          ? `Składka oczekująca zapisana (${periodDetails.periodLabel}). Podepnie się po rejestracji członka.`
+          : `Składka zarejestrowana (${periodDetails.periodLabel}).`
+      );
     }
 
     async function addRide() {
@@ -959,6 +1021,8 @@
       document.getElementById("btn-login")?.addEventListener("click", login);
       document.getElementById("btn-signup")?.addEventListener("click", signup);
       document.getElementById("logout-btn")?.addEventListener("click", logout);
+      document.getElementById("btn-fee-mode-member")?.addEventListener("click", () => setFeeMode("member"));
+      document.getElementById("btn-fee-mode-manual")?.addEventListener("click", () => setFeeMode("manual"));
       document.getElementById("btn-add-finance")?.addEventListener("click", addFinanceEntry);
       document.getElementById("btn-add-fee")?.addEventListener("click", addFee);
       document.getElementById("btn-add-ride")?.addEventListener("click", addRide);
