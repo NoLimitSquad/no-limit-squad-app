@@ -601,6 +601,7 @@ NO LIMIT SQUAD
 
     const BOARD_ROLES = new Set(["president", "vice_president", "treasurer", "admin", "board"]);
     const ALL_ROLES = ["member", "board", "treasurer", "vice_president", "president", "admin"];
+    const ORDER_STATUSES = ["Oczekujące", "Opłacone", "Wysłane", "Zrealizowane", "Anulowane"];
 
     let currentUser = null;
     let currentRoles = ["member"];
@@ -1811,6 +1812,7 @@ NO LIMIT SQUAD
           product_id: item.productId,
           size: sizeWithNick,
           quantity: item.quantity,
+          status: "Oczekujące",
           transfer_code: batchCode
         };
       });
@@ -1939,7 +1941,7 @@ NO LIMIT SQUAD
       const box = document.getElementById("admin-orders-summary");
       if (!box) return;
 
-      const activeRows = rows.filter(o => o.status !== "cancelled");
+      const activeRows = rows.filter(o => o.status !== "Anulowane" && o.status !== "cancelled");
       if (!activeRows.length) {
         box.innerHTML = `<div class="muted">Brak aktywnych zgłoszeń do podsumowania.</div>`;
         return;
@@ -1997,10 +1999,10 @@ NO LIMIT SQUAD
         return;
       }
 
-      const statuses = ["pending", "paid", "shipped", "completed", "cancelled"];
       box.innerHTML = `<div class="table-wrap"><table><tr><th>Członek</th><th>Produkt</th><th>Rozmiar / Ksywka / Ilość</th><th>Kod</th><th>Status</th></tr>${rows.map(o => {
         const memberLabel = o.profiles?.full_name || o.user_id;
         const nick = o.profiles?.nickname ? ` ("${String(o.profiles.nickname).toUpperCase()}")` : "";
+        const options = ORDER_STATUSES.includes(o.status) ? ORDER_STATUSES : [o.status, ...ORDER_STATUSES];
         return `
           <tr>
             <td>${escapeHtml(memberLabel + nick)}</td>
@@ -2009,7 +2011,7 @@ NO LIMIT SQUAD
             <td>${escapeHtml(o.transfer_code || "-")}</td>
             <td>
               <select class="order-status-select" data-order="${o.id}">
-                ${statuses.map(st => `<option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>`).join("")}
+                ${options.map(st => `<option value="${escapeHtml(st)}" ${o.status === st ? "selected" : ""}>${escapeHtml(st)}</option>`).join("")}
               </select>
             </td>
           </tr>
