@@ -982,6 +982,8 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
     const ASSET_VER = encodeURIComponent(APP_VERSION);
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    const RESIGNED_LOGIN_MESSAGE = "zrezygnowałeś z członkostwa, twoje konto zostało zablokowane i nie możesz dostać się do platformy, skontaktuj się z członkiem zarządu";
+
     const ROLE_PERMISSIONS = {
       member:         { isBoard: false, isAdmin: false, isTreasurer: false },
       board:          { isBoard: true,  isAdmin: false, isTreasurer: false },
@@ -1371,7 +1373,12 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       resignTargetUserId = null;
       resignIsSelf = false;
       await Promise.all([loadMembersAndRoles(), loadPublicMembers(), loadFees()]);
-      if (wasSelf) await refreshSession();
+      if (wasSelf) {
+        alert(RESIGNED_LOGIN_MESSAGE);
+        await sb.auth.signOut();
+        await refreshSession();
+        return;
+      }
       alert("Rezygnacja została zapisana.");
     }
 
@@ -2450,6 +2457,22 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       await loadPublicMembers();
     }
 
+    function clearBlockedSessionUi(info) {
+      currentUser = null;
+      currentProfile = null;
+      currentRoles = ["member"];
+      applyRoleVisibility();
+      info.textContent = "Niezalogowany";
+      document.getElementById("auth-card").classList.remove("hidden");
+      document.getElementById("app-panel").classList.add("hidden");
+      document.getElementById("logout-btn").classList.add("hidden");
+      document.getElementById("force-password-modal").classList.add("hidden");
+      document.getElementById("complete-profile-modal").classList.add("hidden");
+      document.getElementById("edit-member-modal").classList.add("hidden");
+      document.getElementById("resign-modal").classList.add("hidden");
+      document.getElementById("suspend-modal").classList.add("hidden");
+    }
+
     async function refreshSession() {
       const { data } = await sb.auth.getUser();
       currentUser = data.user || null;
@@ -2458,17 +2481,17 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       const appPanel = document.getElementById("app-panel");
       const logoutBtn = document.getElementById("logout-btn");
       if (!currentUser) {
-        currentProfile = null; currentRoles = ["member"]; applyRoleVisibility(); info.textContent = "Niezalogowany";
-        authCard.classList.remove("hidden"); appPanel.classList.add("hidden"); logoutBtn.classList.add("hidden");
-        document.getElementById("force-password-modal").classList.add("hidden");
-        document.getElementById("complete-profile-modal").classList.add("hidden");
-        document.getElementById("edit-member-modal").classList.add("hidden");
-        document.getElementById("resign-modal").classList.add("hidden");
-        document.getElementById("suspend-modal").classList.add("hidden");
+        clearBlockedSessionUi(info);
         return;
       }
       const { data: profile } = await sb.from("profiles").select("*").eq("id", currentUser.id).single();
       currentProfile = profile || {};
+      if (isResignedMember(currentProfile)) {
+        await sb.auth.signOut();
+        clearBlockedSessionUi(info);
+        alert(RESIGNED_LOGIN_MESSAGE);
+        return;
+      }
       if (currentUser.id && currentProfile.avatar_url) rememberAvatar(currentUser.id, currentProfile.avatar_url);
       currentRoles = normalizeRoles(currentProfile);
       const label = formatMemberNameByContext(currentProfile, "session", currentUser.email);
