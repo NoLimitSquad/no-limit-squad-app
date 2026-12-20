@@ -688,6 +688,20 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       <div class="card tab hidden" id="tab-directory">
         <h3>Lista członków klubu</h3>
         <div class="muted" style="margin-bottom:8px;">Widoczne są wyłącznie imię, pierwsza litera nazwiska, ksywka, zdjęcie oraz role. ICE ma wyłącznie Zarząd.</div>
+        <div class="stats-grid" id="directory-stats">
+          <div class="stat-box">
+            <div class="stat-label">Łącznie członków</div>
+            <div class="stat-value" id="dir-total-count">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">W Zarządzie</div>
+            <div class="stat-value" id="dir-board-count">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Pozostali członkowie</div>
+            <div class="stat-value" id="dir-members-count">—</div>
+          </div>
+        </div>
         <div id="members-directory-list"></div>
       </div>
 
@@ -695,6 +709,24 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       <div class="card tab hidden board-only" id="tab-members">
         <h3>Zarządzanie członkami, rolami, ICE i moderacją</h3>
         <div class="muted" style="margin-bottom:8px;">Admin / Prezes nie widzi obecnego hasła członka — może ustawić hasło tymczasowe, które wymusi jego zmianę przy logowaniu.</div>
+        <div class="stats-grid" id="members-admin-stats">
+          <div class="stat-box">
+            <div class="stat-label">Wszystkich kont</div>
+            <div class="stat-value" id="adm-total-count">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Aktywnych członków</div>
+            <div class="stat-value ok" id="adm-active-count">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">W Zarządzie</div>
+            <div class="stat-value" id="adm-board-count">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Zbanowani / usunięci</div>
+            <div class="stat-value late" id="adm-restricted-count">—</div>
+          </div>
+        </div>
 
         <div class="board-box admin-only-box hidden" id="admin-create-member-box" style="margin-bottom:12px;">
           <h4 class="board-title">Admin / Prezes — Dodaj członka z ręki (e-mail + hasło tymczasowe)</h4>
@@ -1722,16 +1754,40 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       return -1;
     }
 
+    function renderDirectoryStats(total, boardCount, otherCount) {
+      const totalEl = document.getElementById("dir-total-count");
+      const boardEl = document.getElementById("dir-board-count");
+      const membersEl = document.getElementById("dir-members-count");
+      if (totalEl) totalEl.textContent = String(total);
+      if (boardEl) boardEl.textContent = String(boardCount);
+      if (membersEl) membersEl.textContent = String(otherCount);
+    }
+
+    function renderAdminMembersStats(list) {
+      const rows = list || [];
+      const activeCount = rows.filter(m => (m.moderation_status || "active") === "active").length;
+      const boardCount = rows.filter(m => getBoardRank(m) !== -1).length;
+      const restrictedCount = rows.filter(m => ["banned", "removed"].includes(String(m.moderation_status || "").toLowerCase())).length;
+
+      const totalEl = document.getElementById("adm-total-count");
+      const activeEl = document.getElementById("adm-active-count");
+      const boardEl = document.getElementById("adm-board-count");
+      const restrictedEl = document.getElementById("adm-restricted-count");
+      if (totalEl) totalEl.textContent = String(rows.length);
+      if (activeEl) activeEl.textContent = String(activeCount);
+      if (boardEl) boardEl.textContent = String(boardCount);
+      if (restrictedEl) restrictedEl.textContent = String(restrictedCount);
+    }
+
     async function loadPublicMembers() {
       const { data, error } = await sb.from("public_members").select("id, display_name, nickname, roles").order("display_name", { ascending: true });
       const box = document.getElementById("members-directory-list");
-      if (error) { box.innerHTML = `<div class="muted">${escapeHtml(error.message)}</div>`; return; }
-      publicMembersCache = data || [];
-      if (!publicMembersCache.length) {
-        box.innerHTML = `<div class="muted">Brak członków na liście.</div>`;
+      if (error) {
+        renderDirectoryStats(0, 0, 0);
+        box.innerHTML = `<div class="muted">${escapeHtml(error.message)}</div>`;
         return;
       }
-
+      publicMembersCache = data || [];
       const boardMembers = publicMembersCache
         .filter(m => getBoardRank(m) !== -1)
         .sort((a, b) => {
@@ -1739,9 +1795,14 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
           if (diff !== 0) return diff;
           return String(a.display_name || "").localeCompare(String(b.display_name || ""), "pl");
         });
-
       const boardIds = new Set(boardMembers.map(m => String(m.id)));
       const otherMembers = publicMembersCache.filter(m => !boardIds.has(String(m.id)));
+      renderDirectoryStats(publicMembersCache.length, boardMembers.length, otherMembers.length);
+
+      if (!publicMembersCache.length) {
+        box.innerHTML = `<div class="muted">Brak członków na liście.</div>`;
+        return;
+      }
 
       const renderRows = list => list.map(m => {
         const label = String(m.display_name || "").trim() || (m.nickname ? String(m.nickname).toUpperCase() : "Uzupełnij profil");
@@ -1774,6 +1835,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       const { data, error } = await sb.from("profiles").select("*").order("full_name", { ascending: true });
       if (error) return;
       membersCache = data || [];
+      renderAdminMembersStats(membersCache);
       const sel = document.getElementById("fee-member");
       if (sel) sel.innerHTML = membersCache.map(m => `<option value="${m.id}">${escapeHtml(getMemberDisplayName(m, m.email || m.id))}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}</option>`).join("");
       const box = document.getElementById("members-role-list");
