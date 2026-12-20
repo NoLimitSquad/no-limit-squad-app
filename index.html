@@ -4,10 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#111827" />
-  <link rel="icon" href="./apple-touch-icon.png?v=2026.12.20-8" sizes="any" />
-  <link rel="icon" type="image/svg+xml" href="./logo.svg?v=2026.12.20-8" />
-  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=2026.12.20-8" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2026.12.20-8" />
+  <link rel="icon" href="./apple-touch-icon.png?v=2026.12.20-3" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="./logo.svg?v=2026.12.20-3" />
+  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=2026.12.20-3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2026.12.20-3" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="No Limit Squad" />
@@ -18,36 +18,99 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { min-height: 100%; margin: 0; background: #0f172a; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, sans-serif; overflow-x: clip; }
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: clip;
+    }
     body { position: relative; }
     body::before {
-      content: ""; position: fixed; inset: 0;
-      background: linear-gradient(rgba(15, 23, 42, 0.80), rgba(15, 23, 42, 0.88)), url("./logo.svg?v=2026.12.20-8") center center / cover no-repeat;
-      pointer-events: none; z-index: 0;
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(rgba(15, 23, 42, 0.80), rgba(15, 23, 42, 0.88)),
+        url("./logo.svg?v=2026.12.20-3") center center / cover no-repeat;
+      pointer-events: none;
+      z-index: 0;
     }
-    .wrap { position: relative; z-index: 1; width: 100%; max-width: 980px; margin: 0 auto; padding: 16px; }
-    .card { background: rgba(30, 41, 59, 0.90); backdrop-filter: blur(4px); border: 1px solid #334155; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-    .home-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 8px 0 14px; }
-    .home-logo { width: 144px; height: 144px; object-fit: cover; border-radius: 20px; background: rgba(15, 23, 42, 0.78); border: 2px solid #f97316; }
-    .board-box { background: rgba(23, 32, 51, 0.94); border: 1px dashed #f97316; border-radius: 10px; padding: 12px; margin-top: 12px; }
-    .notice-box { background: rgba(124, 45, 18, 0.35); border: 1px solid #f97316; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.90);
+      backdrop-filter: blur(4px);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .home-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      padding: 8px 0 16px;
+    }
+    .home-logo {
+      width: 148px;
+      height: 148px;
+      object-fit: cover;
+      border-radius: 20px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 2px solid #f97316;
+      padding: 0;
+    }
+    .board-box {
+      background: rgba(23, 32, 51, 0.94);
+      border: 1px dashed #f97316;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+    }
     .board-title { margin: 0 0 10px; color: #fb923c; font-size: 15px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 180px; min-width: 0; }
     .field label { font-size: 12px; color: #cbd5e1; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .stat-box { background: rgba(15, 23, 42, 0.86); border: 1px solid #334155; border-radius: 10px; padding: 12px; }
     .stat-label { color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
     .stat-value { font-size: 18px; font-weight: 700; margin-top: 4px; word-break: break-word; }
-    .ok { color: #4ade80; } .warn { color: #fbbf24; } .late { color: #f87171; }
+    .ok { color: #4ade80; }
+    .warn { color: #fbbf24; }
+    .late { color: #f87171; }
     .badge-pending { background: #7c2d12; color: #fed7aa; padding: 2px 7px; border-radius: 6px; font-size: 12px; }
     .badge-ok { background: #14532d; color: #bbf7d0; padding: 2px 7px; border-radius: 6px; font-size: 12px; }
     .badge-vis-club { background: #334155; color: #f8fafc; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
     .badge-vis-open { background: #065f46; color: #d1fae5; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
     .badge-vis-charity { background: #9a3412; color: #ffedd5; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
     .badge-cancelled { background: #7f1d1d; color: #fecaca; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; }
-    .role-pill { display: inline-block; background: #1e293b; border: 1px solid #475569; color: #e2e8f0; padding: 2px 6px; border-radius: 6px; font-size: 11px; margin: 1px 2px 1px 0; }
-    input, select, textarea, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; font-size: 14px; max-width: 100%; }
+    .role-pill {
+      display: inline-block;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      margin: 1px 2px 1px 0;
+    }
+    input, select, textarea, button {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      font-size: 14px;
+      max-width: 100%;
+    }
     input, select, textarea { background: #0f172a; color: #f8fafc; min-width: 0; flex: 1 1 180px; }
     textarea { resize: vertical; min-height: 70px; font-family: inherit; }
     input[type="checkbox"] { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: #f97316; }
@@ -56,43 +119,187 @@
     button { background: #f97316; color: #fff; border: none; font-weight: 600; cursor: pointer; flex: 0 0 auto; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.secondary { background: #334155; }
+    button.danger { background: #991b1b; color: #fee2e2; }
     button.sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
     button.active-rsvp { outline: 2px solid #f8fafc; }
     button.active-tab { outline: 2px solid #fb923c; background: #ea580c; color: #fff; }
-    .link-btn { background: none; border: none; color: #fb923c; padding: 4px 0; font-size: 13px; text-decoration: underline; cursor: pointer; font-weight: 500; }
+    .link-btn {
+      background: none; border: none; color: #fb923c; padding: 4px 0; font-size: 13px;
+      text-decoration: underline; cursor: pointer; font-weight: 500;
+    }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .tabs button { flex: 1 1 auto; }
     .muted { color: #94a3b8; font-size: 13px; overflow-wrap: anywhere; }
-    .hidden, .card.hidden, .tab.hidden, .board-only.hidden { display: none !important; }
+    .hidden,
+    .card.hidden,
+    .tab.hidden,
+    .board-only.hidden { display: none !important; }
     .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; min-width: 560px; }
     table.fees-admin-table { min-width: 780px; }
     th, td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; font-size: 13px; vertical-align: middle; }
+    th.nowrap, td.nowrap { white-space: nowrap; }
     h1 { font-size: 24px; }
-    .avatar { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 2px solid #f97316; background: #0f172a; }
-    .avatar-sm { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 8px; border: 1px solid #475569; background: #0f172a; }
-    .avatar-xs { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 6px; border: 1px solid #475569; background: #0f172a; }
-    .rsvp-box { background: rgba(15, 23, 42, 0.78); border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+
+    .avatar {
+      width: 84px; height: 84px; border-radius: 50%; object-fit: cover;
+      border: 2px solid #f97316; background: #0f172a;
+    }
+    .avatar-sm {
+      width: 32px; height: 32px; border-radius: 50%; object-fit: cover;
+      vertical-align: middle; margin-right: 8px; border: 1px solid #475569; background: #0f172a;
+    }
+    .avatar-xs {
+      width: 24px; height: 24px; border-radius: 50%; object-fit: cover;
+      vertical-align: middle; margin-right: 6px; border: 1px solid #475569; background: #0f172a;
+    }
+
+    .rsvp-box {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
     .event-meta { font-size: 13px; color: #cbd5e1; margin-top: 6px; line-height: 1.5; }
     .event-desc { font-size: 13px; color: #e2e8f0; margin-top: 6px; white-space: pre-wrap; }
     .event-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .rsvp-counts { font-size: 12px; color: #cbd5e1; margin: 8px 0 6px; }
-    .rsvp-roster { font-size: 12px; color: #e2e8f0; margin: 6px 0; line-height: 1.6; }
     .rsvp-notes { font-size: 12px; color: #94a3b8; margin-top: 6px; }
-    .convoy-bar { background: rgba(30, 41, 59, 0.85); border: 1px solid #475569; border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
-    .checkbox-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; font-size: 13px; color: #f8fafc; cursor: pointer; }
+
+    details.optional-box {
+      margin-top: 10px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px;
+    }
+    details.optional-box > summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      user-select: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+    .modal-backdrop.hidden { display: none !important; }
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #1e293b;
+      border: 1px solid #f97316;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .nick-warn {
+      background: #431407;
+      border: 1px solid #f97316;
+      color: #fed7aa;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .rules-box {
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 12px;
+      max-height: 220px;
+      overflow-y: auto;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      margin: 8px 0 10px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: #f8fafc;
+      cursor: pointer;
+    }
     .roles-checks { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .roles-checks label { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #e2e8f0; cursor: pointer; }
     .roles-checks input[type="checkbox"] { width: 15px; height: 15px; }
+
     .action-cell { position: relative; width: 48px; text-align: right; white-space: nowrap; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.84); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 200; }
-    .modal-backdrop.hidden { display: none !important; }
-    .modal-card { width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; background: #1e293b; border: 1px solid #f97316; border-radius: 12px; padding: 16px; }
-    .rules-box { background: #0f172a; border: 1px solid #475569; border-radius: 10px; padding: 12px; max-height: 220px; overflow-y: auto; font-size: 12.5px; line-height: 1.5; color: #e2e8f0; white-space: pre-wrap; margin: 8px 0 10px; }
+    .dots-btn {
+      background: transparent;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 16px;
+      line-height: 1.1;
+      cursor: pointer;
+    }
+    .dots-menu {
+      position: absolute;
+      right: 8px;
+      top: 38px;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      min-width: 195px;
+      z-index: 30;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      overflow: hidden;
+    }
+    .dots-menu button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #1e293b;
+      border-radius: 0;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #f8fafc;
+    }
+    .dots-menu button:last-child { border-bottom: none; }
+    .dots-menu button:hover { background: #1e293b; }
+    .dots-menu button.delete-opt { color: #f87171; }
+
+    .inline-input { padding: 6px 8px; font-size: 12px; border-radius: 6px; width: 100%; min-width: 90px; }
+    .inline-actions { display: flex; gap: 4px; justify-content: flex-end; }
+
     @media (max-width: 640px) {
       .wrap { padding: 10px; }
-      .row > input, .row > select, .row > textarea, .row > button, .field { flex: 1 1 100%; width: 100%; }
-      .tabs button { flex: 1 1 calc(50% - 4px); font-size: 13px; padding: 9px 10px; }
+      .card { padding: 12px; border-radius: 10px; }
+      h1 { font-size: 21px; }
+      .home-logo { width: 120px; height: 120px; }
+      .row > input,
+      .row > select,
+      .row > textarea,
+      .row > button,
+      .field {
+        flex: 1 1 100%;
+        width: 100%;
+      }
+      .tabs button {
+        flex: 1 1 calc(50% - 4px);
+        font-size: 13px;
+        padding: 9px 10px;
+      }
       table { min-width: 460px; }
       table.fees-admin-table { min-width: 740px; }
     }
@@ -105,7 +312,7 @@
         <div style="min-width:0; flex:1 1 200px;">
           <h1 style="margin:0;">No Limit Squad</h1>
           <div class="muted" id="session-info">Niezalogowany</div>
-          <div class="muted" style="font-size:11px; margin-top:2px;" id="app-version-info">v2026.12.20-8</div>
+          <div class="muted" style="font-size:11px; margin-top:2px;" id="app-version-info">v2026.12.20-3</div>
         </div>
         <div class="row" style="gap:6px;">
           <button type="button" id="refresh-btn" class="secondary sm">Odśwież</button>
@@ -114,12 +321,13 @@
       </div>
     </div>
 
-    <!-- Logowanie / rejestracja -->
+    <!-- Logowanie / rejestracja / reset hasła -->
     <div class="card" id="auth-card">
       <div class="tabs" style="margin-bottom:12px;">
         <button type="button" id="btn-show-login">Mam konto — Logowanie</button>
         <button type="button" class="secondary" id="btn-show-signup">Nowy członek — Rejestracja</button>
       </div>
+
       <div id="login-form">
         <h3 style="margin-top:0;">Logowanie członka</h3>
         <div class="row">
@@ -131,6 +339,7 @@
           <button type="button" class="link-btn" id="btn-forgot-password">Zapomniałem hasła — wyślij link resetujący</button>
         </div>
       </div>
+
       <form id="signup-form" class="hidden" novalidate>
         <h3 style="margin-top:0;">Rejestracja nowego członka</h3>
         <div class="row" style="margin-bottom:8px;">
@@ -138,18 +347,23 @@
           <input id="reg-nickname" class="uppercase-input" placeholder="Pseudonim / ksywka *" required />
         </div>
         <div class="row" style="margin-bottom:8px;">
-          <input id="reg-phone" type="tel" placeholder="Telefon *" required />
+          <input id="reg-phone" type="tel" placeholder="Telefon (np. +48 600 000 000) *" required />
           <input id="reg-age" type="number" min="16" max="100" placeholder="Wiek *" required />
-          <input id="reg-moto" placeholder="Motocykl *" required />
+          <input id="reg-moto" placeholder="Motocykl (np. Honda Hornet 600) *" required />
         </div>
         <div class="row" style="margin-bottom:8px;">
           <input id="reg-email" type="email" placeholder="E-mail *" required />
           <input id="reg-password" type="password" minlength="6" placeholder="Hasło (min. 6 znaków) *" required />
         </div>
         <div class="rules-box">REGULAMIN DZIAŁALNOŚCI STOWARZYSZENIA ZWYKŁEGO NO LIMIT SQUAD
-Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
-        <label class="checkbox-row"><input id="reg-rules" type="checkbox" required /><span>Akceptuję Regulamin No Limit Squad. *</span></label>
-        <button type="submit" id="btn-signup">Załóż konto</button>
+Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Członek zobowiązuje się do przestrzegania regulaminu i dbania o dobre imię Stowarzyszenia.</div>
+        <label class="checkbox-row">
+          <input id="reg-rules" type="checkbox" required />
+          <span>Oświadczam, że zapoznałem/am się i akceptuję Regulamin działalności Stowarzyszenia zwykłego No Limit Squad. *</span>
+        </label>
+        <div class="row">
+          <button type="submit" id="btn-signup">Załóż konto</button>
+        </div>
       </form>
     </div>
 
@@ -169,26 +383,29 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
 
       <!-- STRONA GŁÓWNA -->
       <div class="card tab" id="tab-home">
-        <div class="notice-box">
-          <div style="font-size:12px; color:#fb923c; font-weight:700; text-transform:uppercase;">📌 Komunikat Zarządu</div>
-          <div id="home-announcement-text" style="margin-top:4px; font-size:14px;">Brak przypiętych ogłoszeń.</div>
-        </div>
-        <div class="board-box board-only hidden" style="margin-bottom:12px;">
-          <h4 class="board-title">Zarząd — Przypnij ogłoszenie (1–2 zdania)</h4>
-          <div class="row">
-            <input id="announcement-input" placeholder="np. Zmiana zbiórki na Orlen, wyjazd 9:30." />
-            <button type="button" id="btn-save-announcement">Zapisz ogłoszenie</button>
-          </div>
-        </div>
         <div class="home-hero">
-          <img id="home-hero-avatar" class="home-logo" src="./logo.svg?v=2026.12.20-8" alt="Avatar lub logo" />
+          <img id="home-hero-avatar" class="home-logo" src="./logo.svg?v=2026.12.20-3" alt="Zdjęcie profilowe lub logo No Limit Squad" />
           <div style="font-size:20px; font-weight:700;" id="home-welcome">Witaj w No Limit Squad</div>
           <div class="muted" id="home-roles-info"></div>
         </div>
         <div class="stats-grid">
-          <div class="stat-box"><div class="stat-label">Stan konta stowarzyszenia</div><div class="stat-value" id="home-club-balance-box">Ładowanie...</div></div>
-          <div class="stat-box"><div class="stat-label">Twoje składki opłacone do</div><div class="stat-value" id="home-paid-until-box">—</div></div>
-          <div class="stat-box"><div class="stat-label">Najbliższy termin składki</div><div class="stat-value" id="home-next-due-box">—</div></div>
+          <div class="stat-box">
+            <div class="stat-label">Stan konta stowarzyszenia</div>
+            <div class="stat-value" id="home-club-balance-box">Ładowanie...</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Twoje składki opłacone do</div>
+            <div class="stat-value" id="home-paid-until-box">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Najbliższy termin składki</div>
+            <div class="stat-value" id="home-next-due-box">—</div>
+          </div>
+        </div>
+        <div class="row" style="justify-content:center; margin-top:6px;">
+          <button type="button" class="secondary" data-tab="finance">Finanse i składki</button>
+          <button type="button" class="secondary" data-tab="rides">Jazdy i wydarzenia</button>
+          <button type="button" class="secondary" data-tab="profile">Mój profil</button>
         </div>
       </div>
 
@@ -196,31 +413,55 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
       <div class="card tab hidden" id="tab-profile">
         <h3 style="margin-top:0;">Mój profil</h3>
         <div class="row" style="margin-bottom:12px;">
-          <img id="profile-avatar-img" class="avatar" src="./logo.svg?v=2026.12.20-8" alt="Avatar" />
+          <img id="profile-avatar-img" class="avatar" src="./logo.svg?v=2026.12.20-3" alt="Zdjęcie profilowe" />
           <div class="field">
-            <label for="profile-avatar-file">Zdjęcie profilowe</label>
+            <label for="profile-avatar-file">Zdjęcie profilowe (JPG / PNG / WEBP)</label>
             <input id="profile-avatar-file" type="file" accept="image/*" />
             <button type="button" class="sm" id="btn-upload-avatar" style="margin-top:6px; width:fit-content;">Wgraj zdjęcie</button>
           </div>
         </div>
+
         <div class="row" style="margin-bottom:10px;">
-          <div class="field"><label for="profile-phone">Numer telefonu</label><input id="profile-phone" type="tel" /></div>
-          <div class="field" style="align-self:flex-end;"><button type="button" id="btn-save-phone">Zapisz numer telefonu</button></div>
-        </div>
-        <div class="board-box" style="border-style:solid; border-color:#475569;">
-          <h4 class="board-title" style="color:#f8fafc;">Kontakty ICE (widoczne tylko dla Zarządu)</h4>
-          <div class="row">
-            <div class="field"><label for="ice-name">Imię i nazwisko / relacja</label><input id="ice-name" /></div>
-            <div class="field"><label for="ice-phone">Telefon ICE</label><input id="ice-phone" type="tel" /></div>
-            <div class="field" style="align-self:flex-end;"><button type="button" id="btn-save-ice">Zapisz ICE</button></div>
+          <div class="field">
+            <label for="profile-phone">Numer telefonu</label>
+            <input id="profile-phone" type="tel" placeholder="+48 600 000 000" />
+          </div>
+          <div class="field" style="align-self:flex-end;">
+            <button type="button" id="btn-save-phone">Zapisz numer telefonu</button>
           </div>
         </div>
+
+        <div class="board-box" style="border-style:solid; border-color:#475569;">
+          <h4 class="board-title" style="color:#f8fafc;">Kontakty ICE (opcjonalnie — widoczne tylko dla Zarządu)</h4>
+          <div class="row">
+            <div class="field">
+              <label for="ice-name">Imię i nazwisko / relacja</label>
+              <input id="ice-name" placeholder="np. Anna Kowalska (żona)" />
+            </div>
+            <div class="field">
+              <label for="ice-phone">Telefon ICE</label>
+              <input id="ice-phone" type="tel" placeholder="+48 600 000 000" />
+            </div>
+            <div class="field" style="align-self:flex-end;">
+              <button type="button" id="btn-save-ice">Zapisz ICE</button>
+            </div>
+          </div>
+        </div>
+
         <div class="board-box" style="border-style:solid; border-color:#475569;">
           <h4 class="board-title" style="color:#f8fafc;">Zmiana hasła</h4>
           <div class="row">
-            <div class="field"><label for="new-password">Nowe hasło</label><input id="new-password" type="password" minlength="6" /></div>
-            <div class="field"><label for="new-password-2">Powtórz hasło</label><input id="new-password-2" type="password" minlength="6" /></div>
-            <div class="field" style="align-self:flex-end;"><button type="button" id="btn-change-password">Zmień hasło</button></div>
+            <div class="field">
+              <label for="new-password">Nowe hasło (min. 6 znaków)</label>
+              <input id="new-password" type="password" minlength="6" placeholder="Nowe hasło" />
+            </div>
+            <div class="field">
+              <label for="new-password-2">Powtórz nowe hasło</label>
+              <input id="new-password-2" type="password" minlength="6" placeholder="Powtórz hasło" />
+            </div>
+            <div class="field" style="align-self:flex-end;">
+              <button type="button" id="btn-change-password">Zmień hasło</button>
+            </div>
           </div>
         </div>
       </div>
@@ -228,31 +469,35 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
       <!-- FINANSE I SKŁADKI -->
       <div class="card tab hidden" id="tab-finance">
         <div class="stats-grid">
-          <div class="stat-box"><div class="stat-label">Stan kasy stowarzyszenia</div><div class="stat-value" id="club-balance-box">Ładowanie...</div></div>
-          <div class="stat-box"><div class="stat-label">Suma składek</div><div class="stat-value" id="fees-total-box">Ładowanie...</div></div>
-          <div class="stat-box"><div class="stat-label">Opłacone składki do</div><div class="stat-value" id="paid-until-box">—</div></div>
-          <div class="stat-box"><div class="stat-label">Najbliższy termin składki</div><div class="stat-value" id="next-due-box">—</div></div>
+          <div class="stat-box">
+            <div class="stat-label">Stan kasy stowarzyszenia</div>
+            <div class="stat-value" id="club-balance-box">Ładowanie...</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Suma składek</div>
+            <div class="stat-value" id="fees-total-box">Ładowanie...</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Opłacone składki do</div>
+            <div class="stat-value" id="paid-until-box">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Najbliższy termin składki</div>
+            <div class="stat-value" id="next-due-box">—</div>
+          </div>
         </div>
-
-        <div class="row board-only treasurer-only hidden" style="margin-bottom:12px;">
-          <button type="button" class="sm secondary" id="btn-export-fees-csv-fin">Eksportuj składki CSV</button>
-          <button type="button" class="sm secondary" id="btn-export-finance-csv">Eksportuj finanse CSV</button>
-          <button type="button" class="sm secondary" id="btn-export-orders-csv-fin">Eksportuj zamówienia CSV</button>
-        </div>
-
-        <div class="notice-box board-only treasurer-only hidden" id="late-fees-alert-box">
-          <div style="font-weight:700; color:#fca5a5;">Spóźnienia / zaległości w składkach (po 15. dniu miesiąca)</div>
-          <div id="late-fees-summary-list" style="margin-top:6px; font-size:13px;">Ładowanie...</div>
-        </div>
-
+        <div class="muted" style="margin-bottom:14px;">Składki członkowskie wynoszą <b>15 zł/mies.</b> i są płatne do <b>15. dnia każdego miesiąca</b>.</div>
         <h3>Finanse stowarzyszenia — wpływy i wydatki</h3>
         <div id="balance-box" style="font-size:16px; font-weight:700; margin-bottom:10px;">Ładowanie...</div>
         <div id="finance-list"></div>
         <div class="board-box board-only treasurer-only hidden">
           <h4 class="board-title">Zarząd / Skarbnik — Dodaj wpis finansowy</h4>
           <div class="row">
-            <select id="fin-type"><option value="income">Wpływ (+)</option><option value="expense">Wydatek (-)</option></select>
-            <input id="fin-title" placeholder="Tytuł" />
+            <select id="fin-type">
+              <option value="income">Wpływ (+)</option>
+              <option value="expense">Wydatek (-)</option>
+            </select>
+            <input id="fin-title" placeholder="Tytuł (np. Naszywki, Wynajem)" />
             <input id="fin-amount" type="number" step="0.01" min="0.01" placeholder="Kwota (zł)" />
             <input id="fin-date" type="date" />
             <button type="button" id="btn-add-finance">Zapisz wpis</button>
@@ -265,48 +510,58 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
 
       <!-- SKŁADKI (ZARZĄD) -->
       <div class="card tab hidden board-only" id="tab-fees">
-        <h3 style="margin-top:0;">Status składek, spóźnienia i eksport (Zarząd / Skarbnik)</h3>
-        <div class="stats-grid">
-          <div class="stat-box"><div class="stat-label">Opłacone</div><div class="stat-value ok" id="fee-stat-ok">0</div></div>
-          <div class="stat-box"><div class="stat-label">Do opłacenia do 15.</div><div class="stat-value warn" id="fee-stat-expiring">0</div></div>
-          <div class="stat-box"><div class="stat-label">Zaległe / spóźnione</div><div class="stat-value late" id="fee-stat-late">0</div></div>
-        </div>
-        <div class="row" style="margin-bottom:10px;">
-          <select id="fee-status-filter" style="max-width:260px;">
-            <option value="all">Wszyscy członkowie</option>
-            <option value="late">Zaległe / spóźnione</option>
-            <option value="expiring">Do opłacenia do 15.</option>
-            <option value="ok">Opłacone</option>
-          </select>
-          <button type="button" class="sm secondary" id="btn-export-fees-csv-2">Eksportuj składki CSV</button>
-        </div>
-        <div id="fees-status-table" style="margin-bottom:16px;"></div>
-
-        <h4>Dodawanie składek członkowskich</h4>
+        <h3 style="margin-top:0;">Dodawanie składek członkowskich (Zarząd / Skarbnik)</h3>
         <div class="tabs" style="margin-bottom:10px;">
           <button type="button" id="btn-fee-mode-member">Członek z listy</button>
           <button type="button" class="secondary" id="btn-fee-mode-manual">Wpis z ręki (przed rejestracją)</button>
         </div>
         <div class="row" style="margin-bottom:10px;">
-          <div class="field" id="fee-member-field"><label for="fee-member">Członek</label><select id="fee-member"></select></div>
-          <div class="field hidden" id="fee-manual-name-field"><label for="fee-manual-name">Imię i nazwisko</label><input id="fee-manual-name" /></div>
-          <div class="field hidden" id="fee-manual-nick-field"><label for="fee-manual-nick">Pseudonim / ksywka</label><input id="fee-manual-nick" class="uppercase-input" /></div>
-          <div class="field"><label for="fee-date">Data opłacenia</label><input id="fee-date" type="date" /></div>
+          <div class="field" id="fee-member-field">
+            <label for="fee-member">Członek</label>
+            <select id="fee-member"></select>
+          </div>
+          <div class="field hidden" id="fee-manual-name-field">
+            <label for="fee-manual-name">Imię i nazwisko</label>
+            <input id="fee-manual-name" placeholder="Imię i nazwisko" />
+          </div>
+          <div class="field hidden" id="fee-manual-nick-field">
+            <label for="fee-manual-nick">Pseudonim / ksywka</label>
+            <input id="fee-manual-nick" class="uppercase-input" placeholder="Pseudonim / ksywka" />
+          </div>
           <div class="field">
-            <label for="fee-start-month">Miesiąc od</label>
+            <label for="fee-date">Data opłacenia</label>
+            <input id="fee-date" type="date" />
+          </div>
+          <div class="field">
+            <label for="fee-start-month">Miesiąc od którego zapłacono</label>
             <select id="fee-start-month">
-              <option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option>
-              <option value="5">05</option><option value="6">06</option><option value="7">07</option><option value="8">08</option>
-              <option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option>
+              <option value="1">01 — Styczeń</option><option value="2">02 — Luty</option><option value="3">03 — Marzec</option>
+              <option value="4">04 — Kwiecień</option><option value="5">05 — Maj</option><option value="6">06 — Czerwiec</option>
+              <option value="7">07 — Lipiec</option><option value="8">08 — Sierpień</option><option value="9">09 — Wrzesień</option>
+              <option value="10">10 — Październik</option><option value="11">11 — Listopad</option><option value="12">12 — Grudzień</option>
             </select>
           </div>
-          <div class="field"><label for="fee-start-year">Rok</label><input id="fee-start-year" type="number" min="2020" max="2040" /></div>
-          <div class="field"><label for="fee-months-count">Miesięcy</label><select id="fee-months-count"></select></div>
+          <div class="field">
+            <label for="fee-start-year">Rok</label>
+            <input id="fee-start-year" type="number" min="2020" max="2040" />
+          </div>
+          <div class="field">
+            <label for="fee-months-count">Na ile miesięcy (max 24)</label>
+            <select id="fee-months-count"></select>
+          </div>
         </div>
         <div class="row" style="margin-bottom:10px;">
-          <div class="field"><label for="fee-amount">Kwota łączna (zł)</label><input id="fee-amount" type="number" step="0.01" min="0.01" /></div>
-          <div class="field"><label for="fee-ref">Tytuł / nr przelewu</label><input id="fee-ref" /></div>
-          <div class="field" style="align-self:flex-end;"><button type="button" id="btn-add-fee">Zapisz składkę</button></div>
+          <div class="field">
+            <label for="fee-amount">Kwota łączna (zł)</label>
+            <input id="fee-amount" type="number" step="0.01" min="0.01" placeholder="np. 15.00 / 60.00" />
+          </div>
+          <div class="field">
+            <label for="fee-ref">Tytuł / nr przelewu (opcjonalnie)</label>
+            <input id="fee-ref" placeholder="np. Składka przelew / gotówka" />
+          </div>
+          <div class="field" style="align-self:flex-end;">
+            <button type="button" id="btn-add-fee">Zapisz składkę</button>
+          </div>
         </div>
         <div class="muted" id="fee-period-preview">Okres: —</div>
         <hr style="border-color:#334155; margin:16px 0;" />
@@ -318,46 +573,88 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
       <div class="card tab hidden" id="tab-rides">
         <h3>Szybkie Lotki</h3>
         <div class="row">
-          <input id="ride-start" placeholder="Start" />
-          <input id="ride-dest" placeholder="Cel" />
-          <input id="ride-note" placeholder="Notatka" />
+          <input id="ride-start" placeholder="Start (np. Częstochowa)" />
+          <input id="ride-dest" placeholder="Cel (np. Jura)" />
+          <input id="ride-note" placeholder="Notatka (np. spokojne tempo)" />
           <button type="button" id="btn-add-ride">Dodaj wyjazd</button>
         </div>
         <div id="rides-list" style="margin-top:10px;"></div>
         <hr style="border-color:#334155; margin:16px 0;" />
-        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-          <h3 style="margin:0;">Wydarzenia i propozycje wyjazdów</h3>
-          <select id="event-filter" style="max-width:220px;">
-            <option value="upcoming">Nadchodzące</option>
-            <option value="all">Wszystkie</option>
-            <option value="past">Archiwalne</option>
-            <option value="cancelled">Odwołane</option>
-          </select>
-        </div>
+        <h3>Wydarzenia i propozycje wyjazdów</h3>
         <div id="events-list"></div>
         <div class="board-box board-only hidden">
-          <h4 class="board-title">Zarząd — Dodaj wydarzenie</h4>
+          <h4 class="board-title">Zarząd — Dodaj wydarzenie lub propozycję wyjazdu</h4>
           <div class="row" style="margin-bottom:8px;">
-            <div class="field"><label for="evt-title">Nazwa *</label><input id="evt-title" /></div>
-            <div class="field"><label for="evt-type">Typ</label><select id="evt-type"><option value="club_event">Wydarzenie klubu</option><option value="ride_proposal">Propozycja wyjazdu</option></select></div>
-            <div class="field"><label for="evt-starts">Zbiórka *</label><input id="evt-starts" type="datetime-local" /></div>
+            <div class="field">
+              <label for="evt-title">Nazwa wydarzenia *</label>
+              <input id="evt-title" placeholder="np. Niedzielny przelot na Jurę" />
+            </div>
+            <div class="field">
+              <label for="evt-type">Typ</label>
+              <select id="evt-type">
+                <option value="club_event">Wydarzenie klubu</option>
+                <option value="ride_proposal">Propozycja wyjazdu</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="evt-starts">Data i godzina zbiórki *</label>
+              <input id="evt-starts" type="datetime-local" />
+            </div>
           </div>
           <div class="row" style="margin-bottom:8px;">
-            <div class="field"><label for="evt-meeting">Miejsce zbiórki *</label><input id="evt-meeting" /></div>
-            <div class="field"><label for="evt-destination">Cel *</label><input id="evt-destination" /></div>
-            <div class="field"><label for="evt-departure">Odjazd (koła)</label><input id="evt-departure" type="datetime-local" /></div>
+            <div class="field">
+              <label for="evt-meeting">Miejsce zbiórki *</label>
+              <input id="evt-meeting" placeholder="np. Orlen, ul. Warszawska" />
+            </div>
+            <div class="field">
+              <label for="evt-destination">Lokalizacja docelowa *</label>
+              <input id="evt-destination" placeholder="np. Zamek Ogrodzieniec" />
+            </div>
           </div>
-          <div class="row" style="margin-bottom:8px;">
-            <div class="field"><label for="evt-visibility">Widoczność</label><select id="evt-visibility"><option value="club">Klubowe</option><option value="open">Otwarte</option><option value="charity">Akcja charytatywna</option></select></div>
-            <div class="field"><label for="evt-leader">Prowadzący / kontakt</label><input id="evt-leader" /></div>
-            <div class="field"><label for="evt-pace">Tempo</label><input id="evt-pace" /></div>
+          <div class="row">
+            <div class="field">
+              <label for="evt-desc">Opis *</label>
+              <textarea id="evt-desc" placeholder="Trasa, przerwy, zasady, ważne info..."></textarea>
+            </div>
           </div>
-          <div class="row" style="margin-bottom:8px;">
-            <div class="field"><label for="evt-fb-url">Link FB</label><input id="evt-fb-url" type="url" /></div>
-            <div class="field"><label for="evt-map-url">Link do mapy</label><input id="evt-map-url" type="url" /></div>
+          <details class="optional-box">
+            <summary>Opcjonalne (godzina odjazdu, widoczność, FB, prowadzący, tempo, mapa)</summary>
+            <div class="row" style="margin-top:10px;">
+              <div class="field">
+                <label for="evt-departure">Godzina odjazdu (wyjazd kół)</label>
+                <input id="evt-departure" type="datetime-local" />
+              </div>
+              <div class="field">
+                <label for="evt-visibility">Status / widoczność</label>
+                <select id="evt-visibility">
+                  <option value="club">Klubowe</option>
+                  <option value="open">Otwarte</option>
+                  <option value="charity">Akcja charytatywna</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="evt-leader">Kontakt / prowadzący trasę</label>
+                <input id="evt-leader" placeholder="np. Ksywka / +48 600 000 000" />
+              </div>
+            </div>
+            <div class="row" style="margin-top:8px;">
+              <div class="field">
+                <label for="evt-fb-url">Link do wydarzenia na FB</label>
+                <input id="evt-fb-url" type="url" placeholder="https://www.facebook.com/events/..." />
+              </div>
+              <div class="field">
+                <label for="evt-pace">Tempo jazdy</label>
+                <input id="evt-pace" placeholder="np. turystyczne / dynamiczne" />
+              </div>
+              <div class="field">
+                <label for="evt-map-url">Link do mapy / pinezki</label>
+                <input id="evt-map-url" type="url" placeholder="https://maps.google.com/..." />
+              </div>
+            </div>
+          </details>
+          <div class="row" style="margin-top:10px;">
+            <button type="button" id="btn-add-event">Dodaj wydarzenie</button>
           </div>
-          <div class="field"><label for="evt-desc">Opis *</label><textarea id="evt-desc"></textarea></div>
-          <div style="margin-top:8px;"><button type="button" id="btn-add-event">Dodaj wydarzenie</button></div>
         </div>
       </div>
 
@@ -369,7 +666,6 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
           <h4 class="board-title">Zarząd — Utwórz nowe głosowanie</h4>
           <div class="row">
             <input id="poll-question" placeholder="Treść pytania" />
-            <label class="checkbox-row" style="margin:0;"><input id="poll-hide-results" type="checkbox" checked /><span>Ukryj wyniki do oddania głosu / zamknięcia</span></label>
             <button type="button" id="btn-add-poll">Opublikuj ankietę</button>
           </div>
         </div>
@@ -381,9 +677,6 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
         <div class="board-box" style="border-style:solid; border-color:#475569; margin-top:0; margin-bottom:14px;">
           <h4 class="board-title" style="color:#f8fafc;">Twoje bieżące zamówienie</h4>
           <div id="cart-items-list" class="muted">Koszyk jest pusty.</div>
-          <div class="row" style="margin-top:8px;">
-            <input id="order-note-input" placeholder="Notatka do zamówienia (np. odbiór na spocie)" />
-          </div>
           <div class="row" style="margin-top:10px; justify-content:space-between;">
             <div class="muted" id="cart-summary-text">Razem pozycji: 0 (0 szt.)</div>
             <div class="row" style="gap:8px;">
@@ -394,21 +687,18 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
         </div>
         <div id="products-list"></div>
         <div class="board-box board-only hidden">
-          <h4 class="board-title">Zarząd — Dodaj produkt</h4>
+          <h4 class="board-title">Zarząd — Dodaj produkt do sklepiku</h4>
           <div class="row">
-            <input id="prod-name" placeholder="Nazwa" />
-            <input id="prod-price" type="number" step="0.01" min="0" value="0" />
-            <input id="prod-sizes" value="S,M,L,XL,XXL,3XL,4XL" />
+            <input id="prod-name" placeholder="Nazwa produktu" />
+            <input id="prod-price" type="number" step="0.01" min="0" placeholder="Cena (0 = sondaż)" value="0" />
+            <input id="prod-sizes" placeholder="Rozmiary" value="S,M,L,XL,XXL,3XL,4XL" />
             <button type="button" id="btn-add-product">Dodaj produkt</button>
           </div>
         </div>
         <h4 style="margin-top:16px;">Moje wysłane zgłoszenia / zamówienia</h4>
         <div id="orders-list"></div>
         <div class="board-box board-only hidden">
-          <h4 class="board-title">Zarząd — Podsumowanie rozmiarów dla producenta</h4>
-          <div class="row" style="margin-bottom:8px;">
-            <button type="button" class="sm secondary" id="btn-export-orders-csv">Eksportuj zamówienia CSV</button>
-          </div>
+          <h4 class="board-title">Zarząd — Podsumowanie zapotrzebowania</h4>
           <div id="admin-orders-summary"></div>
           <h4 class="board-title" style="margin-top:14px;">Zarząd — Wszystkie zgłoszenia / zamówienia</h4>
           <div id="admin-orders-list"></div>
@@ -418,19 +708,20 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
       <!-- CZŁONKOWIE -->
       <div class="card tab hidden" id="tab-directory">
         <h3>Lista członków klubu</h3>
-        <div class="muted" style="margin-bottom:8px;">Widoczne są wyłącznie imię, pierwsza litera nazwiska, ksywka, zdjęcie oraz role.</div>
-        <div class="row" style="margin-bottom:10px;">
-          <input id="dir-search" placeholder="Szukaj po imieniu lub ksywce..." />
-          <select id="dir-role-filter" style="max-width:220px;">
-            <option value="all">Wszystkie role</option>
-            <option value="board">Zarząd</option>
-            <option value="member">Pozostali członkowie</option>
-          </select>
-        </div>
-        <div class="stats-grid">
-          <div class="stat-box"><div class="stat-label">Łącznie członków</div><div class="stat-value" id="dir-total-count">—</div></div>
-          <div class="stat-box"><div class="stat-label">W Zarządzie</div><div class="stat-value" id="dir-board-count">—</div></div>
-          <div class="stat-box"><div class="stat-label">Pozostali członkowie</div><div class="stat-value" id="dir-members-count">—</div></div>
+        <div class="muted" style="margin-bottom:8px;">Widoczne są wyłącznie imię, pierwsza litera nazwiska, ksywka, zdjęcie oraz role. ICE ma wyłącznie Zarząd.</div>
+        <div class="stats-grid" id="directory-stats">
+          <div class="stat-box">
+            <div class="stat-label">Łącznie członków</div>
+            <div class="stat-value" id="dir-total-count">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">W Zarządzie</div>
+            <div class="stat-value" id="dir-board-count">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Pozostali członkowie</div>
+            <div class="stat-value" id="dir-members-count">—</div>
+          </div>
         </div>
         <div id="members-directory-list"></div>
       </div>
@@ -438,48 +729,97 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
       <!-- CZŁONKOWIE I ROLE + ICE + MODERACJA -->
       <div class="card tab hidden board-only" id="tab-members">
         <h3>Zarządzanie członkami, rolami, ICE i moderacją</h3>
-        <div class="stats-grid">
-          <div class="stat-box"><div class="stat-label">Wszystkich kont</div><div class="stat-value" id="adm-total-count">—</div></div>
-          <div class="stat-box"><div class="stat-label">Aktywnych</div><div class="stat-value ok" id="adm-active-count">—</div></div>
-          <div class="stat-box"><div class="stat-label">ICE uzupełnione</div><div class="stat-value ok" id="adm-ice-ok-count">—</div></div>
-          <div class="stat-box"><div class="stat-label">Brak ICE</div><div class="stat-value late" id="adm-ice-missing-count">—</div></div>
+        <div class="muted" style="margin-bottom:8px;">Admin / Prezes nie widzi obecnego hasła członka — może ustawić hasło tymczasowe, które wymusi jego zmianę przy logowaniu.</div>
+        <div class="stats-grid" id="members-admin-stats">
+          <div class="stat-box">
+            <div class="stat-label">Wszystkich kont</div>
+            <div class="stat-value" id="adm-total-count">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Aktywnych członków</div>
+            <div class="stat-value ok" id="adm-active-count">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">W Zarządzie</div>
+            <div class="stat-value" id="adm-board-count">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Zbanowani / usunięci</div>
+            <div class="stat-value late" id="adm-restricted-count">—</div>
+          </div>
         </div>
-        <div class="board-box admin-only-box hidden" style="margin-bottom:12px;">
-          <h4 class="board-title">Admin / Prezes — Dodaj członka z ręki</h4>
+
+        <div class="board-box admin-only-box hidden" id="admin-create-member-box" style="margin-bottom:12px;">
+          <h4 class="board-title">Admin / Prezes — Dodaj członka z ręki (e-mail + hasło tymczasowe)</h4>
           <div class="row">
             <input id="new-member-email" type="email" placeholder="E-mail członka *" />
-            <input id="new-member-temp-pass" type="password" minlength="6" placeholder="Hasło tymczasowe *" />
+            <input id="new-member-temp-pass" type="password" minlength="6" placeholder="Hasło tymczasowe (min. 6 znaków) *" />
             <button type="button" id="btn-create-member-manual">Utwórz konto</button>
           </div>
         </div>
+
         <div id="members-role-list"></div>
       </div>
     </div>
   </div>
 
-  <!-- Modale -->
+  <!-- Modal edycji członka przez Admina / Prezesa -->
   <div class="modal-backdrop hidden" id="edit-member-modal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <h3 style="margin-top:0; color:#fb923c;">Edycja konta członka</h3>
       <div class="muted" id="edit-member-email-info" style="margin-bottom:10px;"></div>
       <div class="row" style="margin-bottom:8px;">
-        <div class="field"><label for="em-name">Imię i nazwisko *</label><input id="em-name" /></div>
-        <div class="field"><label for="em-nickname">Ksywka</label><input id="em-nickname" class="uppercase-input" /></div>
+        <div class="field">
+          <label for="em-name">Imię i nazwisko *</label>
+          <input id="em-name" placeholder="np. Jan Kowalski" />
+        </div>
+        <div class="field">
+          <label for="em-nickname">Pseudonim / ksywka</label>
+          <input id="em-nickname" class="uppercase-input" placeholder="np. KOWAL" />
+        </div>
       </div>
       <div class="row" style="margin-bottom:8px;">
-        <div class="field"><label for="em-phone">Telefon</label><input id="em-phone" type="tel" /></div>
-        <div class="field"><label for="em-age">Wiek</label><input id="em-age" type="number" min="16" max="100" /></div>
-        <div class="field"><label for="em-moto">Motocykl</label><input id="em-moto" /></div>
+        <div class="field">
+          <label for="em-phone">Telefon</label>
+          <input id="em-phone" type="tel" placeholder="+48 600 000 000" />
+        </div>
+        <div class="field">
+          <label for="em-age">Wiek</label>
+          <input id="em-age" type="number" min="16" max="100" />
+        </div>
+        <div class="field">
+          <label for="em-moto">Motocykl</label>
+          <input id="em-moto" placeholder="np. Honda Hornet 600" />
+        </div>
       </div>
       <div class="row" style="margin-bottom:8px;">
-        <div class="field"><label for="em-ice-name">ICE — Imię i nazwisko</label><input id="em-ice-name" /></div>
-        <div class="field"><label for="em-ice-phone">ICE — Telefon</label><input id="em-ice-phone" type="tel" /></div>
+        <div class="field">
+          <label for="em-ice-name">ICE — Imię i nazwisko / relacja</label>
+          <input id="em-ice-name" />
+        </div>
+        <div class="field">
+          <label for="em-ice-phone">ICE — Telefon</label>
+          <input id="em-ice-phone" type="tel" />
+        </div>
       </div>
       <div class="row" style="margin-bottom:8px;">
-        <div class="field"><label for="em-status">Status</label><select id="em-status"><option value="active">active</option><option value="banned">banned</option><option value="removed">removed</option></select></div>
+        <div class="field">
+          <label for="em-status">Status moderacji</label>
+          <select id="em-status">
+            <option value="active">active</option>
+            <option value="banned">banned</option>
+            <option value="removed">removed</option>
+          </select>
+        </div>
       </div>
-      <label class="checkbox-row"><input id="em-profile-completed" type="checkbox" /><span>Profil uzupełniony</span></label>
-      <label class="checkbox-row"><input id="em-must-change-pass" type="checkbox" /><span>Wymuś zmianę hasła</span></label>
+      <label class="checkbox-row">
+        <input id="em-profile-completed" type="checkbox" />
+        <span>Profil oznaczony jako uzupełniony (nie blokuj modalem przy logowaniu)</span>
+      </label>
+      <label class="checkbox-row">
+        <input id="em-must-change-pass" type="checkbox" />
+        <span>Wymuś zmianę hasła przy kolejnym logowaniu</span>
+      </label>
       <div class="row" style="justify-content:flex-end; margin-top:12px;">
         <button type="button" class="secondary" id="btn-cancel-edit-member">Anuluj</button>
         <button type="button" id="btn-save-edit-member">Zapisz zmiany</button>
@@ -487,106 +827,240 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
     </div>
   </div>
 
+  <!-- Modal potwierdzenia ksywki -->
   <div class="modal-backdrop hidden" id="order-confirm-modal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <h3 style="margin-top:0;">Czy na pewno taka ksywka na plecach?</h3>
       <div id="order-confirm-preview"></div>
-      <label class="checkbox-row" style="margin-top:10px;"><input type="checkbox" id="order-confirm-check" /><span>Potwierdzam pisownię ksywek i rozmiarów.</span></label>
+      <label class="checkbox-row" style="margin-top:10px;">
+        <input type="checkbox" id="order-confirm-check" />
+        <span>Potwierdzam pisownię ksywek, rozmiarów i kolorów.</span>
+      </label>
       <div class="row" style="justify-content:flex-end; margin-top:12px;">
-        <button type="button" class="secondary" id="btn-cancel-confirm">Wróć</button>
+        <button type="button" class="secondary" id="btn-cancel-confirm">Wróć i popraw</button>
         <button type="button" id="btn-confirm-send" disabled>Wyślij zamówienie</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal wymuszonej zmiany hasła (tylko konto z ręki / reset) -->
+  <div class="modal-backdrop hidden" id="force-password-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 style="margin-top:0; color:#fb923c;">Wymagana zmiana hasła</h3>
+      <p class="muted">Ustawiono dla Ciebie hasło tymczasowe lub trwa odzyskiwanie hasła. Ustaw własne hasło, aby odblokować panel.</p>
+      <div class="field" style="margin-bottom:8px;">
+        <label for="force-pass-1">Nowe hasło (min. 6 znaków)</label>
+        <input id="force-pass-1" type="password" minlength="6" />
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label for="force-pass-2">Powtórz nowe hasło</label>
+        <input id="force-pass-2" type="password" minlength="6" />
+      </div>
+      <button type="button" id="btn-force-password" style="width:100%;">Zapisz nowe hasło i odblokuj panel</button>
+    </div>
+  </div>
+
+  <!-- Modal uzupełnienia danych profilowych (tylko po dodaniu z ręki) -->
+  <div class="modal-backdrop hidden" id="complete-profile-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 style="margin-top:0; color:#fb923c;">Uzupełnij dane profilowe</h3>
+      <p class="muted">Konto zostało utworzone przez Zarząd. Przed korzystaniem z panelu uzupełnij wymagane dane klubowe.</p>
+      <div class="field" style="margin-bottom:8px;">
+        <label for="cp-name">Imię i nazwisko *</label>
+        <input id="cp-name" placeholder="np. Jan Kowalski" />
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label for="cp-nickname">Pseudonim / ksywka *</label>
+        <input id="cp-nickname" class="uppercase-input" placeholder="np. KOWAL" />
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <div class="field">
+          <label for="cp-phone">Telefon *</label>
+          <input id="cp-phone" type="tel" placeholder="+48 600 000 000" />
+        </div>
+        <div class="field">
+          <label for="cp-age">Wiek *</label>
+          <input id="cp-age" type="number" min="16" max="100" placeholder="np. 32" />
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="cp-moto">Motocykl *</label>
+        <input id="cp-moto" placeholder="np. Yamaha MT-07" />
+      </div>
+      <div class="rules-box">REGULAMIN DZIAŁALNOŚCI STOWARZYSZENIA ZWYKŁEGO NO LIMIT SQUAD
+Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Członek zobowiązuje się do przestrzegania regulaminu i dbania o dobre imię Stowarzyszenia.</div>
+      <label class="checkbox-row">
+        <input id="cp-rules" type="checkbox" />
+        <span>Oświadczam, że zapoznałem/am się i akceptuję Regulamin działalności Stowarzyszenia zwykłego No Limit Squad. *</span>
+      </label>
+      <button type="button" id="btn-complete-profile" style="width:100%;">Zapisz dane i odblokuj panel</button>
     </div>
   </div>
 
   <script>
     const SUPABASE_URL = "https://cybiujutkcqzhbzdjali.supabase.co";
     const SUPABASE_KEY = "sb_publishable_BkwXn-kom2THTqTebaR9_A_zMwfvw9y";
-    const APP_VERSION = "2026.12.20-8";
+    const APP_VERSION = "2026.12.20-3";
     const ASSET_VER = encodeURIComponent(APP_VERSION);
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const ROLE_PERMISSIONS = {
-      member: { isBoard: false, isAdmin: false, isTreasurer: false },
-      board: { isBoard: true, isAdmin: false, isTreasurer: false },
-      treasurer: { isBoard: true, isAdmin: false, isTreasurer: true },
-      vice_president: { isBoard: true, isAdmin: false, isTreasurer: false },
-      president: { isBoard: true, isAdmin: true, isTreasurer: true },
-      admin: { isBoard: true, isAdmin: true, isTreasurer: true }
+      member:         { isBoard: false, isAdmin: false, isTreasurer: false },
+      board:          { isBoard: true,  isAdmin: false, isTreasurer: false },
+      treasurer:      { isBoard: true,  isAdmin: false, isTreasurer: true  },
+      vice_president: { isBoard: true,  isAdmin: false, isTreasurer: false },
+      president:      { isBoard: true,  isAdmin: true,  isTreasurer: true  },
+      admin:          { isBoard: true,  isAdmin: true,  isTreasurer: true  }
     };
-    const ROLE_LABELS_PL = { president: "Prezes", vice_president: "Zastępca Prezesa", treasurer: "Skarbnik", board: "Zarząd", admin: "Admin", member: "Członek" };
+    const ROLE_LABELS_PL = {
+      president:      "Prezes",
+      vice_president: "Zastępca Prezesa",
+      treasurer:      "Skarbnik",
+      board:          "Zarząd",
+      admin:          "Admin",
+      member:         "Członek"
+    };
     const BOARD_ORDER = ["president", "vice_president", "treasurer", "board", "admin"];
     const ALL_ROLES = ["president", "vice_president", "treasurer", "board", "admin", "member"];
     const ORDER_STATUSES = ["Oczekujące", "Opłacone", "Wysłane", "Zrealizowane", "Anulowane"];
 
-    let currentUser = null, currentProfile = null, currentRoles = ["member"];
-    let membersCache = [], publicMembersCache = [], avatarByUserId = new Map();
-    let feesCache = [], financeRowsCache = [], eventsCache = [], pollsCache = [], pollVotesCache = [], ordersAdminCache = [];
-    let editingMemberId = null, feeMode = "member";
-    let totalFeesAmount = 0, financeBalance = 0, shopCart = [];
-    let rideRsvpsMap = new Map(), eventRsvpsMap = new Map(), convoyMap = new Map();
+    let currentUser = null;
+    let currentProfile = null;
+    let currentRoles = ["member"];
+    let membersCache = [];
+    let publicMembersCache = [];
+    let avatarByUserId = new Map();
+    let feesCache = [];
+    let eventsCache = [];
+    let editingFeeId = null;
+    let editingMemberId = null;
+    let feeMode = "member";
+    let totalFeesAmount = 0;
+    let financeBalance = 0;
+    let shopCart = [];
+    let rideRsvpsMap = new Map();
+    let eventRsvpsMap = new Map();
 
-    const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    const getFallbackLogo = () => `./logo.svg?v=${ASSET_VER}`;
     const normalizeRoles = input => {
       const raw = Array.isArray(input) ? input : (Array.isArray(input?.roles) ? input.roles : (input?.role ? [input.role] : ["member"]));
       const clean = [...new Set(raw.map(r => String(r || "").trim().toLowerCase()).filter(Boolean))];
       return clean.length ? clean : ["member"];
     };
-    const formatRoleLabel = r => ROLE_LABELS_PL[String(r || "").trim().toLowerCase()] || String(r || "");
-    const sortRoles = roles => normalizeRoles(roles).sort((a, b) => (ALL_ROLES.indexOf(a) === -1 ? 999 : ALL_ROLES.indexOf(a)) - (ALL_ROLES.indexOf(b) === -1 ? 999 : ALL_ROLES.indexOf(b)));
+    const formatRoleLabel = role => ROLE_LABELS_PL[String(role || "").trim().toLowerCase()] || String(role || "");
+    const sortRoles = roles => normalizeRoles(roles).sort((a, b) => {
+      const ia = ALL_ROLES.indexOf(a);
+      const ib = ALL_ROLES.indexOf(b);
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+    });
     const formatRolesListPl = roles => sortRoles(roles).map(formatRoleLabel).join(", ");
-    const mergeRolePermissions = r => normalizeRoles(r).reduce((acc, role) => {
-      const p = ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS.member;
-      return { isBoard: acc.isBoard || p.isBoard, isAdmin: acc.isAdmin || p.isAdmin, isTreasurer: acc.isTreasurer || p.isTreasurer };
-    }, { isBoard: false, isAdmin: false, isTreasurer: false });
+    function mergeRolePermissions(rolesInput) {
+      const roles = normalizeRoles(rolesInput);
+      return roles.reduce((acc, role) => {
+        const perms = ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS.member;
+        return {
+          isBoard: acc.isBoard || perms.isBoard,
+          isAdmin: acc.isAdmin || perms.isAdmin,
+          isTreasurer: acc.isTreasurer || perms.isTreasurer
+        };
+      }, { isBoard: false, isAdmin: false, isTreasurer: false });
+    }
     const isBoardRole = r => mergeRolePermissions(r).isBoard;
-    const renderRoleBadges = r => sortRoles(r).map(x => `<span class="role-pill">${escapeHtml(formatRoleLabel(x))}</span>`).join("");
+    const isAdminOrPresident = r => mergeRolePermissions(r).isAdmin;
+    const isTreasurerRole = r => mergeRolePermissions(r).isTreasurer;
+    const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const getFallbackLogo = () => `./logo.svg?v=${ASSET_VER}`;
 
-    function rememberAvatar(userId, url) { if (userId && url) avatarByUserId.set(String(userId), String(url).trim()); }
+    function rememberAvatar(userId, url) {
+      const cleanUrl = String(url || "").trim();
+      if (!userId || !cleanUrl) return;
+      avatarByUserId.set(String(userId), cleanUrl);
+    }
+
     function resolveAvatarUrl(userId, explicitUrl) {
-      if (explicitUrl) return String(explicitUrl).trim();
-      if (userId && avatarByUserId.has(String(userId))) return avatarByUserId.get(String(userId));
-      const mem = membersCache.find(m => String(m.id) === String(userId));
-      if (mem?.avatar_url) return String(mem.avatar_url).trim();
+      const direct = String(explicitUrl || "").trim();
+      if (direct) return direct;
+      if (userId) {
+        const cached = avatarByUserId.get(String(userId));
+        if (cached) return cached;
+        const mem = membersCache.find(m => String(m.id) === String(userId));
+        if (mem?.avatar_url) return String(mem.avatar_url).trim();
+        if (currentUser && String(currentUser.id) === String(userId) && currentProfile?.avatar_url) {
+          return String(currentProfile.avatar_url).trim();
+        }
+      }
       return getFallbackLogo();
     }
-    function renderAvatarImg(userId, explicitUrl, cls = "avatar-sm", alt = "") {
-      const src = resolveAvatarUrl(userId, explicitUrl);
-      const fb = getFallbackLogo();
-      return `<img class="${cls}" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" onerror="this.onerror=null;this.src='${escapeHtml(fb)}';" />`;
-    }
-    const getMemberDisplayName = (p, fb = "Członek") => String(p?.full_name || "").trim() || (p?.nickname ? String(p.nickname).toUpperCase() : fb);
-    const formatMemberShortName = (name, fb = "Członek") => {
-      const parts = String(name || "").trim().replace(/\s+/g, " ").split(" ").filter(Boolean);
-      if (parts.length === 0) return fb;
-      if (parts.length === 1) return parts[0];
-      return `${parts[0]} ${parts[parts.length - 1].charAt(0).toUpperCase()}.`;
-    };
-    const formatDatePl = d => `${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.${d.getFullYear()}`;
-    const visibilityBadge = v => v === "open" ? `<span class="badge-vis-open">Otwarte</span>` : v === "charity" ? `<span class="badge-vis-charity">Akcja charytatywna</span>` : `<span class="badge-vis-club">Klubowe</span>`;
 
-    function downloadCsv(filename, headers, rows) {
-      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const csv = "\uFEFF" + [headers.map(esc).join(";"), ...rows.map(r => r.map(esc).join(";"))].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(a.href);
+    function renderAvatarImg(userId, explicitUrl, className = "avatar-sm", alt = "") {
+      const src = resolveAvatarUrl(userId, explicitUrl);
+      const fallback = getFallbackLogo();
+      return `<img class="${className}" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" onerror="this.onerror=null;this.src='${escapeHtml(fallback)}';" />`;
+    }
+
+    const getMemberDisplayName = (profile, fallback = "Członek") => {
+      const fullName = String(profile?.full_name || "").trim();
+      if (fullName) return fullName;
+      const nick = String(profile?.nickname || "").trim();
+      return nick ? nick.toUpperCase() : fallback;
+    };
+    const formatMemberShortName = (name, fallback = "Członek") => {
+      const p = String(name || "").trim().replace(/\s+/g, " ").split(" ");
+      return p.length <= 1 ? (p[0] || fallback) : `${p[0]} ${p[p.length - 1].charAt(0).toUpperCase()}.`;
+    };
+    const renderRoleBadges = r => sortRoles(r).map(x => `<span class="role-pill">${escapeHtml(formatRoleLabel(x))}</span>`).join("");
+    const visibilityBadge = vis => vis === "open"
+      ? `<span class="badge-vis-open">Otwarte</span>`
+      : vis === "charity"
+        ? `<span class="badge-vis-charity">Akcja charytatywna</span>`
+        : `<span class="badge-vis-club">Klubowe</span>`;
+
+    async function checkAndReloadIfNewVersion() {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("_", String(Date.now()));
+        const res = await fetch(url.toString(), { cache: "no-store" });
+        if (!res.ok) return false;
+        const html = await res.text();
+        const match = html.match(/const\s+APP_VERSION\s*=\s*"([^"]+)"/);
+        const remoteVersion = match ? match[1] : null;
+        if (remoteVersion && remoteVersion !== APP_VERSION) {
+          const nextUrl = new URL(window.location.href);
+          nextUrl.searchParams.set("v", remoteVersion);
+          nextUrl.searchParams.delete("_");
+          window.location.replace(nextUrl.toString());
+          return true;
+        }
+      } catch {}
+      return false;
     }
 
     function applyRoleVisibility() {
-      const p = mergeRolePermissions(currentRoles);
-      document.querySelectorAll(".board-only").forEach(el => el.classList.toggle("hidden", !p.isBoard));
-      document.querySelectorAll(".admin-only-box").forEach(el => el.classList.toggle("hidden", !p.isAdmin));
-      document.querySelectorAll(".treasurer-only").forEach(el => el.classList.toggle("hidden", !(p.isBoard || p.isTreasurer)));
+      const perms = mergeRolePermissions(currentRoles);
+      document.querySelectorAll(".board-only").forEach(el => el.classList.toggle("hidden", !perms.isBoard));
+      document.querySelectorAll(".admin-only-box").forEach(el => el.classList.toggle("hidden", !perms.isAdmin));
+      document.querySelectorAll(".treasurer-only").forEach(el => el.classList.toggle("hidden", !(perms.isBoard || perms.isTreasurer)));
     }
+
+    function switchAuth(mode) {
+      const isLogin = mode === "login";
+      document.getElementById("login-form")?.classList.toggle("hidden", !isLogin);
+      document.getElementById("signup-form")?.classList.toggle("hidden", isLogin);
+      document.getElementById("btn-show-login").className = isLogin ? "" : "secondary";
+      document.getElementById("btn-show-signup").className = isLogin ? "secondary" : "";
+    }
+
     function showTab(name) {
       if ((name === "members" || name === "fees") && !isBoardRole(currentRoles)) return;
-      document.querySelectorAll(".tab").forEach(el => el.classList.add("hidden"));
-      document.getElementById("tab-" + name)?.classList.remove("hidden");
+      document.querySelectorAll(".tab").forEach(el => {
+        el.classList.add("hidden");
+        el.setAttribute("aria-hidden", "true");
+        el.style.removeProperty("display");
+      });
+      const target = document.getElementById("tab-" + name);
+      if (target) {
+        target.classList.remove("hidden");
+        target.removeAttribute("aria-hidden");
+      }
       document.querySelectorAll(".tabs [data-tab]").forEach(btn => {
         const active = btn.dataset.tab === name;
         btn.classList.toggle("active-tab", active);
@@ -594,114 +1068,593 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
       });
     }
 
-    async function loadAnnouncement() {
-      const box = document.getElementById("home-announcement-text");
-      const inp = document.getElementById("announcement-input");
-      try {
-        const { data, error } = await sb.from("announcements").select("*").eq("is_active", true).order("created_at", { ascending: false }).limit(1);
-        if (error) throw error;
-        const msg = data?.[0]?.message || localStorage.getItem("nls_announcement") || "Brak przypiętych ogłoszeń.";
-        box.textContent = msg;
-        if (inp && data?.[0]?.message) inp.value = data[0].message;
-      } catch {
-        box.textContent = localStorage.getItem("nls_announcement") || "Brak przypiętych ogłoszeń.";
-      }
-    }
-    async function saveAnnouncement() {
-      const msg = document.getElementById("announcement-input").value.trim();
-      if (!msg) return alert("Wpisz ogłoszenie.");
-      localStorage.setItem("nls_announcement", msg);
-      try {
-        await sb.from("announcements").update({ is_active: false }).eq("is_active", true);
-        await sb.from("announcements").insert({ message: msg, is_active: true, created_by: currentUser.id });
-      } catch {}
-      await loadAnnouncement();
-      alert("Ogłoszenie zapisane.");
+    function closeAllDotsMenus() {
+      document.querySelectorAll(".dots-menu").forEach(m => m.classList.add("hidden"));
     }
 
-    async function loadConvoyCheckins() {
-      convoyMap = new Map();
-      try {
-        const { data, error } = await sb.from("convoy_checkins").select("*");
-        if (error) throw error;
-        for (const r of data || []) { const k = `${r.target_kind}:${r.target_id}`; const arr = convoyMap.get(k) || []; arr.push(r); convoyMap.set(k, arr); }
-      } catch {
-        const raw = JSON.parse(localStorage.getItem("nls_convoy") || "[]");
-        for (const r of raw) { const k = `${r.target_kind}:${r.target_id}`; const arr = convoyMap.get(k) || []; arr.push(r); convoyMap.set(k, arr); }
+    function bindUppercaseInputs(root = document) {
+      root.querySelectorAll(".uppercase-input").forEach(input => {
+        if (input.dataset.upperBound) return;
+        input.dataset.upperBound = "1";
+        input.addEventListener("input", () => {
+          const pos = input.selectionStart;
+          const upper = input.value.toUpperCase();
+          if (input.value !== upper) {
+            input.value = upper;
+            if (pos !== null) input.setSelectionRange(pos, pos);
+          }
+        });
+      });
+    }
+
+    function fillHomeHero() {
+      const nick = currentProfile?.nickname ? String(currentProfile.nickname).toUpperCase() : "";
+      const name = String(currentProfile?.full_name || "").trim();
+      const heroAvatar = document.getElementById("home-hero-avatar");
+      const welcome = document.getElementById("home-welcome");
+      const rolesInfo = document.getElementById("home-roles-info");
+      const fallbackSrc = getFallbackLogo();
+      if (heroAvatar) {
+        const avatarUrl = String(currentProfile?.avatar_url || "").trim();
+        heroAvatar.src = avatarUrl || fallbackSrc;
+        heroAvatar.onerror = () => { heroAvatar.onerror = null; heroAvatar.src = fallbackSrc; };
+      }
+      if (welcome) welcome.textContent = nick ? `Witaj, ${nick}` : (name ? `Witaj, ${name}` : "Witaj w No Limit Squad");
+      if (rolesInfo) rolesInfo.textContent = `${name || currentUser?.email || "Członek"} • role: ${formatRolesListPl(currentRoles)}`;
+    }
+
+    function fillProfileForm() {
+      if (!currentProfile) return;
+      const profileAvatar = document.getElementById("profile-avatar-img");
+      const fallbackSrc = getFallbackLogo();
+      if (profileAvatar) {
+        const avatarUrl = String(currentProfile.avatar_url || "").trim();
+        profileAvatar.src = avatarUrl || fallbackSrc;
+        profileAvatar.onerror = () => { profileAvatar.onerror = null; profileAvatar.src = fallbackSrc; };
+      }
+      document.getElementById("profile-phone").value = currentProfile.phone || "";
+      document.getElementById("ice-name").value = currentProfile.ice_contact_name || "";
+      document.getElementById("ice-phone").value = currentProfile.ice_contact_phone || "";
+    }
+
+    function hasCompleteProfileData(profile) {
+      if (!profile) return false;
+      return Boolean(
+        String(profile.full_name || "").trim() &&
+        String(profile.nickname || "").trim() &&
+        String(profile.phone || "").trim() &&
+        String(profile.motorcycle || "").trim() &&
+        Number(profile.age) > 0
+      );
+    }
+
+    function syncOnboardingModals() {
+      if (!currentProfile) return;
+      const forcePassModal = document.getElementById("force-password-modal");
+      const completeProfileModal = document.getElementById("complete-profile-modal");
+
+      const metaForced = Boolean(currentUser?.user_metadata?.must_change_password);
+      if (currentProfile.must_change_password === true || metaForced) {
+        forcePassModal.classList.remove("hidden");
+        completeProfileModal.classList.add("hidden");
+        return;
+      }
+      forcePassModal.classList.add("hidden");
+
+      const isComplete = currentProfile.profile_completed === true || hasCompleteProfileData(currentProfile);
+      if (!isComplete) {
+        document.getElementById("cp-name").value = currentProfile.full_name || "";
+        document.getElementById("cp-nickname").value = currentProfile.nickname || "";
+        document.getElementById("cp-phone").value = currentProfile.phone || "";
+        document.getElementById("cp-age").value = currentProfile.age || "";
+        document.getElementById("cp-moto").value = currentProfile.motorcycle || "";
+        document.getElementById("cp-rules").checked = false;
+        completeProfileModal.classList.remove("hidden");
+      } else {
+        completeProfileModal.classList.add("hidden");
       }
     }
-    async function setConvoyStage(kind, id, stage) {
+
+    async function uploadAvatar() {
+      const file = document.getElementById("profile-avatar-file")?.files?.[0];
+      if (!file || !currentUser) return alert("Wybierz zdjęcie.");
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const path = `${currentUser.id}/avatar.${ext || "jpg"}`;
+      const { error: upErr } = await sb.storage.from("avatars").upload(path, file, { upsert: true });
+      if (upErr) return alert("Błąd wysyłania zdjęcia: " + upErr.message);
+      const { data } = sb.storage.from("avatars").getPublicUrl(path);
+      const avatarUrl = `${data.publicUrl}?t=${Date.now()}`;
+      const { error: dbErr } = await sb.from("profiles").update({ avatar_url: avatarUrl }).eq("id", currentUser.id);
+      if (dbErr) return alert("Błąd zapisu zdjęcia: " + dbErr.message);
+      currentProfile.avatar_url = avatarUrl;
+      rememberAvatar(currentUser.id, avatarUrl);
+      fillProfileForm();
+      fillHomeHero();
+      await loadPublicMembers();
+      alert("Zdjęcie profilowe zaktualizowane.");
+    }
+
+    async function savePhone() {
       if (!currentUser) return;
-      const row = { target_kind: kind, target_id: String(id), user_id: currentUser.id, stage, updated_at: new Date().toISOString() };
-      try {
-        const { error } = await sb.from("convoy_checkins").upsert(row, { onConflict: "target_kind,target_id,user_id" });
-        if (error) throw error;
-      } catch {
-        const list = JSON.parse(localStorage.getItem("nls_convoy") || "[]").filter(x => !(x.target_kind === kind && String(x.target_id) === String(id) && x.user_id === currentUser.id));
-        list.push(row);
-        localStorage.setItem("nls_convoy", JSON.stringify(list));
-      }
-      await loadConvoyCheckins();
-      await Promise.all([loadRides(), loadEvents()]);
-    }
-    function renderConvoyBar(kind, id) {
-      const rows = convoyMap.get(`${kind}:${id}`) || [];
-      const byStage = { to_station: [], waiting_at_meet: [], moving_to_dest: [] };
-      for (const r of rows) {
-        const pub = publicMembersCache.find(m => String(m.id) === String(r.user_id));
-        const name = pub?.nickname ? String(pub.nickname).toUpperCase() : formatMemberShortName(pub?.display_name || "Członek");
-        if (byStage[r.stage]) byStage[r.stage].push(name);
-      }
-      return `<div class="convoy-bar">
-        <div class="row">
-          <button type="button" class="sm secondary" data-convoy="${kind}" data-id="${id}" data-stage="to_station">Jadę na stację / zbiórkę</button>
-          <button type="button" class="sm secondary" data-convoy="${kind}" data-id="${id}" data-stage="waiting_at_meet">Czekam na resztę</button>
-          <button type="button" class="sm" data-convoy="${kind}" data-id="${id}" data-stage="moving_to_dest">Ruszamy na cel</button>
-        </div>
-        <div class="muted" style="margin-top:6px;">
-          Na stację: <b>${byStage.to_station.join(", ") || "—"}</b> • Na zbiórce: <b>${byStage.waiting_at_meet.join(", ") || "—"}</b> • W trasie: <b>${byStage.moving_to_dest.join(", ") || "—"}</b>
-        </div>
-      </div>`;
+      const phone = document.getElementById("profile-phone").value.trim();
+      const { error } = await sb.from("profiles").update({ phone }).eq("id", currentUser.id);
+      if (error) return alert("Błąd zapisu telefonu: " + error.message);
+      currentProfile.phone = phone;
+      alert("Numer telefonu zapisany.");
     }
 
-    function summarizeRsvpWithRoster(rows) {
-      const going = [], maybe = [], notGoing = [];
+    async function saveIce() {
+      if (!currentUser) return;
+      const ice_contact_name = document.getElementById("ice-name").value.trim() || null;
+      const ice_contact_phone = document.getElementById("ice-phone").value.trim() || null;
+      const { error } = await sb.from("profiles").update({ ice_contact_name, ice_contact_phone }).eq("id", currentUser.id);
+      if (error) return alert("Błąd zapisu ICE: " + error.message);
+      currentProfile.ice_contact_name = ice_contact_name;
+      currentProfile.ice_contact_phone = ice_contact_phone;
+      await loadMembersAndRoles();
+      alert("Kontakty ICE zapisane (widoczne tylko dla Zarządu).");
+    }
+
+    async function changeMyPassword(newPass, confirmPass, clearForced = false) {
+      if (!newPass || newPass.length < 6) return alert("Hasło musi mieć co najmniej 6 znaków.");
+      if (newPass !== confirmPass) return alert("Hasła nie są identyczne.");
+      const updatePayload = clearForced
+        ? { password: newPass, data: { ...(currentUser?.user_metadata || {}), must_change_password: false } }
+        : { password: newPass };
+      const { error } = await sb.auth.updateUser(updatePayload);
+      if (error) return alert("Błąd zmiany hasła: " + error.message);
+      if (clearForced && currentUser) {
+        await sb.from("profiles").update({ must_change_password: false }).eq("id", currentUser.id);
+        if (currentProfile) currentProfile.must_change_password = false;
+        currentUser.user_metadata = { ...(currentUser.user_metadata || {}), must_change_password: false };
+      }
+      document.getElementById("new-password").value = "";
+      document.getElementById("new-password-2").value = "";
+      document.getElementById("force-pass-1").value = "";
+      document.getElementById("force-pass-2").value = "";
+      syncOnboardingModals();
+      alert("Hasło zostało zmienione.");
+    }
+
+    async function completeProfileOnboarding() {
+      if (!currentUser) return;
+      const full_name = document.getElementById("cp-name").value.trim();
+      const nickname = document.getElementById("cp-nickname").value.trim().toUpperCase();
+      const phone = document.getElementById("cp-phone").value.trim();
+      const age = Number(document.getElementById("cp-age").value);
+      const motorcycle = document.getElementById("cp-moto").value.trim();
+      const rulesAccepted = document.getElementById("cp-rules").checked;
+
+      if (!full_name || !nickname || !phone || !age || age < 16 || age > 100 || !motorcycle) {
+        return alert("Uzupełnij wszystkie wymagane pola (imię i nazwisko, ksywka, telefon, wiek, motocykl).");
+      }
+      if (!rulesAccepted) return alert("Zaakceptuj Regulamin Stowarzyszenia.");
+
+      const { error } = await sb.from("profiles").update({
+        full_name,
+        nickname,
+        phone,
+        age,
+        motorcycle,
+        profile_completed: true
+      }).eq("id", currentUser.id);
+
+      if (error) return alert("Błąd zapisu profilu: " + error.message);
+
+      currentProfile = { ...currentProfile, full_name, nickname, phone, age, motorcycle, profile_completed: true };
+      document.getElementById("session-info").textContent = `${full_name} • role: ${formatRolesListPl(currentRoles)}`;
+      fillHomeHero();
+      fillProfileForm();
+      syncOnboardingModals();
+      await loadPublicMembers();
+      alert("Dane profilowe zapisane. Panel odblokowany.");
+    }
+
+    function openEditMemberModal(userId) {
+      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień.");
+      const mem = membersCache.find(m => String(m.id) === String(userId));
+      if (!mem) return;
+      editingMemberId = mem.id;
+      document.getElementById("edit-member-email-info").textContent = `E-mail: ${mem.email || "brak"} • ID: ${mem.id}`;
+      document.getElementById("em-name").value = mem.full_name || "";
+      document.getElementById("em-nickname").value = mem.nickname || "";
+      document.getElementById("em-phone").value = mem.phone || "";
+      document.getElementById("em-age").value = mem.age || "";
+      document.getElementById("em-moto").value = mem.motorcycle || "";
+      document.getElementById("em-ice-name").value = mem.ice_contact_name || "";
+      document.getElementById("em-ice-phone").value = mem.ice_contact_phone || "";
+      document.getElementById("em-status").value = mem.moderation_status || "active";
+      document.getElementById("em-profile-completed").checked = mem.profile_completed !== false;
+      document.getElementById("em-must-change-pass").checked = Boolean(mem.must_change_password);
+      document.getElementById("edit-member-modal").classList.remove("hidden");
+    }
+
+    async function saveEditedMember() {
+      if (!editingMemberId || !isBoardRole(currentRoles)) return;
+      const targetId = editingMemberId;
+      const full_name = document.getElementById("em-name").value.trim() || null;
+      const nickname = document.getElementById("em-nickname").value.trim().toUpperCase() || null;
+      const phone = document.getElementById("em-phone").value.trim() || null;
+      const ageRaw = document.getElementById("em-age").value;
+      const age = ageRaw ? Number(ageRaw) : null;
+      const motorcycle = document.getElementById("em-moto").value.trim() || null;
+      const ice_contact_name = document.getElementById("em-ice-name").value.trim() || null;
+      const ice_contact_phone = document.getElementById("em-ice-phone").value.trim() || null;
+      const moderation_status = document.getElementById("em-status").value;
+      const profile_completed = document.getElementById("em-profile-completed").checked;
+      const must_change_password = document.getElementById("em-must-change-pass").checked;
+
+      const { error } = await sb.from("profiles").update({
+        full_name,
+        nickname,
+        phone,
+        age,
+        motorcycle,
+        ice_contact_name,
+        ice_contact_phone,
+        moderation_status,
+        profile_completed,
+        must_change_password
+      }).eq("id", targetId);
+
+      if (error) return alert("Błąd zapisu członka: " + error.message);
+
+      document.getElementById("edit-member-modal").classList.add("hidden");
+      editingMemberId = null;
+      await Promise.all([loadMembersAndRoles(), loadPublicMembers()]);
+      if (currentUser?.id === targetId) await refreshSession();
+      alert("Dane członka zapisane.");
+    }
+
+    async function forgotPassword() {
+      const email = document.getElementById("login-email").value.trim();
+      if (!email) return alert("Najpierw wpisz swój e-mail w polu logowania.");
+      const redirectTo = `${window.location.origin}${window.location.pathname}`;
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) return alert("Błąd wysyłania resetu: " + error.message);
+      alert("Jeśli konto istnieje, wysłaliśmy link do resetu hasła na podany e-mail.");
+    }
+
+    async function invokeEdgeFunction(fnName, payload) {
+      const { data, error } = await sb.functions.invoke(fnName, { body: payload });
+      if (error) {
+        let details = error.message;
+        try {
+          if (error.context && typeof error.context.json === "function") {
+            const body = await error.context.json();
+            if (body?.error) details = `${body.error} (HTTP ${error.context.status || ""})`;
+          }
+        } catch {}
+        return { data: null, errorMessage: details };
+      }
+      if (data?.error) return { data: null, errorMessage: data.error };
+      return { data, errorMessage: null };
+    }
+
+    async function setTempPasswordForMember(userId, memberName) {
+      if (!isAdminOrPresident(currentRoles)) return alert("Tylko Admin lub Prezes może ustawić hasło tymczasowe.");
+      const tempPassword = prompt(`Ustaw hasło tymczasowe dla: ${memberName}\n(nie zobaczysz obecnego hasła; członek zmieni je przy logowaniu, min. 6 znaków):`);
+      if (!tempPassword) return;
+      if (tempPassword.length < 6) return alert("Hasło tymczasowe musi mieć min. 6 znaków.");
+      const { errorMessage } = await invokeEdgeFunction("admin-set-temp-password", { userId, tempPassword });
+      if (errorMessage) return alert("Błąd ustawiania hasła tymczasowego: " + errorMessage);
+      await loadMembersAndRoles();
+      alert("Ustawiono hasło tymczasowe. Członek będzie musiał zmienić je przy pierwszym logowaniu.");
+    }
+
+    async function createMemberManual() {
+      if (!isAdminOrPresident(currentRoles)) return alert("Tylko Admin lub Prezes może dodać członka z ręki.");
+      const email = document.getElementById("new-member-email").value.trim();
+      const tempPassword = document.getElementById("new-member-temp-pass").value;
+      if (!email || !email.includes("@")) return alert("Podaj poprawny adres e-mail.");
+      if (!tempPassword || tempPassword.length < 6) return alert("Hasło tymczasowe musi mieć min. 6 znaków.");
+
+      const { errorMessage } = await invokeEdgeFunction("admin-create-member", { email, tempPassword });
+      if (errorMessage) return alert("Błąd dodawania członka: " + errorMessage);
+
+      document.getElementById("new-member-email").value = "";
+      document.getElementById("new-member-temp-pass").value = "";
+      await loadMembersAndRoles();
+      await loadPublicMembers();
+      alert(`Utworzono konto dla ${email}. Przekaż hasło tymczasowe — przy logowaniu członek zmieni hasło i uzupełni imię, nazwisko oraz pozostałe dane.`);
+    }
+
+    function formatDatePl(dateObj) {
+      return `${String(dateObj.getDate()).padStart(2,"0")}.${String(dateObj.getMonth()+1).padStart(2,"0")}.${dateObj.getFullYear()}`;
+    }
+
+    function renderClubFinanceSummary() {
+      const net = Number(totalFeesAmount || 0) + Number(financeBalance || 0);
+      const text = `${net.toFixed(2)} zł`;
+      const cls = `stat-value ${net >= 0 ? "ok" : "late"}`;
+      const box = document.getElementById("club-balance-box");
+      const homeBox = document.getElementById("home-club-balance-box");
+      if (box) { box.textContent = text; box.className = cls; }
+      if (homeBox) { homeBox.textContent = text; homeBox.className = cls; }
+    }
+
+    function initFeeFormDefaults() {
+      const today = new Date();
+      const isoToday = today.toISOString().slice(0, 10);
+      const finDate = document.getElementById("fin-date");
+      const feeDate = document.getElementById("fee-date");
+      const sm = document.getElementById("fee-start-month");
+      const sy = document.getElementById("fee-start-year");
+      const mc = document.getElementById("fee-months-count");
+      if (finDate && !finDate.value) finDate.value = isoToday;
+      if (feeDate && !feeDate.value) feeDate.value = isoToday;
+      if (sm && !sm.value) sm.value = String(today.getMonth() + 1);
+      if (sy && !sy.value) sy.value = String(today.getFullYear());
+      if (mc && mc.options.length === 0) {
+        for (let i = 1; i <= 24; i++) {
+          const o = document.createElement("option");
+          o.value = String(i);
+          o.textContent = i === 1 ? "1 miesiąc" : `${i} mies.`;
+          mc.appendChild(o);
+        }
+      }
+      updateFeePeriodPreview();
+    }
+
+    function getFeePeriodDetails() {
+      const month = Number(document.getElementById("fee-start-month")?.value || 1);
+      const year = Number(document.getElementById("fee-start-year")?.value || new Date().getFullYear());
+      const count = Math.min(24, Math.max(1, Number(document.getElementById("fee-months-count")?.value || 1)));
+      const startYM = `${year}-${String(month).padStart(2, "0")}`;
+      const endDateObj = new Date(year, month - 1 + count, 0);
+      const endYM = `${endDateObj.getFullYear()}-${String(endDateObj.getMonth() + 1).padStart(2, "0")}`;
+      return { count, endDateObj, periodLabel: count === 1 ? startYM : `${startYM}..${endYM}` };
+    }
+
+    function formatFeePeriodRange(periodLabel, paidDate) {
+      const clean = String(periodLabel || "").trim();
+      const range = clean.match(/^(\d{4})[-/.](\d{1,2})\.\.(\d{4})[-/.](\d{1,2})$/);
+      if (range) {
+        const s = `${String(range[2]).padStart(2,"0")}.${range[1]}`;
+        const e = `${String(range[4]).padStart(2,"0")}.${range[3]}`;
+        return s === e ? s : `${s} – ${e}`;
+      }
+      const ym = clean.match(/^(\d{4})[-/.](\d{1,2})$/);
+      if (ym) return `${String(ym[2]).padStart(2,"0")}.${ym[1]}`;
+      if (clean) return clean;
+      if (paidDate) { const d = new Date(paidDate); if (!Number.isNaN(d.getTime())) return `${String(d.getMonth()+1).padStart(2,"0")}.${d.getFullYear()}`; }
+      return "-";
+    }
+
+    function updateFeePeriodPreview() {
+      const p = document.getElementById("fee-period-preview");
+      if (!p) return;
+      const d = getFeePeriodDetails();
+      p.textContent = `Okres: ${formatFeePeriodRange(d.periodLabel, null)} • Opłacone do: ${formatDatePl(d.endDateObj)} (${d.count} mies.)`;
+    }
+
+    function setFeeMode(mode) {
+      feeMode = mode === "manual" ? "manual" : "member";
+      const isManual = feeMode === "manual";
+      document.getElementById("fee-member-field")?.classList.toggle("hidden", isManual);
+      document.getElementById("fee-manual-name-field")?.classList.toggle("hidden", !isManual);
+      document.getElementById("fee-manual-nick-field")?.classList.toggle("hidden", !isManual);
+      document.getElementById("btn-fee-mode-member").className = isManual ? "secondary" : "";
+      document.getElementById("btn-fee-mode-manual").className = isManual ? "" : "secondary";
+    }
+
+    async function loadFinance() {
+      const balanceBox = document.getElementById("balance-box");
+      const listBox = document.getElementById("finance-list");
+      try {
+        const { data, error } = await sb.from("finance_entries").select("*").order("entry_date", { ascending: false });
+        if (error) throw error;
+        const rows = data || [];
+        financeBalance = rows.reduce((s, r) => s + (r.entry_type === "income" ? Number(r.amount) : -Number(r.amount)), 0);
+        if (balanceBox) balanceBox.textContent = `Bilans wpisów (wpływy / wydatki): ${financeBalance.toFixed(2)} zł`;
+        if (listBox) {
+          listBox.innerHTML = rows.length
+            ? `<div class="table-wrap"><table><tr><th>Data</th><th>Typ</th><th>Na co / Tytuł</th><th>Kwota</th></tr>${rows.map(r =>
+                `<tr><td>${escapeHtml(r.entry_date)}</td><td>${r.entry_type === "income" ? "Wpływ" : "Wydatek"}</td><td>${escapeHtml(r.title)}</td><td>${r.entry_type === "income" ? "+" : "-"}${Number(r.amount).toFixed(2)} zł</td></tr>`
+              ).join("")}</table></div>`
+            : `<div class="muted">Brak wpisów finansowych.</div>`;
+        }
+      } catch {
+        financeBalance = 0;
+        if (balanceBox) balanceBox.textContent = "Bilans wpisów: brak dostępu";
+        if (listBox) listBox.innerHTML = `<div class="muted">Nie udało się pobrać historii finansów.</div>`;
+      } finally {
+        renderClubFinanceSummary();
+      }
+    }
+
+    function parsePeriodEndDate(periodLabel, paidDate) {
+      const clean = (periodLabel || "").trim();
+      const range = clean.match(/^(\d{4})[-/.](\d{1,2})\.\.(\d{4})[-/.](\d{1,2})$/);
+      if (range) return new Date(Number(range[3]), Number(range[4]), 0);
+      const ym = clean.match(/^(\d{4})[-/.](\d{1,2})$/);
+      if (ym) return new Date(Number(ym[1]), Number(ym[2]), 0);
+      if (paidDate) { const d = new Date(paidDate); if (!Number.isNaN(d.getTime())) return new Date(d.getFullYear(), d.getMonth() + 1, 0); }
+      return null;
+    }
+
+    async function loadFees() {
+      const totalBox = document.getElementById("fees-total-box");
+      const paidUntilBox = document.getElementById("paid-until-box");
+      const nextDueBox = document.getElementById("next-due-box");
+      const homePaidBox = document.getElementById("home-paid-until-box");
+      const homeNextBox = document.getElementById("home-next-due-box");
+      const myBox = document.getElementById("fees-list");
+      try {
+        const [{ data: totalRpc, error: rpcError }, { data, error }] = await Promise.all([
+          sb.rpc("membership_fees_total"),
+          sb.from("membership_fees").select("*").order("paid_date", { ascending: false })
+        ]);
+        const rows = error ? [] : (data || []);
+        feesCache = rows;
+        totalFeesAmount = (!rpcError && totalRpc !== null && totalRpc !== undefined) ? Number(totalRpc) : rows.reduce((s, r) => s + Number(r.amount || 0), 0);
+        if (totalBox) { totalBox.textContent = `${totalFeesAmount.toFixed(2)} zł`; totalBox.className = "stat-value"; }
+
+        const myRows = rows.filter(r => r.member_id === currentUser?.id);
+        let maxPaidEnd = null;
+        for (const r of myRows) { const ed = parsePeriodEndDate(r.period_label, r.paid_date); if (ed && (!maxPaidEnd || ed > maxPaidEnd)) maxPaidEnd = ed; }
+        const now = new Date();
+        const isPaid = maxPaidEnd && maxPaidEnd >= new Date(now.getFullYear(), now.getMonth(), 1);
+        const nextDue = isPaid ? new Date(maxPaidEnd.getFullYear(), maxPaidEnd.getMonth() + 1, 15) : new Date(now.getFullYear(), now.getMonth(), 15);
+        const overdue = !isPaid && new Date(now.getFullYear(), now.getMonth(), now.getDate()) > nextDue;
+
+        const paidText = maxPaidEnd ? formatDatePl(maxPaidEnd) : "Brak wpłat";
+        const paidCls = `stat-value ${maxPaidEnd && isPaid ? "ok" : "late"}`;
+        const nextText = formatDatePl(nextDue);
+        const nextCls = `stat-value ${overdue ? "late" : "warn"}`;
+
+        if (paidUntilBox) { paidUntilBox.textContent = paidText; paidUntilBox.className = paidCls; }
+        if (homePaidBox) { homePaidBox.textContent = paidText; homePaidBox.className = paidCls; }
+        if (nextDueBox) { nextDueBox.textContent = nextText; nextDueBox.className = nextCls; }
+        if (homeNextBox) { homeNextBox.textContent = nextText; homeNextBox.className = nextCls; }
+
+        if (myBox) {
+          myBox.innerHTML = myRows.length
+            ? `<div class="table-wrap"><table><tr><th>Okres (od – do)</th><th>Data wpłaty</th><th>Kwota</th><th>Tytuł</th></tr>${myRows.map(r =>
+                `<tr><td class="nowrap"><b>${escapeHtml(formatFeePeriodRange(r.period_label, r.paid_date))}</b></td><td class="nowrap">${escapeHtml(r.paid_date)}</td><td class="nowrap">${Number(r.amount).toFixed(2)} zł</td><td>${escapeHtml(r.payment_ref || "-")}</td></tr>`
+              ).join("")}</table></div>`
+            : `<div class="muted">Brak zarejestrowanych składek na Twoim koncie.</div>`;
+        }
+        renderAdminFeesTable();
+      } catch {
+        totalFeesAmount = 0;
+        if (totalBox) totalBox.textContent = "—";
+      } finally {
+        renderClubFinanceSummary();
+      }
+    }
+
+    function renderAdminFeesTable() {
+      const box = document.getElementById("admin-fees-list");
+      if (!box || !isBoardRole(currentRoles)) return;
+      const nameById = new Map(membersCache.map(m => [m.id, `${getMemberDisplayName(m, m.email || m.id)}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}`]));
+      if (!feesCache.length) { box.innerHTML = `<div class="muted">Brak zarejestrowanych składek.</div>`; return; }
+      box.innerHTML = `<div class="table-wrap"><table class="fees-admin-table">
+        <tr><th>Członek</th><th>Status</th><th class="nowrap">Okres (od – do)</th><th class="nowrap">Data wpłaty</th><th class="nowrap">Kwota</th><th>Tytuł</th><th></th></tr>
+        ${feesCache.slice(0, 60).map(r => {
+          const isLinked = Boolean(r.member_id);
+          const isEditing = String(editingFeeId) === String(r.id);
+          const who = isLinked ? (nameById.get(r.member_id) || r.member_id) : `${r.pending_full_name || "Nieznany"}${r.pending_nickname ? ` ("${String(r.pending_nickname).toUpperCase()}")` : ""}`;
+          const badge = isLinked ? `<span class="badge-ok">Powiązane</span>` : `<span class="badge-pending">Czeka na rejestrację</span>`;
+          if (isEditing) {
+            return `<tr>
+              <td>${escapeHtml(who)}</td><td>${badge}</td>
+              <td><input class="inline-input" id="edit-period-${r.id}" value="${escapeHtml(r.period_label || "")}" /></td>
+              <td><input type="date" class="inline-input" id="edit-date-${r.id}" value="${escapeHtml(r.paid_date || "")}" /></td>
+              <td><input type="number" step="0.01" class="inline-input" id="edit-amount-${r.id}" value="${escapeHtml(r.amount)}" /></td>
+              <td><input class="inline-input" id="edit-ref-${r.id}" value="${escapeHtml(r.payment_ref || "")}" /></td>
+              <td class="action-cell"><div class="inline-actions"><button type="button" class="sm" data-save-fee="${r.id}">Zapisz</button><button type="button" class="sm secondary" data-cancel-fee="1">Anuluj</button></div></td>
+            </tr>`;
+          }
+          return `<tr>
+            <td>${r.member_id ? renderAvatarImg(r.member_id, null, "avatar-xs", "") : ""}${escapeHtml(who)}</td><td class="nowrap">${badge}</td>
+            <td class="nowrap"><b>${escapeHtml(formatFeePeriodRange(r.period_label, r.paid_date))}</b></td>
+            <td class="nowrap">${escapeHtml(r.paid_date)}</td>
+            <td class="nowrap">${Number(r.amount).toFixed(2)} zł</td>
+            <td>${escapeHtml(r.payment_ref || "-")}</td>
+            <td class="action-cell">
+              <button type="button" class="dots-btn" data-dots-toggle="${r.id}">⋮</button>
+              <div class="dots-menu hidden" id="dots-menu-${r.id}">
+                <button type="button" data-edit-fee="${r.id}">Edytuj</button>
+                <button type="button" class="delete-opt" data-delete-fee="${r.id}">Usuń</button>
+              </div>
+            </td>
+          </tr>`;
+        }).join("")}
+      </table></div>`;
+      box.querySelectorAll("[data-dots-toggle]").forEach(b => b.addEventListener("click", e => {
+        e.stopPropagation();
+        const m = document.getElementById("dots-menu-" + b.dataset.dotsToggle);
+        const hidden = m?.classList.contains("hidden");
+        closeAllDotsMenus();
+        if (m && hidden) m.classList.remove("hidden");
+      }));
+      box.querySelectorAll("[data-edit-fee]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); closeAllDotsMenus(); editingFeeId = String(b.dataset.editFee); renderAdminFeesTable(); }));
+      box.querySelectorAll("[data-cancel-fee]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); editingFeeId = null; renderAdminFeesTable(); }));
+      box.querySelectorAll("[data-delete-fee]").forEach(b => b.addEventListener("click", async e => {
+        e.stopPropagation(); closeAllDotsMenus();
+        if (!confirm("Usunąć tę składkę?")) return;
+        const { error } = await sb.from("membership_fees").delete().eq("id", b.dataset.deleteFee);
+        if (error) return alert(error.message);
+        await loadFees();
+      }));
+      box.querySelectorAll("[data-save-fee]").forEach(b => b.addEventListener("click", async e => {
+        e.stopPropagation();
+        const id = b.dataset.saveFee;
+        const { error } = await sb.from("membership_fees").update({
+          period_label: document.getElementById(`edit-period-${id}`).value.trim(),
+          paid_date: document.getElementById(`edit-date-${id}`).value,
+          amount: Number(document.getElementById(`edit-amount-${id}`).value),
+          payment_ref: document.getElementById(`edit-ref-${id}`).value.trim() || null
+        }).eq("id", id);
+        if (error) return alert(error.message);
+        editingFeeId = null;
+        await loadFees();
+      }));
+    }
+
+    async function addFinanceEntry() {
+      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień.");
+      const entry_type = document.getElementById("fin-type").value;
+      const title = document.getElementById("fin-title").value.trim();
+      const amount = Number(document.getElementById("fin-amount").value);
+      const entry_date = document.getElementById("fin-date").value;
+      if (!title || !amount || amount <= 0 || !entry_date) return alert("Uzupełnij tytuł, kwotę i datę.");
+      const { error } = await sb.from("finance_entries").insert({ entry_type, title, amount, entry_date, created_by: currentUser.id });
+      if (error) return alert(error.message);
+      document.getElementById("fin-title").value = ""; document.getElementById("fin-amount").value = "";
+      await loadFinance();
+    }
+
+    async function addFee() {
+      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień.");
+      const paid_date = document.getElementById("fee-date").value;
+      const amount = Number(document.getElementById("fee-amount").value);
+      const ref = document.getElementById("fee-ref").value.trim();
+      const d = getFeePeriodDetails();
+      if (!paid_date || !amount || amount <= 0) return alert("Uzupełnij datę i kwotę.");
+      const payment_ref = ref ? `${ref} (${d.count} mies.)` : `${d.count} mies.`;
+      const payload = feeMode === "manual"
+        ? { member_id: null, pending_full_name: document.getElementById("fee-manual-name").value.trim(), pending_nickname: document.getElementById("fee-manual-nick").value.trim().toUpperCase() || null, period_label: d.periodLabel, amount, paid_date, payment_ref }
+        : { member_id: document.getElementById("fee-member").value, period_label: d.periodLabel, amount, paid_date, payment_ref };
+      if (feeMode === "manual" && !payload.pending_full_name) return alert("Wpisz imię i nazwisko.");
+      if (feeMode === "member" && !payload.member_id) return alert("Wybierz członka.");
+      const { error } = await sb.from("membership_fees").insert(payload);
+      if (error) return alert(error.message);
+      document.getElementById("fee-amount").value = ""; document.getElementById("fee-ref").value = "";
+      await loadFees();
+      alert("Składka zapisana.");
+    }
+
+    function summarizeRsvp(rows) {
+      const counts = { going: 0, maybe: 0, not_going: 0 };
       let mine = { status: null, note: "" };
       const notes = [];
       for (const r of rows || []) {
-        const pub = publicMembersCache.find(m => String(m.id) === String(r.user_id));
-        const mem = membersCache.find(m => String(m.id) === String(r.user_id));
-        const nick = (pub?.nickname || mem?.nickname || formatMemberShortName(pub?.display_name || "Członek")).toUpperCase();
-        const moto = isBoardRole(currentRoles) && mem?.motorcycle ? ` (${mem.motorcycle})` : "";
-        const item = `${renderAvatarImg(r.user_id, pub?.avatar_url, "avatar-xs", nick)}<b>${escapeHtml(nick)}</b>${escapeHtml(moto)}`;
-        if (r.status === "going") going.push(item);
-        else if (r.status === "maybe") maybe.push(item);
-        else if (r.status === "not_going") notGoing.push(item);
+        if (counts[r.status] !== undefined) counts[r.status]++;
         if (r.user_id === currentUser?.id) mine = { status: r.status, note: r.note || "" };
-        if (r.note && r.note.trim()) notes.push(`${nick}: ${r.note.trim()}`);
+        if (r.note && r.note.trim()) notes.push(`${r.status === "going" ? "Jadę" : r.status === "maybe" ? "Może" : "Nie jadę"}: ${r.note.trim()}`);
       }
-      return { going, maybe, notGoing, mine, notes };
+      return { counts, mine, notes };
     }
+
     function renderRsvpControls(kind, id, rows) {
-      const { going, maybe, notGoing, mine, notes } = summarizeRsvpWithRoster(rows);
+      const { counts, mine, notes } = summarizeRsvp(rows);
       return `
-        <div class="rsvp-counts">✅ Jadę: <b>${going.length}</b> • 🤔 Może: <b>${maybe.length}</b> • ❌ Nie jadę: <b>${notGoing.length}</b></div>
-        <div class="rsvp-roster">
-          ${going.length ? `<div>Jadą: ${going.join(", ")}</div>` : ""}
-          ${maybe.length ? `<div>Może: ${maybe.join(", ")}</div>` : ""}
-        </div>
+        <div class="rsvp-counts">✅ Jadę: <b>${counts.going}</b> • 🤔 Może: <b>${counts.maybe}</b> • ❌ Nie jadę: <b>${counts.not_going}</b></div>
         <div class="row">
           <button type="button" class="sm ${mine.status === "going" ? "active-rsvp" : "secondary"}" data-rsvp="${kind}" data-id="${id}" data-status="going">Jadę</button>
           <button type="button" class="sm ${mine.status === "maybe" ? "active-rsvp" : "secondary"}" data-rsvp="${kind}" data-id="${id}" data-status="maybe">Może</button>
           <button type="button" class="sm ${mine.status === "not_going" ? "active-rsvp" : "secondary"}" data-rsvp="${kind}" data-id="${id}" data-status="not_going">Nie jadę</button>
-          <input type="text" data-rsvp-note="${kind}-${id}" value="${escapeHtml(mine.note)}" placeholder="Notatka" />
-          <button type="button" class="sm secondary" data-rsvp-save-note="${kind}" data-id="${id}">Zapisz</button>
+          <input type="text" data-rsvp-note="${kind}-${id}" value="${escapeHtml(mine.note)}" placeholder="Notatka (np. start spod stacji X, tempo turystyczne)" />
+          <button type="button" class="sm secondary" data-rsvp-save-note="${kind}" data-id="${id}">Zapisz notatkę</button>
         </div>
         ${notes.length ? `<div class="rsvp-notes">Uwagi: ${notes.slice(0, 6).map(escapeHtml).join(" • ")}</div>` : ""}
-        ${renderConvoyBar(kind, id)}
       `;
     }
+
     async function saveRsvp(kind, id, statusOverride = null) {
+      if (!currentUser) return;
       const table = kind === "ride" ? "ride_rsvps" : "event_rsvps";
       const idCol = kind === "ride" ? "ride_id" : "event_id";
       const note = document.querySelector(`[data-rsvp-note="${kind}-${id}"]`)?.value.trim() || null;
@@ -714,174 +1667,63 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
       if (error) return alert("Błąd RSVP: " + error.message);
       await Promise.all([loadRides(), loadEvents()]);
     }
-    function bindRsvpAndConvoy(root) {
+
+    function bindRsvpHandlers(root) {
       root.querySelectorAll("[data-rsvp]").forEach(b => b.addEventListener("click", () => saveRsvp(b.dataset.rsvp, b.dataset.id, b.dataset.status)));
       root.querySelectorAll("[data-rsvp-save-note]").forEach(b => b.addEventListener("click", () => saveRsvp(b.dataset.rsvpSaveNote, b.dataset.id, null)));
-      root.querySelectorAll("[data-convoy]").forEach(b => b.addEventListener("click", () => setConvoyStage(b.dataset.convoy, b.dataset.id, b.dataset.stage)));
     }
 
-    function parsePeriodEndDate(periodLabel, paidDate) {
-      const clean = String(periodLabel || "").trim();
-      const range = clean.match(/^(\d{4})[-/.](\d{1,2})\.\.(\d{4})[-/.](\d{1,2})$/);
-      if (range) return new Date(Number(range[3]), Number(range[4]), 0);
-      const ym = clean.match(/^(\d{4})[-/.](\d{1,2})$/);
-      if (ym) return new Date(Number(ym[1]), Number(ym[2]), 0);
-      if (paidDate) { const d = new Date(paidDate); if (!Number.isNaN(d.getTime())) return new Date(d.getFullYear(), d.getMonth() + 1, 0); }
-      return null;
-    }
-    function formatFeePeriodRange(periodLabel, paidDate) {
-      const clean = String(periodLabel || "").trim();
-      const range = clean.match(/^(\d{4})[-/.](\d{1,2})\.\.(\d{4})[-/.](\d{1,2})$/);
-      if (range) { const s = `${String(range[2]).padStart(2,"0")}.${range[1]}`, e = `${String(range[4]).padStart(2,"0")}.${range[3]}`; return s === e ? s : `${s} – ${e}`; }
-      const ym = clean.match(/^(\d{4})[-/.](\d{1,2})$/);
-      if (ym) return `${String(ym[2]).padStart(2,"0")}.${ym[1]}`;
-      return clean || "-";
+    function formatEventFbPost(e) {
+      const lines = [`🏍️ ${e.title}`];
+      if (e.is_cancelled) lines.push("⚠️ UWAGA: WYDARZENIE ODWOŁANE");
+      if (e.starts_at) lines.push(`📅 Zbiórka: ${new Date(e.starts_at).toLocaleString("pl-PL")}`);
+      if (e.departure_at) lines.push(`🚀 Odjazd (koła): ${new Date(e.departure_at).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" })}`);
+      if (e.meeting_point) lines.push(`📍 Miejsce zbiórki: ${e.meeting_point}`);
+      if (e.destination) lines.push(`🏁 Cel: ${e.destination}`);
+      if (e.pace) lines.push(`⏱️ Tempo: ${e.pace}`);
+      if (e.leader_contact) lines.push(`👤 Prowadzący / kontakt: ${e.leader_contact}`);
+      if (e.description) lines.push(`\n${e.description}`);
+      if (e.map_url) lines.push(`\n🗺️ Mapa: ${e.map_url}`);
+      lines.push(`\n🔗 Panel i RSVP: ${window.location.href}`);
+      return lines.join("\n");
     }
 
-    function computeMemberFeeStatuses() {
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const curMonthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-      const dueThisMonth = new Date(now.getFullYear(), now.getMonth(), 15);
+    async function copyEventForFb(eventId) {
+      const ev = eventsCache.find(x => String(x.id) === String(eventId));
+      if (!ev) return;
+      const text = formatEventFbPost(ev);
+      try { await navigator.clipboard.writeText(text); alert("Skopiowano treść posta na FB!"); }
+      catch { prompt("Skopiuj treść posta na FB:", text); }
+    }
 
-      const sourceList = membersCache.length
-        ? membersCache
-        : publicMembersCache.map(m => ({ id: m.id, full_name: m.display_name, nickname: m.nickname, avatar_url: m.avatar_url }));
-
-      return sourceList.map(m => {
-        const rows = feesCache.filter(f => f.member_id === m.id);
-        let maxEnd = null;
-        for (const r of rows) {
-          const ed = parsePeriodEndDate(r.period_label, r.paid_date);
-          if (ed && (!maxEnd || ed > maxEnd)) maxEnd = ed;
-        }
-
-        const isCurrentMonthCovered = Boolean(maxEnd && maxEnd >= curMonthEnd);
-        let status = "late";
-        let label = "Zaległe / brak";
-        let cls = "late";
-        let daysLate = 0;
-
-        if (isCurrentMonthCovered) {
-          status = "ok";
-          label = "Opłacone";
-          cls = "ok";
-        } else if (today > dueThisMonth) {
-          status = "late";
-          label = "Spóźnione (po 15.)";
-          cls = "late";
-          daysLate = Math.floor((today - dueThisMonth) / 86400000);
-        } else {
-          status = "expiring";
-          label = "Do opłacenia do 15.";
-          cls = "warn";
-        }
-
-        const nextDue = maxEnd
-          ? new Date(maxEnd.getFullYear(), maxEnd.getMonth() + 1, 15)
-          : dueThisMonth;
-
-        return { m, maxEnd, nextDue, status, label, cls, daysLate };
+    async function addEvent() {
+      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień.");
+      const title = document.getElementById("evt-title").value.trim();
+      const event_type = document.getElementById("evt-type").value;
+      const startsRaw = document.getElementById("evt-starts").value;
+      const meeting_point = document.getElementById("evt-meeting").value.trim();
+      const destination = document.getElementById("evt-destination").value.trim();
+      const description = document.getElementById("evt-desc").value.trim();
+      const departureRaw = document.getElementById("evt-departure").value;
+      if (!title || !startsRaw || !meeting_point || !destination || !description) return alert("Uzupełnij pola must-have.");
+      const { error } = await sb.from("events").insert({
+        title, event_type,
+        starts_at: new Date(startsRaw).toISOString(),
+        departure_at: departureRaw ? new Date(departureRaw).toISOString() : null,
+        meeting_point, destination, description,
+        visibility: document.getElementById("evt-visibility").value,
+        leader_contact: document.getElementById("evt-leader").value.trim() || null,
+        fb_event_url: document.getElementById("evt-fb-url").value.trim() || null,
+        pace: document.getElementById("evt-pace").value.trim() || null,
+        map_url: document.getElementById("evt-map-url").value.trim() || null,
+        is_cancelled: false,
+        created_by: currentUser.id
       });
-    }
-
-    function renderFeesStatusAndLateAlerts() {
-      if (!isBoardRole(currentRoles)) return;
-      const items = computeMemberFeeStatuses();
-      const lateItems = items.filter(x => x.status === "late");
-      const alertBox = document.getElementById("late-fees-summary-list");
-      if (alertBox) {
-        alertBox.innerHTML = lateItems.length
-          ? lateItems.map(x => `<div>• <b>${escapeHtml(getMemberDisplayName(x.m))}</b> — ${x.maxEnd ? `opłacone do ${formatDatePl(x.maxEnd)}` : "brak wpłat"}${x.daysLate > 0 ? ` (<b>${x.daysLate} dni po 15.</b>)` : ""}</div>`).join("")
-          : `<span class="ok">Brak spóźnień / zaległości.</span>`;
-      }
-      document.getElementById("fee-stat-ok").textContent = String(items.filter(x => x.status === "ok").length);
-      document.getElementById("fee-stat-expiring").textContent = String(items.filter(x => x.status === "expiring").length);
-      document.getElementById("fee-stat-late").textContent = String(lateItems.length);
-
-      const filter = document.getElementById("fee-status-filter")?.value || "all";
-      const shown = filter === "all" ? items : items.filter(x => x.status === filter);
-      document.getElementById("fees-status-table").innerHTML = `<div class="table-wrap"><table>
-        <tr><th>Członek</th><th>Status</th><th>Opłacone do</th><th>Następny termin</th><th>Spóźnienie</th></tr>
-        ${shown.map(x => `<tr>
-          <td>${renderAvatarImg(x.m.id, x.m.avatar_url, "avatar-xs", "")}${escapeHtml(getMemberDisplayName(x.m))}</td>
-          <td class="${x.cls}"><b>${x.label}</b></td>
-          <td>${x.maxEnd ? formatDatePl(x.maxEnd) : "—"}</td>
-          <td>${formatDatePl(x.nextDue)}</td>
-          <td>${x.daysLate > 0 ? `<span class="late">${x.daysLate} dni</span>` : "—"}</td>
-        </tr>`).join("")}
-      </table></div>`;
-    }
-
-    async function loadFinance() {
-      const { data } = await sb.from("finance_entries").select("*").order("entry_date", { ascending: false });
-      financeRowsCache = data || [];
-      financeBalance = financeRowsCache.reduce((s, r) => s + (r.entry_type === "income" ? Number(r.amount) : -Number(r.amount)), 0);
-      document.getElementById("balance-box").textContent = `Bilans wpisów (wpływy / wydatki): ${financeBalance.toFixed(2)} zł`;
-      document.getElementById("finance-list").innerHTML = financeRowsCache.length
-        ? `<div class="table-wrap"><table><tr><th>Data</th><th>Typ</th><th>Tytuł</th><th>Kwota</th></tr>${financeRowsCache.map(r => `<tr><td>${escapeHtml(r.entry_date)}</td><td>${r.entry_type === "income" ? "Wpływ" : "Wydatek"}</td><td>${escapeHtml(r.title)}</td><td>${r.entry_type === "income" ? "+" : "-"}${Number(r.amount).toFixed(2)} zł</td></tr>`).join("")}</table></div>`
-        : `<div class="muted">Brak wpisów.</div>`;
-      const net = Number(totalFeesAmount || 0) + Number(financeBalance || 0);
-      ["club-balance-box", "home-club-balance-box"].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = `${net.toFixed(2)} zł`; el.className = `stat-value ${net >= 0 ? "ok" : "late"}`; } });
-    }
-
-    async function loadFees() {
-      const [{ data: totalRpc }, { data }] = await Promise.all([
-        sb.rpc("membership_fees_total").then(r => r.error ? { data: null } : r),
-        sb.from("membership_fees").select("*").order("paid_date", { ascending: false })
-      ]);
-      feesCache = data || [];
-      totalFeesAmount = totalRpc !== null && totalRpc !== undefined ? Number(totalRpc) : feesCache.reduce((s, r) => s + Number(r.amount || 0), 0);
-      document.getElementById("fees-total-box").textContent = `${totalFeesAmount.toFixed(2)} zł`;
-
-      const myRows = feesCache.filter(r => r.member_id === currentUser?.id);
-      let maxEnd = null;
-      for (const r of myRows) { const ed = parsePeriodEndDate(r.period_label, r.paid_date); if (ed && (!maxEnd || ed > maxEnd)) maxEnd = ed; }
-      const now = new Date();
-      const due = maxEnd ? new Date(maxEnd.getFullYear(), maxEnd.getMonth() + 1, 15) : new Date(now.getFullYear(), now.getDate() <= 15 ? now.getMonth() : now.getMonth() + 1, 15);
-      const paidText = maxEnd ? formatDatePl(maxEnd) : "Brak wpłat";
-      ["paid-until-box", "home-paid-until-box"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = paidText; });
-      ["next-due-box", "home-next-due-box"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = formatDatePl(due); });
-
-      document.getElementById("fees-list").innerHTML = myRows.length
-        ? `<div class="table-wrap"><table><tr><th>Okres</th><th>Data</th><th>Kwota</th><th>Tytuł</th></tr>${myRows.map(r => `<tr><td><b>${escapeHtml(formatFeePeriodRange(r.period_label, r.paid_date))}</b></td><td>${escapeHtml(r.paid_date)}</td><td>${Number(r.amount).toFixed(2)} zł</td><td>${escapeHtml(r.payment_ref || "-")}</td></tr>`).join("")}</table></div>`
-        : `<div class="muted">Brak wpłat.</div>`;
-
-      renderAdminFeesTable();
-      renderFeesStatusAndLateAlerts();
-      await loadFinance();
-    }
-
-    function renderAdminFeesTable() {
-      const box = document.getElementById("admin-fees-list");
-      if (!box || !isBoardRole(currentRoles)) return;
-      const nameById = new Map(membersCache.map(m => [m.id, `${getMemberDisplayName(m)}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}`]));
-      box.innerHTML = feesCache.length
-        ? `<div class="table-wrap"><table class="fees-admin-table"><tr><th>Członek</th><th>Status</th><th>Okres</th><th>Data</th><th>Kwota</th><th>Tytuł</th><th></th></tr>${feesCache.slice(0, 60).map(r => {
-          const who = r.member_id ? (nameById.get(r.member_id) || r.member_id) : (r.pending_full_name || "Nieznany");
-          return `<tr><td>${escapeHtml(who)}</td><td>${r.member_id ? `<span class="badge-ok">Powiązane</span>` : `<span class="badge-pending">Ręczny</span>`}</td><td><b>${escapeHtml(formatFeePeriodRange(r.period_label, r.paid_date))}</b></td><td>${escapeHtml(r.paid_date)}</td><td>${Number(r.amount).toFixed(2)} zł</td><td>${escapeHtml(r.payment_ref || "-")}</td><td class="action-cell"><button type="button" class="sm secondary" data-del-fee="${r.id}">Usuń</button></td></tr>`;
-        }).join("")}</table></div>`
-        : `<div class="muted">Brak składek.</div>`;
-      box.querySelectorAll("[data-del-fee]").forEach(b => b.addEventListener("click", async () => {
-        if (!confirm("Usunąć składkę?")) return;
-        await sb.from("membership_fees").delete().eq("id", b.dataset.delFee);
-        await loadFees();
-      }));
-    }
-
-    async function loadRides() {
-      const [{ data: rides }, { data: rsvps }] = await Promise.all([
-        sb.from("ride_checkins").select("*, profiles(full_name, nickname, avatar_url, motorcycle)").order("created_at", { ascending: false }).limit(20),
-        sb.from("ride_rsvps").select("*").then(r => r.error ? { data: [] } : r)
-      ]);
-      for (const r of rides || []) if (r.user_id && r.profiles?.avatar_url) rememberAvatar(r.user_id, r.profiles.avatar_url);
-      rideRsvpsMap = new Map();
-      for (const r of rsvps || []) { const arr = rideRsvpsMap.get(String(r.ride_id)) || []; arr.push(r); rideRsvpsMap.set(String(r.ride_id), arr); }
-      const box = document.getElementById("rides-list");
-      box.innerHTML = (rides || []).length
-        ? rides.map(r => `<div class="rsvp-box"><div>${renderAvatarImg(r.user_id, r.profiles?.avatar_url, "avatar-xs", "")} <b>${escapeHtml(formatMemberShortName(getMemberDisplayName(r.profiles)))}</b>: ${escapeHtml(r.start_location)} → ${escapeHtml(r.destination)} ${r.note ? `(${escapeHtml(r.note)})` : ""}</div>${renderRsvpControls("ride", r.id, rideRsvpsMap.get(String(r.id)) || [])}</div>`).join("")
-        : `<div class="muted">Brak Szybkich Lotek.</div>`;
-      bindRsvpAndConvoy(box);
+      if (error) return alert(error.message);
+      ["evt-title","evt-starts","evt-meeting","evt-destination","evt-desc","evt-departure","evt-leader","evt-fb-url","evt-pace","evt-map-url"]
+        .forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      await loadEvents();
+      alert("Wydarzenie dodane.");
     }
 
     async function loadEvents() {
@@ -892,341 +1734,486 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
       eventsCache = events || [];
       eventRsvpsMap = new Map();
       for (const r of rsvps || []) { const arr = eventRsvpsMap.get(String(r.event_id)) || []; arr.push(r); eventRsvpsMap.set(String(r.event_id), arr); }
-      const filter = document.getElementById("event-filter")?.value || "upcoming";
-      const now = Date.now();
-      const filtered = eventsCache.filter(e => {
-        if (filter === "cancelled") return Boolean(e.is_cancelled);
-        const t = e.starts_at ? new Date(e.starts_at).getTime() : 0;
-        if (filter === "past") return !e.is_cancelled && t < now;
-        if (filter === "upcoming") return !e.is_cancelled && t >= now - 86400000;
-        return true;
-      });
       const box = document.getElementById("events-list");
-      box.innerHTML = filtered.length
-        ? filtered.map(e => `<div class="rsvp-box">
-            <div class="row" style="justify-content:space-between;"><div><b>${escapeHtml(e.title)}</b> ${visibilityBadge(e.visibility)} ${e.is_cancelled ? `<span class="badge-cancelled">ODWOŁANE</span>` : ""}</div><span class="muted">${e.event_type === "club_event" ? "Wydarzenie klubu" : "Propozycja wyjazdu"}</span></div>
-            <div class="event-meta">📅 ${e.starts_at ? escapeHtml(new Date(e.starts_at).toLocaleString("pl-PL")) : "—"} • 📍 ${escapeHtml(e.meeting_point || "")} → 🏁 ${escapeHtml(e.destination || "")}</div>
+      box.innerHTML = eventsCache.length
+        ? eventsCache.map(e => `
+          <div class="rsvp-box">
+            <div class="row" style="justify-content:space-between;">
+              <div><b>${escapeHtml(e.title)}</b> ${visibilityBadge(e.visibility)} ${e.is_cancelled ? `<span class="badge-cancelled">ODWOŁANE</span>` : ""}</div>
+              <span class="muted">${e.event_type === "club_event" ? "Wydarzenie klubu" : "Propozycja wyjazdu"}</span>
+            </div>
+            <div class="event-meta">
+              📅 Zbiórka: <b>${e.starts_at ? escapeHtml(new Date(e.starts_at).toLocaleString("pl-PL")) : "—"}</b>
+              ${e.departure_at ? ` • 🚀 Odjazd: <b>${escapeHtml(new Date(e.departure_at).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }))}</b>` : ""}
+              ${e.meeting_point ? `<br/>📍 Zbiórka: <b>${escapeHtml(e.meeting_point)}</b>` : ""}
+              ${e.destination ? ` → 🏁 Cel: <b>${escapeHtml(e.destination)}</b>` : ""}
+              ${e.pace ? `<br/>⏱️ Tempo: ${escapeHtml(e.pace)}` : ""}
+              ${e.leader_contact ? ` • 👤 Prowadzący: <b>${escapeHtml(e.leader_contact)}</b>` : ""}
+              ${e.map_url ? ` • <a href="${escapeHtml(e.map_url)}" target="_blank" rel="noopener" style="color:#fb923c;">Mapa</a>` : ""}
+              ${e.fb_event_url ? ` • <a href="${escapeHtml(e.fb_event_url)}" target="_blank" rel="noopener" style="color:#60a5fa;">Wydarzenie FB</a>` : ""}
+            </div>
             ${e.description ? `<div class="event-desc">${escapeHtml(e.description)}</div>` : ""}
             <div class="event-actions">
               <button type="button" class="sm secondary copy-fb-btn" data-event="${e.id}">Kopiuj na FB</button>
               ${isBoardRole(currentRoles) ? `<button type="button" class="sm secondary cancel-evt-btn" data-event="${e.id}">${e.is_cancelled ? "Przywróć" : "Odwołaj"}</button>` : ""}
             </div>
             ${renderRsvpControls("event", e.id, eventRsvpsMap.get(String(e.id)) || [])}
-          </div>`).join("")
-        : `<div class="muted">Brak wydarzeń.</div>`;
-      box.querySelectorAll(".copy-fb-btn").forEach(b => b.addEventListener("click", async () => {
-        const ev = eventsCache.find(x => String(x.id) === String(b.dataset.event));
-        if (!ev) return;
-        const txt = `🏍️ ${ev.title}\n📍 ${ev.meeting_point || ""} → 🏁 ${ev.destination || ""}\n${ev.description || ""}`;
-        try { await navigator.clipboard.writeText(txt); alert("Skopiowano!"); } catch { prompt("Kopiuj:", txt); }
-      }));
+          </div>
+        `).join("")
+        : `<div class="muted">Brak zaplanowanych wydarzeń.</div>`;
+      box.querySelectorAll(".copy-fb-btn").forEach(b => b.addEventListener("click", () => copyEventForFb(b.dataset.event)));
       box.querySelectorAll(".cancel-evt-btn").forEach(b => b.addEventListener("click", async () => {
         const ev = eventsCache.find(x => String(x.id) === String(b.dataset.event));
         if (!ev) return;
-        await sb.from("events").update({ is_cancelled: !ev.is_cancelled }).eq("id", ev.id);
+        const { error } = await sb.from("events").update({ is_cancelled: !ev.is_cancelled }).eq("id", ev.id);
+        if (error) return alert(error.message);
         await loadEvents();
       }));
-      bindRsvpAndConvoy(box);
+      bindRsvpHandlers(box);
+    }
+
+    async function loadRides() {
+      const [{ data: rides }, { data: rsvps }] = await Promise.all([
+        sb.from("ride_checkins").select("*, profiles(full_name, nickname, avatar_url)").order("created_at", { ascending: false }).limit(20),
+        sb.from("ride_rsvps").select("*").then(r => r.error ? { data: [] } : r)
+      ]);
+      for (const r of rides || []) {
+        if (r.user_id && r.profiles?.avatar_url) rememberAvatar(r.user_id, r.profiles.avatar_url);
+      }
+      rideRsvpsMap = new Map();
+      for (const r of rsvps || []) { const arr = rideRsvpsMap.get(String(r.ride_id)) || []; arr.push(r); rideRsvpsMap.set(String(r.ride_id), arr); }
+      const box = document.getElementById("rides-list");
+      box.innerHTML = (rides || []).length
+        ? rides.map(r => {
+          const displayName = getMemberDisplayName(r.profiles, "Członek");
+          return `
+          <div class="rsvp-box">
+            <div>${renderAvatarImg(r.user_id, r.profiles?.avatar_url, "avatar-xs", "")}🏍️ <b>${escapeHtml(isBoardRole(currentRoles) ? displayName : formatMemberShortName(displayName))}</b>: ${escapeHtml(r.start_location)} → ${escapeHtml(r.destination)} ${r.note ? "(" + escapeHtml(r.note) + ")" : ""}</div>
+            ${renderRsvpControls("ride", r.id, rideRsvpsMap.get(String(r.id)) || [])}
+          </div>
+        `;
+        }).join("")
+        : `<div class="muted">Brak aktywnych zgłoszeń wyjazdów.</div>`;
+      bindRsvpHandlers(box);
+    }
+
+    async function addRide() {
+      const start = document.getElementById("ride-start").value.trim();
+      const dest = document.getElementById("ride-dest").value.trim();
+      const note = document.getElementById("ride-note").value.trim();
+      if (!start || !dest) return alert("Podaj start i cel.");
+      const { error } = await sb.from("ride_checkins").insert({ user_id: currentUser.id, start_location: start, destination: dest, note });
+      if (error) return alert(error.message);
+      document.getElementById("ride-start").value = ""; document.getElementById("ride-dest").value = ""; document.getElementById("ride-note").value = "";
+      await loadRides();
     }
 
     async function loadPolls() {
-      const [{ data: polls }, { data: votes }] = await Promise.all([
-        sb.from("polls").select("*").order("created_at", { ascending: false }),
-        sb.from("poll_votes").select("*").then(r => r.error ? { data: [] } : r)
-      ]);
-      pollsCache = polls || []; pollVotesCache = votes || [];
-      const box = document.getElementById("polls-list");
-      box.innerHTML = pollsCache.length
-        ? pollsCache.map(p => {
-          const pVotes = pollVotesCache.filter(v => String(v.poll_id) === String(p.id));
-          const myVote = pVotes.find(v => v.user_id === currentUser?.id);
-          const canSee = !p.hide_results_until_vote || Boolean(myVote) || Boolean(p.is_closed) || isBoardRole(currentRoles);
-          const counts = { for: pVotes.filter(v => v.choice === "for").length, against: pVotes.filter(v => v.choice === "against").length, abstain: pVotes.filter(v => v.choice === "abstain").length };
-          const tot = pVotes.length || 1;
-          const votedIds = new Set(pVotes.map(v => String(v.user_id)));
-          const missing = publicMembersCache.filter(m => !votedIds.has(String(m.id))).map(m => (m.nickname || formatMemberShortName(m.display_name || "Członek")).toUpperCase());
-          return `<div class="rsvp-box">
-            <div class="row" style="justify-content:space-between;"><b>${escapeHtml(p.question)}</b>${p.is_closed ? `<span class="badge-vis-club">Zamknięte</span>` : ""}</div>
-            <div class="row" style="margin-top:8px;">
-              <button type="button" class="sm vote-btn" data-poll="${p.id}" data-choice="for" ${p.is_closed ? "disabled" : ""}>Za</button>
-              <button type="button" class="sm secondary vote-btn" data-poll="${p.id}" data-choice="against" ${p.is_closed ? "disabled" : ""}>Przeciw</button>
-              <button type="button" class="sm secondary vote-btn" data-poll="${p.id}" data-choice="abstain" ${p.is_closed ? "disabled" : ""}>Wstrzymuję się</button>
-              ${isBoardRole(currentRoles) ? `<button type="button" class="sm secondary close-poll-btn" data-poll="${p.id}" data-closed="${p.is_closed ? "1" : "0"}">${p.is_closed ? "Otwórz" : "Zamknij"}</button>` : ""}
-            </div>
-            ${canSee
-              ? `<div class="muted" style="margin-top:8px;">Wyniki (${pVotes.length}): Za ${counts.for} (${Math.round(counts.for*100/tot)}%) • Przeciw ${counts.against} (${Math.round(counts.against*100/tot)}%) • Wstrzymuję się ${counts.abstain} (${Math.round(counts.abstain*100/tot)}%)</div>`
-              : `<div class="muted" style="margin-top:8px;">🔒 Wyniki ukryte do oddania głosu lub zamknięcia.</div>`}
-            ${isBoardRole(currentRoles) ? `<div class="muted" style="margin-top:4px;">Nie zagłosowali (${missing.length}): ${missing.join(", ") || "wszyscy"}</div>` : ""}
-          </div>`;
-        }).join("")
-        : `<div class="muted">Brak głosowań.</div>`;
-      box.querySelectorAll(".vote-btn").forEach(b => b.addEventListener("click", async () => {
+      const { data } = await sb.from("polls").select("*").order("created_at", { ascending: false });
+      const c = document.getElementById("polls-list");
+      c.innerHTML = (data || []).length
+        ? data.map(p => `<div style="border-bottom:1px solid #334155; padding:10px 0;"><div><b>${escapeHtml(p.question)}</b></div><div class="row" style="margin-top:8px;">
+            <button type="button" class="vote-btn" data-poll="${p.id}" data-choice="for">Za</button>
+            <button type="button" class="secondary vote-btn" data-poll="${p.id}" data-choice="against">Przeciw</button>
+            <button type="button" class="secondary vote-btn" data-poll="${p.id}" data-choice="abstain">Wstrzymuję się</button>
+          </div></div>`).join("")
+        : `<div class="muted">Brak aktywnych głosowań.</div>`;
+      c.querySelectorAll(".vote-btn").forEach(b => b.addEventListener("click", async () => {
         const { error } = await sb.from("poll_votes").upsert({ poll_id: b.dataset.poll, user_id: currentUser.id, choice: b.dataset.choice }, { onConflict: "poll_id,user_id" });
         if (error) return alert(error.message);
-        await loadPolls();
-      }));
-      box.querySelectorAll(".close-poll-btn").forEach(b => b.addEventListener("click", async () => {
-        await sb.from("polls").update({ is_closed: b.dataset.closed !== "1" }).eq("id", b.dataset.poll);
-        await loadPolls();
+        alert("Głos zapisany!");
       }));
     }
 
-    async function loadShop() {
-      const { data: prods } = await sb.from("merch_products").select("*").eq("is_active", true).order("id");
-      const list = prods || [];
-      document.getElementById("products-list").innerHTML = list.map(p => {
-        const sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes : ["UNI"];
-        return `<div class="rsvp-box row"><b style="flex:1 1 160px;">${escapeHtml(p.name)}</b><select id="sz-${p.id}">${sizes.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("")}</select><input id="nk-${p.id}" class="uppercase-input" placeholder="Ksywka" /><input id="qt-${p.id}" type="number" min="1" max="20" value="1" style="width:76px;flex:none;" /><button type="button" class="sm" data-add-p="${p.id}">Dodaj</button></div>`;
-      }).join("");
-      document.querySelectorAll("[data-add-p]").forEach(b => b.addEventListener("click", () => {
-        const p = list.find(x => String(x.id) === b.dataset.addP);
-        if (!p) return;
-        shopCart.push({ productId: p.id, name: p.name, size: document.getElementById("sz-" + p.id).value, nickname: document.getElementById("nk-" + p.id).value.trim().toUpperCase(), quantity: Math.max(1, Number(document.getElementById("qt-" + p.id).value || 1)) });
-        renderCart();
-      }));
-      renderCart();
-
-      const { data: myOrders } = await sb.from("merch_orders").select("*, merch_products(name)").order("created_at", { ascending: false });
-      document.getElementById("orders-list").innerHTML = (myOrders || []).length
-        ? myOrders.map(o => `<div class="muted">• ${escapeHtml(o.merch_products?.name || "Produkt")} — <b>${escapeHtml(o.size)}</b> × ${o.quantity} (${escapeHtml(o.status)})${o.order_note ? ` • <i>${escapeHtml(o.order_note)}</i>` : ""}</div>`).join("")
-        : `<div class="muted">Brak zamówień.</div>`;
-
-      if (isBoardRole(currentRoles)) {
-        const { data: allOrders } = await sb.from("merch_orders").select("*, merch_products(name), profiles(full_name, nickname, avatar_url)").order("created_at", { ascending: false });
-        ordersAdminCache = allOrders || [];
-        const sizeMap = new Map();
-        for (const o of ordersAdminCache) {
-          const key = `${o.merch_products?.name || "Produkt"} (${o.size})`;
-          sizeMap.set(key, (sizeMap.get(key) || 0) + Number(o.quantity || 1));
-        }
-        document.getElementById("admin-orders-summary").innerHTML = [...sizeMap.entries()].map(([k, v]) => `<span class="role-pill">${escapeHtml(k)}: <b>${v} szt.</b></span>`).join(" ") || `<span class="muted">Brak</span>`;
-        document.getElementById("admin-orders-list").innerHTML = `<div class="table-wrap"><table><tr><th>Członek</th><th>Produkt</th><th>Notatka</th><th>Status</th></tr>${ordersAdminCache.map(o => `<tr><td>${renderAvatarImg(o.user_id, o.profiles?.avatar_url, "avatar-xs", "")}${escapeHtml(getMemberDisplayName(o.profiles, o.user_id))}</td><td>${escapeHtml(o.merch_products?.name || "Produkt")} — ${escapeHtml(o.size)} × ${o.quantity}</td><td>${escapeHtml(o.order_note || "—")}</td><td><select class="order-status-select" data-order="${o.id}">${ORDER_STATUSES.map(st => `<option value="${st}" ${o.status===st?"selected":""}>${st}</option>`).join("")}</select></td></tr>`).join("")}</table></div>`;
-        document.querySelectorAll(".order-status-select").forEach(sel => sel.addEventListener("change", async () => { await sb.from("merch_orders").update({ status: sel.value }).eq("id", sel.dataset.order); }));
+    function getBoardRank(member) {
+      const roles = normalizeRoles(member);
+      for (let i = 0; i < BOARD_ORDER.length; i++) {
+        if (roles.includes(BOARD_ORDER[i])) return i;
       }
+      return -1;
     }
-    function renderCart() {
-      const box = document.getElementById("cart-items-list"), sum = document.getElementById("cart-summary-text"), btn = document.getElementById("btn-submit-cart");
-      if (!shopCart.length) { box.innerHTML = "Koszyk jest pusty."; sum.textContent = "Razem pozycji: 0 (0 szt.)"; btn.disabled = true; return; }
-      box.innerHTML = shopCart.map((i, idx) => `<div class="muted">• <b>${escapeHtml(i.name)}</b> (${escapeHtml(i.size)}${i.nickname ? `, <b>${escapeHtml(i.nickname)}</b>` : ""}) × ${i.quantity} <button type="button" class="sm secondary" data-rem="${idx}">Usuń</button></div>`).join("");
-      box.querySelectorAll("[data-rem]").forEach(b => b.addEventListener("click", () => { shopCart.splice(Number(b.dataset.rem), 1); renderCart(); }));
-      sum.textContent = `Razem pozycji: ${shopCart.length} (${shopCart.reduce((a,b)=>a+b.quantity,0)} szt.)`;
-      btn.disabled = false;
+
+    function renderDirectoryStats(total, boardCount, otherCount) {
+      const totalEl = document.getElementById("dir-total-count");
+      const boardEl = document.getElementById("dir-board-count");
+      const membersEl = document.getElementById("dir-members-count");
+      if (totalEl) totalEl.textContent = String(total);
+      if (boardEl) boardEl.textContent = String(boardCount);
+      if (membersEl) membersEl.textContent = String(otherCount);
+    }
+
+    function renderAdminMembersStats(list) {
+      const rows = list || [];
+      const activeCount = rows.filter(m => (m.moderation_status || "active") === "active").length;
+      const boardCount = rows.filter(m => getBoardRank(m) !== -1).length;
+      const restrictedCount = rows.filter(m => ["banned", "removed"].includes(String(m.moderation_status || "").toLowerCase())).length;
+
+      const totalEl = document.getElementById("adm-total-count");
+      const activeEl = document.getElementById("adm-active-count");
+      const boardEl = document.getElementById("adm-board-count");
+      const restrictedEl = document.getElementById("adm-restricted-count");
+      if (totalEl) totalEl.textContent = String(rows.length);
+      if (activeEl) activeEl.textContent = String(activeCount);
+      if (boardEl) boardEl.textContent = String(boardCount);
+      if (restrictedEl) restrictedEl.textContent = String(restrictedCount);
     }
 
     async function loadPublicMembers() {
       let { data, error } = await sb.from("public_members").select("id, display_name, nickname, roles, avatar_url").order("display_name", { ascending: true });
       if (error) {
-        const fb = await sb.from("public_members").select("id, display_name, nickname, roles").order("display_name", { ascending: true });
-        data = fb.data; error = fb.error;
+        const fallbackRes = await sb.from("public_members").select("id, display_name, nickname, roles").order("display_name", { ascending: true });
+        data = fallbackRes.data;
+        error = fallbackRes.error;
       }
       const box = document.getElementById("members-directory-list");
-      if (error) { box.innerHTML = `<div class="muted">${escapeHtml(error.message)}</div>`; return; }
+      if (error) {
+        renderDirectoryStats(0, 0, 0);
+        box.innerHTML = `<div class="muted">${escapeHtml(error.message)}</div>`;
+        return;
+      }
       publicMembersCache = data || [];
-      for (const m of publicMembersCache) if (m.id && m.avatar_url) rememberAvatar(m.id, m.avatar_url);
-      renderDirectory();
-      renderFeesStatusAndLateAlerts();
-    }
-    function renderDirectory() {
-      const q = (document.getElementById("dir-search")?.value || "").trim().toLowerCase();
-      const rf = document.getElementById("dir-role-filter")?.value || "all";
-      const board = publicMembersCache.filter(m => normalizeRoles(m).some(r => BOARD_ORDER.includes(r)));
-      const bIds = new Set(board.map(m => String(m.id)));
-      const other = publicMembersCache.filter(m => !bIds.has(String(m.id)));
-      document.getElementById("dir-total-count").textContent = String(publicMembersCache.length);
-      document.getElementById("dir-board-count").textContent = String(board.length);
-      document.getElementById("dir-members-count").textContent = String(other.length);
-      const match = m => {
-        const isB = bIds.has(String(m.id));
-        if (rf === "board" && !isB) return false;
-        if (rf === "member" && isB) return false;
-        return !q || `${m.display_name || ""} ${m.nickname || ""}`.toLowerCase().includes(q);
-      };
-      const rows = list => list.filter(match).map(m => {
-        const rawLabel = String(m.display_name || "").trim() || (m.nickname ? String(m.nickname).toUpperCase() : "Członek");
-        const label = formatMemberShortName(rawLabel, "Członek");
-        return `<tr><td>${renderAvatarImg(m.id, m.avatar_url, "avatar-sm", label)}${escapeHtml(label)}</td><td>${escapeHtml((m.nickname || "-").toUpperCase())}</td><td>${renderRoleBadges(m)}</td></tr>`;
+      for (const m of publicMembersCache) {
+        if (m.id && m.avatar_url) rememberAvatar(m.id, m.avatar_url);
+      }
+      const boardMembers = publicMembersCache
+        .filter(m => getBoardRank(m) !== -1)
+        .sort((a, b) => {
+          const diff = getBoardRank(a) - getBoardRank(b);
+          if (diff !== 0) return diff;
+          return String(a.display_name || "").localeCompare(String(b.display_name || ""), "pl");
+        });
+      const boardIds = new Set(boardMembers.map(m => String(m.id)));
+      const otherMembers = publicMembersCache.filter(m => !boardIds.has(String(m.id)));
+      renderDirectoryStats(publicMembersCache.length, boardMembers.length, otherMembers.length);
+
+      if (!publicMembersCache.length) {
+        box.innerHTML = `<div class="muted">Brak członków na liście.</div>`;
+        return;
+      }
+
+      const renderRows = list => list.map(m => {
+        const label = String(m.display_name || "").trim() || (m.nickname ? String(m.nickname).toUpperCase() : "Uzupełnij profil");
+        return `<tr>
+          <td>${renderAvatarImg(m.id, m.avatar_url, "avatar-sm", label)}${escapeHtml(label)}</td>
+          <td>${escapeHtml(m.nickname ? String(m.nickname).toUpperCase() : "-")}</td>
+          <td>${renderRoleBadges(m)}</td>
+        </tr>`;
       }).join("");
-      document.getElementById("members-directory-list").innerHTML = `
-        <h4 style="color:#fb923c;">Zarząd</h4>
-        <div class="table-wrap"><table><tr><th>Członek</th><th>Ksywka</th><th>Role</th></tr>${rows(board) || `<tr><td colspan="3" class="muted">Brak</td></tr>`}</table></div>
-        <h4 style="margin-top:14px;">Pozostali członkowie</h4>
-        <div class="table-wrap"><table><tr><th>Członek</th><th>Ksywka</th><th>Role</th></tr>${rows(other) || `<tr><td colspan="3" class="muted">Brak</td></tr>`}</table></div>
-      `;
+
+      const boardSection = boardMembers.length
+        ? `<h4 style="margin:8px 0 6px; color:#fb923c;">Zarząd</h4>
+           <div class="table-wrap" style="margin-bottom:14px;">
+             <table><tr><th>Członek</th><th>Ksywka</th><th>Role</th></tr>${renderRows(boardMembers)}</table>
+           </div>`
+        : `<div class="muted" style="margin-bottom:12px;">Brak przypisanych członków Zarządu.</div>`;
+
+      const membersSection = otherMembers.length
+        ? `<h4 style="margin:8px 0 6px;">Pozostali członkowie</h4>
+           <div class="table-wrap">
+             <table><tr><th>Członek</th><th>Ksywka</th><th>Role</th></tr>${renderRows(otherMembers)}</table>
+           </div>`
+        : "";
+
+      box.innerHTML = boardSection + membersSection;
     }
 
     async function loadMembersAndRoles() {
       if (!isBoardRole(currentRoles)) return;
-      const { data } = await sb.from("profiles").select("*").order("full_name", { ascending: true });
+      const { data, error } = await sb.from("profiles").select("*").order("full_name", { ascending: true });
+      if (error) return;
       membersCache = data || [];
-      for (const m of membersCache) if (m.id && m.avatar_url) rememberAvatar(m.id, m.avatar_url);
-      const iceOk = membersCache.filter(m => m.ice_contact_name || m.ice_contact_phone).length;
-      document.getElementById("adm-total-count").textContent = String(membersCache.length);
-      document.getElementById("adm-active-count").textContent = String(membersCache.filter(m => (m.moderation_status || "active") === "active").length);
-      document.getElementById("adm-ice-ok-count").textContent = String(iceOk);
-      document.getElementById("adm-ice-missing-count").textContent = String(membersCache.length - iceOk);
-      document.getElementById("fee-member").innerHTML = membersCache.map(m => `<option value="${m.id}">${escapeHtml(getMemberDisplayName(m, m.email || m.id))}</option>`).join("");
-      document.getElementById("members-role-list").innerHTML = `<div class="table-wrap"><table><tr><th>Członek</th><th>ICE</th><th>Role</th><th>Akcje</th></tr>${membersCache.map(m => {
-        const mr = normalizeRoles(m);
-        const ice = (m.ice_contact_name || m.ice_contact_phone) ? `<span class="ok">✓ ${escapeHtml(m.ice_contact_name || "")} ${escapeHtml(m.ice_contact_phone || "")}</span>` : `<span class="late">✗ brak ICE</span>`;
-        return `<tr><td>${renderAvatarImg(m.id, m.avatar_url, "avatar-sm", "")}<b>${escapeHtml(m.full_name || "(do uzupełnienia)")}</b><div class="muted">${escapeHtml(m.nickname || "")} • ${escapeHtml(m.email || "")}</div></td><td>${ice}</td><td><div class="roles-checks">${ALL_ROLES.map(r => `<label><input type="checkbox" class="role-cb" data-member="${m.id}" value="${r}" ${mr.includes(r) ? "checked" : ""}/><span>${escapeHtml(formatRoleLabel(r))}</span></label>`).join("")}</div><button type="button" class="sm save-roles-btn" data-member="${m.id}" style="margin-top:4px;">Zapisz role</button></td><td class="action-cell"><button type="button" class="sm secondary" data-edit-member="${m.id}">Edytuj</button></td></tr>`;
-      }).join("")}</table></div>`;
-      document.querySelectorAll("[data-edit-member]").forEach(b => b.addEventListener("click", () => {
-        const mem = membersCache.find(x => String(x.id) === String(b.dataset.editMember));
-        if (!mem) return;
-        editingMemberId = mem.id;
-        document.getElementById("edit-member-email-info").textContent = mem.email || mem.id;
-        document.getElementById("em-name").value = mem.full_name || "";
-        document.getElementById("em-nickname").value = mem.nickname || "";
-        document.getElementById("em-phone").value = mem.phone || "";
-        document.getElementById("em-age").value = mem.age || "";
-        document.getElementById("em-moto").value = mem.motorcycle || "";
-        document.getElementById("em-ice-name").value = mem.ice_contact_name || "";
-        document.getElementById("em-ice-phone").value = mem.ice_contact_phone || "";
-        document.getElementById("em-status").value = mem.moderation_status || "active";
-        document.getElementById("em-profile-completed").checked = mem.profile_completed !== false;
-        document.getElementById("em-must-change-pass").checked = Boolean(mem.must_change_password);
-        document.getElementById("edit-member-modal").classList.remove("hidden");
-      }));
-      document.querySelectorAll(".save-roles-btn").forEach(b => b.addEventListener("click", async () => {
+      for (const m of membersCache) {
+        if (m.id && m.avatar_url) rememberAvatar(m.id, m.avatar_url);
+      }
+      renderAdminMembersStats(membersCache);
+      const sel = document.getElementById("fee-member");
+      if (sel) sel.innerHTML = membersCache.map(m => `<option value="${m.id}">${escapeHtml(getMemberDisplayName(m, m.email || m.id))}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}</option>`).join("");
+      const box = document.getElementById("members-role-list");
+      box.innerHTML = `<div class="table-wrap"><table>
+        <tr><th>Członek</th><th>Telefon / ICE</th><th>Role</th><th>Hasło tymczasowe</th><th>Akcje</th></tr>
+        ${membersCache.map(m => {
+          const mr = normalizeRoles(m);
+          const iceText = (m.ice_contact_name || m.ice_contact_phone) ? `${escapeHtml(m.ice_contact_name || "")} ${escapeHtml(m.ice_contact_phone || "")}` : `<span class="muted">brak</span>`;
+          const statusBadges = [
+            m.must_change_password ? `<span class="badge-pending">Wymagana zmiana</span>` : `<span class="muted">OK</span>`,
+            m.profile_completed === false ? `<span class="badge-pending" style="margin-left:4px;">Brak danych</span>` : ""
+          ].join("");
+          return `<tr>
+            <td>${renderAvatarImg(m.id, m.avatar_url, "avatar-sm", "")}<b>${escapeHtml(m.full_name || "(do uzupełnienia)")}</b><div class="muted">${escapeHtml(m.nickname || "")} • ${escapeHtml(m.email || "")}</div></td>
+            <td><div>${escapeHtml(m.phone || "-")}</div><div class="muted">ICE: ${iceText}</div></td>
+            <td><div class="roles-checks">${ALL_ROLES.map(r => `<label><input type="checkbox" class="role-cb" data-member="${m.id}" value="${r}" ${mr.includes(r) ? "checked" : ""}/><span>${escapeHtml(formatRoleLabel(r))}</span></label>`).join("")}</div><button type="button" class="sm save-roles-btn" data-member="${m.id}" style="margin-top:4px;">Zapisz role</button></td>
+            <td>${statusBadges}<br/>${isAdminOrPresident(currentRoles) ? `<button type="button" class="sm secondary temp-pass-btn" data-id="${m.id}" data-name="${escapeHtml(getMemberDisplayName(m, m.email || m.id))}" style="margin-top:4px;">Ustaw tymczasowe</button>` : ""}</td>
+            <td class="action-cell">
+              <button type="button" class="dots-btn" data-member-dots="${m.id}">⋮</button>
+              <div class="dots-menu hidden" id="member-menu-${m.id}">
+                <button type="button" data-edit-member="${m.id}">✏️ Edytuj dane profilu</button>
+                <button type="button" data-mod="yellow_card" data-id="${m.id}">🟨 Żółta kartka (${Number(m.yellow_cards||0)})</button>
+                <button type="button" data-mod="ban" data-id="${m.id}">⛔ Ban 7 dni</button>
+                <button type="button" data-mod="unban" data-id="${m.id}">✅ Zdejmij ban</button>
+                <button type="button" class="delete-opt" data-mod="remove" data-id="${m.id}">🗑️ Usuń</button>
+              </div>
+            </td>
+          </tr>`;
+        }).join("")}
+      </table></div>`;
+
+      box.querySelectorAll("[data-edit-member]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); closeAllDotsMenus(); openEditMemberModal(b.dataset.editMember); }));
+      box.querySelectorAll(".save-roles-btn").forEach(b => b.addEventListener("click", async () => {
         const id = b.dataset.member;
-        const checked = [...document.querySelectorAll(`.role-cb[data-member="${id}"]:checked`)].map(cb => cb.value);
+        const checked = [...box.querySelectorAll(`.role-cb[data-member="${id}"]:checked`)].map(cb => cb.value);
         const nextRoles = normalizeRoles(["member", ...checked]);
-        await sb.from("profiles").update({ roles: nextRoles, role: nextRoles[0] || "member" }).eq("id", id);
+        const primaryRole = nextRoles.includes("admin") ? "admin"
+          : nextRoles.includes("president") ? "president"
+          : nextRoles.includes("vice_president") ? "vice_president"
+          : nextRoles.includes("treasurer") ? "treasurer"
+          : nextRoles.includes("board") ? "board"
+          : "member";
+        const { error: err } = await sb.from("profiles").update({ roles: nextRoles, role: primaryRole }).eq("id", id);
+        if (err) return alert(err.message);
+        alert("Role zaktualizowane (uprawnienia połączone).");
         await refreshSession();
       }));
-      renderFeesStatusAndLateAlerts();
+      box.querySelectorAll(".temp-pass-btn").forEach(b => b.addEventListener("click", () => setTempPasswordForMember(b.dataset.id, b.dataset.name)));
+      box.querySelectorAll("[data-member-dots]").forEach(b => b.addEventListener("click", e => {
+        e.stopPropagation();
+        const m = document.getElementById("member-menu-" + b.dataset.memberDots);
+        const hidden = m?.classList.contains("hidden");
+        closeAllDotsMenus();
+        if (m && hidden) m.classList.remove("hidden");
+      }));
+      box.querySelectorAll("[data-mod]").forEach(b => b.addEventListener("click", async e => {
+        e.stopPropagation(); closeAllDotsMenus();
+        const id = b.dataset.id; const act = b.dataset.mod;
+        const mem = membersCache.find(x => String(x.id) === String(id));
+        if (!mem) return;
+        if (act === "yellow_card") await sb.from("profiles").update({ yellow_cards: Number(mem.yellow_cards||0) + 1 }).eq("id", id);
+        if (act === "ban") await sb.from("profiles").update({ moderation_status: "banned", ban_until: new Date(Date.now() + 7*86400000).toISOString() }).eq("id", id);
+        if (act === "unban") await sb.from("profiles").update({ moderation_status: "active", ban_until: null }).eq("id", id);
+        if (act === "remove") { if (!confirm("Usunąć członka?")) return; await sb.from("profiles").update({ moderation_status: "removed" }).eq("id", id); }
+        await loadMembersAndRoles();
+      }));
+    }
+
+    function openOrderConfirmModal() {
+      if (!shopCart.length) return;
+      const hasNick = shopCart.some(i => Boolean(i.nickname));
+      document.getElementById("order-confirm-preview").innerHTML = `
+        ${hasNick ? `<div class="nick-warn">Zamówienie zawiera ksywki na nadruk. Sprawdź literówki przed wysłaniem.</div>` : ""}
+        <div class="table-wrap"><table><tr><th>Produkt</th><th>Rozmiar</th><th>Ksywka</th><th>Ilość</th></tr>
+        ${shopCart.map(i => `<tr><td><b>${escapeHtml(i.name)}</b></td><td>${escapeHtml(i.size)}</td><td>${i.nickname ? `<b>${escapeHtml(i.nickname)}</b>` : "—"}</td><td>${i.quantity}</td></tr>`).join("")}
+        </table></div>`;
+      document.getElementById("order-confirm-check").checked = false;
+      document.getElementById("btn-confirm-send").disabled = true;
+      document.getElementById("order-confirm-modal").classList.remove("hidden");
+    }
+
+    function renderCart() {
+      const box = document.getElementById("cart-items-list");
+      const sum = document.getElementById("cart-summary-text");
+      const btn = document.getElementById("btn-submit-cart");
+      if (!shopCart.length) { box.innerHTML = "Koszyk jest pusty."; sum.textContent = "Razem pozycji: 0 (0 szt.)"; btn.disabled = true; return; }
+      box.innerHTML = shopCart.map((i, idx) => `<div class="muted">• <b>${escapeHtml(i.name)}</b> (${escapeHtml(i.size)}${i.nickname ? `, ksywka: <b>${escapeHtml(i.nickname)}</b>` : ""}) × ${i.quantity} <button type="button" class="sm secondary" data-rem="${idx}">Usuń</button></div>`).join("");
+      box.querySelectorAll("[data-rem]").forEach(b => b.addEventListener("click", () => { shopCart.splice(Number(b.dataset.rem), 1); renderCart(); }));
+      sum.textContent = `Razem pozycji: ${shopCart.length} (${shopCart.reduce((a,b)=>a+b.quantity,0)} szt.)`;
+      btn.disabled = false;
+    }
+
+    async function loadShop() {
+      const { data } = await sb.from("merch_products").select("*").eq("is_active", true).order("id");
+      const prods = data || [];
+      document.getElementById("products-list").innerHTML = prods.map(p => {
+        const sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes : ["UNI"];
+        return `<div class="rsvp-box row"><b style="flex:1 1 160px;">${escapeHtml(p.name)}</b><select id="sz-${p.id}">${sizes.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("")}</select><input id="nk-${p.id}" class="uppercase-input" placeholder="Ksywka na nadruk" /><input id="qt-${p.id}" type="number" min="1" max="20" value="1" style="width:76px;flex:none;" /><button type="button" class="sm" data-add-p="${p.id}">Dodaj</button></div>`;
+      }).join("");
+      document.querySelectorAll("[data-add-p]").forEach(b => b.addEventListener("click", () => {
+        const p = prods.find(x => String(x.id) === b.dataset.addP);
+        if (!p) return;
+        const size = document.getElementById("sz-" + p.id).value;
+        const nickname = document.getElementById("nk-" + p.id).value.trim().toUpperCase();
+        const quantity = Math.min(20, Math.max(1, Number(document.getElementById("qt-" + p.id).value || 1)));
+        if (/t-shirt|bluza|koszulk/i.test(p.name) && !nickname) return alert("Podaj ksywkę na nadruk.");
+        shopCart.push({ productId: p.id, name: p.name, size, nickname, quantity });
+        renderCart();
+      }));
+      renderCart();
+
+      const { data: orders } = await sb.from("merch_orders").select("*, merch_products(name)").order("created_at", { ascending: false });
+      document.getElementById("orders-list").innerHTML = (orders || []).length
+        ? orders.map(o => `<div class="muted">• ${escapeHtml(o.merch_products?.name || "Produkt")} — <b>${escapeHtml(o.size)}</b> × ${o.quantity} (${escapeHtml(o.status)})</div>`).join("")
+        : `<div class="muted">Brak zamówień.</div>`;
+
+      if (isBoardRole(currentRoles)) {
+        const { data: allOrders } = await sb.from("merch_orders").select("*, merch_products(name), profiles(full_name, nickname, avatar_url)").order("created_at", { ascending: false });
+        const rows = allOrders || [];
+        for (const o of rows) {
+          if (o.user_id && o.profiles?.avatar_url) rememberAvatar(o.user_id, o.profiles.avatar_url);
+        }
+        document.getElementById("admin-orders-summary").innerHTML = rows.length
+          ? `<div class="muted">Łącznie zgłoszeń: <b>${rows.length}</b> (${rows.reduce((s,o)=>s+Number(o.quantity||1),0)} szt.)</div>`
+          : `<div class="muted">Brak zgłoszeń.</div>`;
+        document.getElementById("admin-orders-list").innerHTML = rows.length
+          ? `<div class="table-wrap"><table><tr><th>Członek</th><th>Produkt</th><th>Rozmiar / Ilość</th><th>Status</th></tr>${rows.map(o => `<tr><td>${renderAvatarImg(o.user_id, o.profiles?.avatar_url, "avatar-xs", "")}${escapeHtml(getMemberDisplayName(o.profiles, o.user_id))}</td><td>${escapeHtml(o.merch_products?.name || "Produkt")}</td><td>${escapeHtml(o.size)} × ${o.quantity}</td><td><select class="order-status-select" data-order="${o.id}">${ORDER_STATUSES.map(st => `<option value="${st}" ${o.status===st?"selected":""}>${st}</option>`).join("")}</select></td></tr>`).join("")}</table></div>`
+          : `<div class="muted">Brak zamówień.</div>`;
+        document.querySelectorAll(".order-status-select").forEach(sel => sel.addEventListener("change", async () => {
+          await sb.from("merch_orders").update({ status: sel.value }).eq("id", sel.dataset.order);
+          await loadShop();
+        }));
+      }
+    }
+
+    async function loadAll() {
+      await Promise.all([loadMembersAndRoles(), loadPublicMembers()]);
+      await Promise.all([loadFinance(), loadFees(), loadRides(), loadEvents(), loadPolls(), loadShop()]);
+      await loadPublicMembers();
     }
 
     async function refreshSession() {
       const { data } = await sb.auth.getUser();
       currentUser = data.user || null;
+      const info = document.getElementById("session-info");
+      const authCard = document.getElementById("auth-card");
+      const appPanel = document.getElementById("app-panel");
+      const logoutBtn = document.getElementById("logout-btn");
       if (!currentUser) {
-        document.getElementById("auth-card").classList.remove("hidden");
-        document.getElementById("app-panel").classList.add("hidden");
-        document.getElementById("logout-btn").classList.add("hidden");
+        currentProfile = null; currentRoles = ["member"]; applyRoleVisibility(); info.textContent = "Niezalogowany";
+        authCard.classList.remove("hidden"); appPanel.classList.add("hidden"); logoutBtn.classList.add("hidden");
+        document.getElementById("force-password-modal").classList.add("hidden");
+        document.getElementById("complete-profile-modal").classList.add("hidden");
+        document.getElementById("edit-member-modal").classList.add("hidden");
         return;
       }
-      const { data: prof } = await sb.from("profiles").select("*").eq("id", currentUser.id).single();
-      currentProfile = prof || {};
-      if (currentProfile.avatar_url) rememberAvatar(currentUser.id, currentProfile.avatar_url);
+      const { data: profile } = await sb.from("profiles").select("*").eq("id", currentUser.id).single();
+      currentProfile = profile || {};
+      if (currentUser.id && currentProfile.avatar_url) rememberAvatar(currentUser.id, currentProfile.avatar_url);
       currentRoles = normalizeRoles(currentProfile);
-      document.getElementById("session-info").textContent = `${currentProfile.full_name || currentUser.email} • role: ${formatRolesListPl(currentRoles)}`;
-      document.getElementById("home-welcome").textContent = `Witaj, ${(currentProfile.nickname || currentProfile.full_name || "Członku").toUpperCase()}`;
-      document.getElementById("home-roles-info").textContent = `${currentProfile.full_name || currentUser.email} • role: ${formatRolesListPl(currentRoles)}`;
-      document.getElementById("home-hero-avatar").src = currentProfile.avatar_url || getFallbackLogo();
-      document.getElementById("profile-avatar-img").src = currentProfile.avatar_url || getFallbackLogo();
-      document.getElementById("profile-phone").value = currentProfile.phone || "";
-      document.getElementById("ice-name").value = currentProfile.ice_contact_name || "";
-      document.getElementById("ice-phone").value = currentProfile.ice_contact_phone || "";
-      document.getElementById("auth-card").classList.add("hidden");
-      document.getElementById("app-panel").classList.remove("hidden");
-      document.getElementById("logout-btn").classList.remove("hidden");
+      const label = String(currentProfile.full_name || "").trim() || currentUser.email;
+      info.textContent = `${label} • role: ${formatRolesListPl(currentRoles)}`;
+      authCard.classList.add("hidden"); appPanel.classList.remove("hidden"); logoutBtn.classList.remove("hidden");
       applyRoleVisibility();
-      await loadAnnouncement();
-      await loadPublicMembers();
-      await loadMembersAndRoles();
-      await loadConvoyCheckins();
-      await Promise.all([loadFees(), loadRides(), loadEvents(), loadPolls(), loadShop()]);
+      showTab("home");
+      initFeeFormDefaults();
+      fillHomeHero();
+      fillProfileForm();
+      syncOnboardingModals();
+      await loadAll();
     }
 
+    document.addEventListener("click", closeAllDotsMenus);
     document.addEventListener("DOMContentLoaded", () => {
-      const today = new Date().toISOString().slice(0, 10);
-      document.getElementById("fin-date").value = today;
-      document.getElementById("fee-date").value = today;
-      document.getElementById("fee-start-year").value = String(new Date().getFullYear());
-      const mc = document.getElementById("fee-months-count");
-      for (let i = 1; i <= 24; i++) { const o = document.createElement("option"); o.value = String(i); o.textContent = `${i} mies.`; mc.appendChild(o); }
+      const verEl = document.getElementById("app-version-info");
+      if (verEl) verEl.textContent = `v${APP_VERSION}`;
+
+      document.getElementById("refresh-btn")?.addEventListener("click", async () => {
+        const btn = document.getElementById("refresh-btn");
+        if (btn) btn.disabled = true;
+        try {
+          const reloaded = await checkAndReloadIfNewVersion();
+          if (reloaded) return;
+          if (!currentUser) await refreshSession();
+          else await loadAll();
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
 
       document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
-      document.getElementById("btn-show-login").addEventListener("click", () => { document.getElementById("login-form").classList.remove("hidden"); document.getElementById("signup-form").classList.add("hidden"); });
-      document.getElementById("btn-show-signup").addEventListener("click", () => { document.getElementById("login-form").classList.add("hidden"); document.getElementById("signup-form").classList.remove("hidden"); });
-      document.getElementById("btn-login").addEventListener("click", async () => { const { error } = await sb.auth.signInWithPassword({ email: document.getElementById("login-email").value.trim(), password: document.getElementById("login-password").value }); if (error) return alert(error.message); await refreshSession(); });
-      document.getElementById("btn-forgot-password").addEventListener("click", async () => { const email = document.getElementById("login-email").value.trim(); if (!email) return alert("Podaj e-mail."); await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.href }); alert("Wysłano link resetujący."); });
-      document.getElementById("signup-form").addEventListener("submit", async e => { e.preventDefault(); const { error } = await sb.auth.signUp({ email: document.getElementById("reg-email").value.trim(), password: document.getElementById("reg-password").value, options: { data: { full_name: document.getElementById("reg-name").value.trim(), nickname: document.getElementById("reg-nickname").value.trim().toUpperCase(), phone: document.getElementById("reg-phone").value.trim(), age: Number(document.getElementById("reg-age").value), motorcycle: document.getElementById("reg-moto").value.trim() } } }); if (error) return alert(error.message); alert("Konto utworzone."); });
-      document.getElementById("logout-btn").addEventListener("click", async () => { await sb.auth.signOut(); await refreshSession(); });
-      document.getElementById("refresh-btn").addEventListener("click", refreshSession);
-      document.getElementById("btn-save-announcement").addEventListener("click", saveAnnouncement);
-      document.getElementById("dir-search").addEventListener("input", renderDirectory);
-      document.getElementById("dir-role-filter").addEventListener("change", renderDirectory);
-      document.getElementById("fee-status-filter").addEventListener("change", renderFeesStatusAndLateAlerts);
-      document.getElementById("event-filter").addEventListener("change", loadEvents);
-
-      document.getElementById("btn-upload-avatar").addEventListener("click", async () => {
-        const f = document.getElementById("profile-avatar-file").files?.[0]; if (!f) return alert("Wybierz plik.");
-        const path = `${currentUser.id}/avatar.${(f.name.split(".").pop() || "jpg").toLowerCase()}`;
-        const { error } = await sb.storage.from("avatars").upload(path, f, { upsert: true }); if (error) return alert(error.message);
-        const url = `${sb.storage.from("avatars").getPublicUrl(path).data.publicUrl}?t=${Date.now()}`;
-        await sb.from("profiles").update({ avatar_url: url }).eq("id", currentUser.id);
+      document.getElementById("btn-show-login")?.addEventListener("click", () => switchAuth("login"));
+      document.getElementById("btn-show-signup")?.addEventListener("click", () => switchAuth("signup"));
+      document.getElementById("btn-login")?.addEventListener("click", async () => {
+        const { error } = await sb.auth.signInWithPassword({
+          email: document.getElementById("login-email").value.trim(),
+          password: document.getElementById("login-password").value
+        });
+        if (error) return alert(error.message);
         await refreshSession();
       });
-      document.getElementById("btn-save-phone").addEventListener("click", async () => { await sb.from("profiles").update({ phone: document.getElementById("profile-phone").value.trim() }).eq("id", currentUser.id); alert("Zapisano."); });
-      document.getElementById("btn-save-ice").addEventListener("click", async () => { await sb.from("profiles").update({ ice_contact_name: document.getElementById("ice-name").value.trim() || null, ice_contact_phone: document.getElementById("ice-phone").value.trim() || null }).eq("id", currentUser.id); await loadMembersAndRoles(); alert("ICE zapisane."); });
-      document.getElementById("btn-change-password").addEventListener("click", async () => { const p1 = document.getElementById("new-password").value, p2 = document.getElementById("new-password-2").value; if (!p1 || p1 !== p2) return alert("Hasła muszą być identyczne."); await sb.auth.updateUser({ password: p1 }); alert("Zmieniono hasło."); });
-
-      document.getElementById("btn-cancel-edit-member").addEventListener("click", () => { editingMemberId = null; document.getElementById("edit-member-modal").classList.add("hidden"); });
-      document.getElementById("btn-save-edit-member").addEventListener("click", async () => {
-        if (!editingMemberId) return;
-        await sb.from("profiles").update({
-          full_name: document.getElementById("em-name").value.trim() || null,
-          nickname: document.getElementById("em-nickname").value.trim().toUpperCase() || null,
-          phone: document.getElementById("em-phone").value.trim() || null,
-          age: Number(document.getElementById("em-age").value) || null,
-          motorcycle: document.getElementById("em-moto").value.trim() || null,
-          ice_contact_name: document.getElementById("em-ice-name").value.trim() || null,
-          ice_contact_phone: document.getElementById("em-ice-phone").value.trim() || null,
-          moderation_status: document.getElementById("em-status").value,
-          profile_completed: document.getElementById("em-profile-completed").checked,
-          must_change_password: document.getElementById("em-must-change-pass").checked
-        }).eq("id", editingMemberId);
-        document.getElementById("edit-member-modal").classList.add("hidden");
-        await Promise.all([loadMembersAndRoles(), loadPublicMembers()]);
-      });
-
-      document.getElementById("btn-fee-mode-member").addEventListener("click", () => { feeMode = "member"; document.getElementById("fee-member-field").classList.remove("hidden"); document.getElementById("fee-manual-name-field").classList.add("hidden"); document.getElementById("fee-manual-nick-field").classList.add("hidden"); });
-      document.getElementById("btn-fee-mode-manual").addEventListener("click", () => { feeMode = "manual"; document.getElementById("fee-member-field").classList.add("hidden"); document.getElementById("fee-manual-name-field").classList.remove("hidden"); document.getElementById("fee-manual-nick-field").classList.remove("hidden"); });
-      document.getElementById("btn-add-finance").addEventListener("click", async () => { await sb.from("finance_entries").insert({ entry_type: document.getElementById("fin-type").value, title: document.getElementById("fin-title").value.trim(), amount: Number(document.getElementById("fin-amount").value), entry_date: document.getElementById("fin-date").value, created_by: currentUser.id }); await loadFinance(); });
-      document.getElementById("btn-add-fee").addEventListener("click", async () => {
-        const m = Number(document.getElementById("fee-start-month").value), y = Number(document.getElementById("fee-start-year").value), c = Number(document.getElementById("fee-months-count").value);
-        const end = new Date(y, m - 1 + c, 0);
-        const period_label = c === 1 ? `${y}-${String(m).padStart(2,"0")}` : `${y}-${String(m).padStart(2,"0")}..${end.getFullYear()}-${String(end.getMonth()+1).padStart(2,"0")}`;
-        const payload = feeMode === "manual"
-          ? { member_id: null, pending_full_name: document.getElementById("fee-manual-name").value.trim(), pending_nickname: document.getElementById("fee-manual-nick").value.trim().toUpperCase() || null, period_label, amount: Number(document.getElementById("fee-amount").value), paid_date: document.getElementById("fee-date").value, payment_ref: document.getElementById("fee-ref").value.trim() || null }
-          : { member_id: document.getElementById("fee-member").value, period_label, amount: Number(document.getElementById("fee-amount").value), paid_date: document.getElementById("fee-date").value, payment_ref: document.getElementById("fee-ref").value.trim() || null };
-        const { error } = await sb.from("membership_fees").insert(payload); if (error) return alert(error.message);
-        await loadFees();
-      });
-      document.getElementById("btn-add-ride").addEventListener("click", async () => { await sb.from("ride_checkins").insert({ user_id: currentUser.id, start_location: document.getElementById("ride-start").value.trim(), destination: document.getElementById("ride-dest").value.trim(), note: document.getElementById("ride-note").value.trim() }); await loadRides(); });
-      document.getElementById("btn-add-event").addEventListener("click", async () => {
-        const s = document.getElementById("evt-starts").value, d = document.getElementById("evt-departure").value;
-        const { error } = await sb.from("events").insert({ title: document.getElementById("evt-title").value.trim(), event_type: document.getElementById("evt-type").value, starts_at: s ? new Date(s).toISOString() : null, departure_at: d ? new Date(d).toISOString() : null, meeting_point: document.getElementById("evt-meeting").value.trim(), destination: document.getElementById("evt-destination").value.trim(), leader_contact: document.getElementById("evt-leader").value.trim() || null, pace: document.getElementById("evt-pace").value.trim() || null, map_url: document.getElementById("evt-map-url").value.trim() || null, visibility: document.getElementById("evt-visibility").value, fb_event_url: document.getElementById("evt-fb-url").value.trim() || null, description: document.getElementById("evt-desc").value.trim(), created_by: currentUser.id });
+      document.getElementById("btn-forgot-password")?.addEventListener("click", forgotPassword);
+      document.getElementById("signup-form")?.addEventListener("submit", async e => {
+        e.preventDefault();
+        if (!document.getElementById("reg-rules").checked) return alert("Zaakceptuj regulamin.");
+        const { error } = await sb.auth.signUp({
+          email: document.getElementById("reg-email").value.trim(),
+          password: document.getElementById("reg-password").value,
+          options: {
+            data: {
+              full_name: document.getElementById("reg-name").value.trim(),
+              nickname: document.getElementById("reg-nickname").value.trim().toUpperCase(),
+              phone: document.getElementById("reg-phone").value.trim(),
+              age: Number(document.getElementById("reg-age").value),
+              motorcycle: document.getElementById("reg-moto").value.trim(),
+              must_change_password: false
+            }
+          }
+        });
         if (error) return alert(error.message);
-        await loadEvents();
+        alert("Konto utworzone. Możesz się zalogować.");
+        switchAuth("login");
       });
-      document.getElementById("btn-add-poll").addEventListener("click", async () => { const q = document.getElementById("poll-question").value.trim(); if (!q) return; await sb.from("polls").insert({ question: q, hide_results_until_vote: document.getElementById("poll-hide-results").checked, created_by: currentUser.id }); document.getElementById("poll-question").value = ""; await loadPolls(); });
-      document.getElementById("btn-add-product").addEventListener("click", async () => { await sb.from("merch_products").insert({ name: document.getElementById("prod-name").value.trim(), price: Number(document.getElementById("prod-price").value || 0), sizes: document.getElementById("prod-sizes").value.split(",").map(s => s.trim().toUpperCase()), is_active: true }); await loadShop(); });
-      document.getElementById("btn-clear-cart").addEventListener("click", () => { shopCart = []; renderCart(); });
-      document.getElementById("btn-submit-cart").addEventListener("click", () => {
-        document.getElementById("order-confirm-preview").innerHTML = shopCart.map(i => `<div>• <b>${escapeHtml(i.name)}</b> (${escapeHtml(i.size)}${i.nickname ? `, ${escapeHtml(i.nickname)}` : ""}) × ${i.quantity}</div>`).join("");
-        document.getElementById("order-confirm-check").checked = false; document.getElementById("btn-confirm-send").disabled = true;
-        document.getElementById("order-confirm-modal").classList.remove("hidden");
+      document.getElementById("logout-btn")?.addEventListener("click", async () => { await sb.auth.signOut(); await refreshSession(); });
+      document.getElementById("btn-upload-avatar")?.addEventListener("click", uploadAvatar);
+      document.getElementById("btn-save-phone")?.addEventListener("click", savePhone);
+      document.getElementById("btn-save-ice")?.addEventListener("click", saveIce);
+      document.getElementById("btn-change-password")?.addEventListener("click", () =>
+        changeMyPassword(document.getElementById("new-password").value, document.getElementById("new-password-2").value, false)
+      );
+      document.getElementById("btn-force-password")?.addEventListener("click", () =>
+        changeMyPassword(document.getElementById("force-pass-1").value, document.getElementById("force-pass-2").value, true)
+      );
+      document.getElementById("btn-complete-profile")?.addEventListener("click", completeProfileOnboarding);
+      document.getElementById("btn-cancel-edit-member")?.addEventListener("click", () => {
+        editingMemberId = null;
+        document.getElementById("edit-member-modal").classList.add("hidden");
       });
-      document.getElementById("btn-cancel-confirm").addEventListener("click", () => document.getElementById("order-confirm-modal").classList.add("hidden"));
-      document.getElementById("order-confirm-check").addEventListener("change", e => { document.getElementById("btn-confirm-send").disabled = !e.target.checked; });
-      document.getElementById("btn-confirm-send").addEventListener("click", async () => {
+      document.getElementById("btn-save-edit-member")?.addEventListener("click", saveEditedMember);
+      document.getElementById("btn-create-member-manual")?.addEventListener("click", createMemberManual);
+      document.getElementById("btn-fee-mode-member")?.addEventListener("click", () => setFeeMode("member"));
+      document.getElementById("btn-fee-mode-manual")?.addEventListener("click", () => setFeeMode("manual"));
+      document.getElementById("btn-add-finance")?.addEventListener("click", addFinanceEntry);
+      document.getElementById("btn-add-fee")?.addEventListener("click", addFee);
+      document.getElementById("btn-add-ride")?.addEventListener("click", addRide);
+      document.getElementById("btn-add-event")?.addEventListener("click", addEvent);
+      document.getElementById("btn-add-poll")?.addEventListener("click", async () => {
+        const q = document.getElementById("poll-question").value.trim();
+        if (!q) return alert("Wpisz pytanie.");
+        const { error } = await sb.from("polls").insert({ question: q, created_by: currentUser.id });
+        if (error) return alert(error.message);
+        document.getElementById("poll-question").value = "";
+        await loadPolls();
+      });
+      document.getElementById("btn-add-product")?.addEventListener("click", async () => {
+        const name = document.getElementById("prod-name").value.trim();
+        const price = Math.max(0, Number(document.getElementById("prod-price").value || 0));
+        const sizes = (document.getElementById("prod-sizes").value || "UNI").split(",").map(s => s.trim().toUpperCase()).filter(Boolean);
+        if (!name) return alert("Podaj nazwę.");
+        const { error } = await sb.from("merch_products").insert({ name, price, sizes, is_active: true });
+        if (error) return alert(error.message);
+        document.getElementById("prod-name").value = "";
+        await loadShop();
+      });
+      document.getElementById("btn-clear-cart")?.addEventListener("click", () => { shopCart = []; renderCart(); });
+      document.getElementById("btn-submit-cart")?.addEventListener("click", openOrderConfirmModal);
+      document.getElementById("btn-cancel-confirm")?.addEventListener("click", () => document.getElementById("order-confirm-modal").classList.add("hidden"));
+      document.getElementById("order-confirm-check")?.addEventListener("change", e => { document.getElementById("btn-confirm-send").disabled = !e.target.checked; });
+      document.getElementById("btn-confirm-send")?.addEventListener("click", async () => {
         const code = "ZAM-" + Math.floor(1000 + Math.random() * 9000);
-        const note = document.getElementById("order-note-input").value.trim() || null;
-        await sb.from("merch_orders").insert(shopCart.map(i => ({ user_id: currentUser.id, product_id: i.productId, size: i.nickname ? `${i.size} • ${i.nickname}` : i.size, quantity: i.quantity, status: "Oczekujące", transfer_code: code, order_note: note })));
-        shopCart = []; document.getElementById("order-note-input").value = ""; document.getElementById("order-confirm-modal").classList.add("hidden"); renderCart(); await loadShop(); alert("Wysłano: " + code);
+        const rows = shopCart.map(i => ({ user_id: currentUser.id, product_id: i.productId, size: i.nickname ? `${i.size} • ksywka: ${i.nickname}` : i.size, quantity: i.quantity, status: "Oczekujące", transfer_code: code }));
+        const { error } = await sb.from("merch_orders").insert(rows);
+        if (error) return alert(error.message);
+        shopCart = []; document.getElementById("order-confirm-modal").classList.add("hidden"); renderCart(); await loadShop(); alert(`Wysłano! Kod: ${code}`);
       });
+      ["fee-start-month", "fee-start-year", "fee-months-count"].forEach(id => {
+        document.getElementById(id)?.addEventListener("change", updateFeePeriodPreview);
+        document.getElementById(id)?.addEventListener("input", updateFeePeriodPreview);
+      });
+      bindUppercaseInputs(document);
 
-      const exportFees = () => downloadCsv("skladki.csv", ["MemberID", "Okres", "Data", "Kwota", "Tytuł"], feesCache.map(r => [r.member_id || "", r.period_label || "", r.paid_date, r.amount, r.payment_ref || ""]));
-      const exportFin = () => downloadCsv("finanse.csv", ["Data", "Typ", "Tytuł", "Kwota"], financeRowsCache.map(r => [r.entry_date, r.entry_type, r.title, r.amount]));
-      const exportOrd = () => downloadCsv("zamowienia.csv", ["Produkt", "Rozmiar", "Ilość", "Status", "Notatka"], ordersAdminCache.map(o => [o.merch_products?.name || "", o.size, o.quantity, o.status, o.order_note || ""]));
-      document.getElementById("btn-export-fees-csv-fin").addEventListener("click", exportFees);
-      document.getElementById("btn-export-fees-csv-2").addEventListener("click", exportFees);
-      document.getElementById("btn-export-finance-csv").addEventListener("click", exportFin);
-      document.getElementById("btn-export-orders-csv").addEventListener("click", exportOrd);
-      document.getElementById("btn-export-orders-csv-fin").addEventListener("click", exportOrd);
+      sb.auth.onAuthStateChange((event) => {
+        if (event === "PASSWORD_RECOVERY") {
+          document.getElementById("app-panel").classList.remove("hidden");
+          document.getElementById("auth-card").classList.add("hidden");
+          document.getElementById("force-password-modal").classList.remove("hidden");
+        }
+      });
 
       refreshSession();
     });
