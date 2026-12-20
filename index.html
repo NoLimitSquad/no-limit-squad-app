@@ -843,7 +843,22 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       if (!tempPassword) return;
       if (tempPassword.length < 6) return alert("Hasło tymczasowe musi mieć min. 6 znaków.");
       const { data, error } = await sb.functions.invoke("admin-set-temp-password", { body: { userId, tempPassword } });
-      if (error || data?.error) return alert("Błąd ustawiania hasła tymczasowego: " + (data?.error || error?.message));
+      if (error) {
+        let details = error.message;
+        try {
+          if (error.context && typeof error.context.json === "function") {
+            const body = await error.context.json();
+            if (body?.error) {
+              details = `${body.error} (HTTP ${error.context.status || ""})`;
+              if (body.callerId || body.callerRoles) {
+                details += ` | callerId=${body.callerId} roles=${JSON.stringify(body.callerRoles)}`;
+              }
+            }
+          }
+        } catch {}
+        return alert("Błąd ustawiania hasła tymczasowego: " + details);
+      }
+      if (data?.error) return alert("Błąd ustawiania hasła tymczasowego: " + data.error);
       await loadMembersAndRoles();
       alert("Ustawiono hasło tymczasowe. Członek będzie musiał zmienić je przy pierwszym logowaniu.");
     }
