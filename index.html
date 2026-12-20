@@ -1947,18 +1947,43 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
     }
 
     async function loadPolls() {
-      const { data } = await sb.from("polls").select("*").order("created_at", { ascending: false });
+      const [{ data: polls, error: pollsErr }, { data: votes, error: votesErr }] = await Promise.all([
+        sb.from("polls").select("*").order("created_at", { ascending: false }),
+        sb.from("poll_votes").select("poll_id, user_id, choice").then(r => r.error ? { data: [], error: r.error } : r)
+      ]);
       const c = document.getElementById("polls-list");
-      c.innerHTML = (data || []).length
-        ? data.map(p => `<div style="border-bottom:1px solid #334155; padding:10px 0;"><div><b>${escapeHtml(p.question)}</b></div><div class="row" style="margin-top:8px;">
-            <button type="button" class="vote-btn" data-poll="${p.id}" data-choice="for">Za</button>
-            <button type="button" class="secondary vote-btn" data-poll="${p.id}" data-choice="against">Przeciw</button>
-            <button type="button" class="secondary vote-btn" data-poll="${p.id}" data-choice="abstain">Wstrzymuję się</button>
-          </div></div>`).join("")
+      if (pollsErr) {
+        c.innerHTML = `<div class="late">Błąd pobierania głosowań: ${escapeHtml(pollsErr.message)}</div>`;
+        return;
+      }
+      const votesByPoll = new Map();
+      for (const v of votes || []) {
+        const arr = votesByPoll.get(String(v.poll_id)) || [];
+        arr.push(v);
+        votesByPoll.set(String(v.poll_id), arr);
+      }
+      c.innerHTML = (polls || []).length
+        ? polls.map(p => {
+          const pv = votesByPoll.get(String(p.id)) || [];
+          const cntFor = pv.filter(x => x.choice === "for").length;
+          const cntAgainst = pv.filter(x => x.choice === "against").length;
+          const cntAbstain = pv.filter(x => x.choice === "abstain").length;
+          const myChoice = pv.find(x => x.user_id === currentUser?.id)?.choice || null;
+          return `<div style="border-bottom:1px solid #334155; padding:10px 0;">
+            <div><b>${escapeHtml(p.question)}</b></div>
+            <div class="muted" style="margin-top:4px;">Za: <b>${cntFor}</b> • Przeciw: <b>${cntAgainst}</b> • Wstrzymuję się: <b>${cntAbstain}</b>${votesErr ? " (brak dostępu do zliczania głosów)" : ""}</div>
+            <div class="row" style="margin-top:8px;">
+              <button type="button" class="vote-btn ${myChoice === "for" ? "active-rsvp" : ""}" data-poll="${p.id}" data-choice="for">Za</button>
+              <button type="button" class="secondary vote-btn ${myChoice === "against" ? "active-rsvp" : ""}" data-poll="${p.id}" data-choice="against">Przeciw</button>
+              <button type="button" class="secondary vote-btn ${myChoice === "abstain" ? "active-rsvp" : ""}" data-poll="${p.id}" data-choice="abstain">Wstrzymuję się</button>
+            </div>
+          </div>`;
+        }).join("")
         : `<div class="muted">Brak aktywnych głosowań.</div>`;
       c.querySelectorAll(".vote-btn").forEach(b => b.addEventListener("click", async () => {
         const { error } = await sb.from("poll_votes").upsert({ poll_id: b.dataset.poll, user_id: currentUser.id, choice: b.dataset.choice }, { onConflict: "poll_id,user_id" });
-        if (error) return alert(error.message);
+        if (error) return alert(`Błąd zapisu głosu: ${error.message}${error.details ? " (" + error.details + ")" : ""}`);
+        await loadPolls();
         alert("Głos zapisany!");
       }));
     }
@@ -2323,7 +2348,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         const q = document.getElementById("poll-question").value.trim();
         if (!q) return alert("Wpisz pytanie.");
         const { error } = await sb.from("polls").insert({ question: q, created_by: currentUser.id });
-        if (error) return alert(error.message);
+        if (error) return alert(`Błąd dodawania ankiety [${error.code || ""}]: ${error.message}${error.details ? " — " + error.details : ""}`);
         document.getElementById("poll-question").value = "";
         await loadPolls();
       });
