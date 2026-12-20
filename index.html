@@ -264,7 +264,7 @@
       background: #0f172a;
       border: 1px solid #475569;
       border-radius: 8px;
-      min-width: 195px;
+      min-width: 230px;
       z-index: 30;
       box-shadow: 0 10px 25px rgba(0,0,0,0.45);
       overflow: hidden;
@@ -470,6 +470,12 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
               <button type="button" id="btn-change-password">Zmień hasło</button>
             </div>
           </div>
+        </div>
+
+        <div class="board-box" style="border-style:solid; border-color:#991b1b;">
+          <h4 class="board-title" style="color:#fca5a5;">Członkostwo w stowarzyszeniu</h4>
+          <div class="muted" id="profile-membership-status" style="margin-bottom:8px;">Status: aktywny</div>
+          <button type="button" class="danger sm" id="btn-self-resign">Rezygnuję z członkostwa</button>
         </div>
       </div>
 
@@ -791,6 +797,48 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
     </div>
   </div>
 
+  <!-- Modal rezygnacji członka (Zarząd lub własna) -->
+  <div class="modal-backdrop hidden" id="resign-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 style="margin-top:0; color:#fb923c;">Potwierdzenie rezygnacji z członkostwa</h3>
+      <div class="muted" id="resign-target-info" style="margin-bottom:10px;">Czy potwierdzasz rezygnację członka?</div>
+      <div class="field" style="margin-bottom:12px;">
+        <label for="resign-date">Data rezygnacji (z kalendarza) *</label>
+        <input id="resign-date" type="date" required />
+      </div>
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" class="secondary" id="btn-cancel-resign">Anuluj</button>
+        <button type="button" class="danger" id="btn-confirm-resign">Potwierdzam rezygnację</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal zawieszenia / przedłużenia / skrócenia zawieszenia -->
+  <div class="modal-backdrop hidden" id="suspend-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 style="margin-top:0; color:#fb923c;" id="suspend-modal-title">Zawieszenie członka (zwolnienie ze składek)</h3>
+      <div class="muted" id="suspend-target-info" style="margin-bottom:10px;"></div>
+      <div class="row" style="margin-bottom:8px;">
+        <div class="field">
+          <label for="suspend-start-date">Data rozpoczęcia zawieszenia *</label>
+          <input id="suspend-start-date" type="date" required />
+        </div>
+        <div class="field">
+          <label for="suspend-until-date">Przybliżony czas zawieszenia (do kiedy)</label>
+          <input id="suspend-until-date" type="date" />
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label for="suspend-reason">Powód / notatka (tylko dla Zarządu)</label>
+        <input id="suspend-reason" placeholder="np. przyczyny osobiste, zgoda Zarządu" />
+      </div>
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" class="secondary" id="btn-cancel-suspend">Anuluj</button>
+        <button type="button" id="btn-confirm-suspend">Zapisz zawieszenie</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal edycji członka przez Admina / Prezesa -->
   <div class="modal-backdrop hidden" id="edit-member-modal" role="dialog" aria-modal="true">
     <div class="modal-card">
@@ -835,6 +883,8 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
           <label for="em-status">Status moderacji</label>
           <select id="em-status">
             <option value="active">active</option>
+            <option value="suspended">suspended (zawieszony)</option>
+            <option value="resigned">resigned (rezygnacja)</option>
             <option value="banned">banned</option>
             <option value="removed">removed</option>
           </select>
@@ -962,12 +1012,20 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
     let eventsCache = [];
     let editingFeeId = null;
     let editingMemberId = null;
+    let resignTargetUserId = null;
+    let resignIsSelf = false;
+    let suspendTargetUserId = null;
+    let suspendMode = "create"; // create | extend | shorten
     let feeMode = "member";
     let totalFeesAmount = 0;
     let financeBalance = 0;
     let shopCart = [];
     let rideRsvpsMap = new Map();
     let eventRsvpsMap = new Map();
+
+    const isSuspendedMember = m => String(m?.moderation_status || "").toLowerCase() === "suspended";
+    const isResignedMember = m => String(m?.moderation_status || "").toLowerCase() === "resigned";
+    const isRestrictedMember = m => ["banned", "removed", "resigned"].includes(String(m?.moderation_status || "").toLowerCase());
 
     const normalizeRoles = input => {
       const raw = Array.isArray(input) ? input : (Array.isArray(input?.roles) ? input.roles : (input?.role ? [input.role] : ["member"]));
@@ -1074,10 +1132,24 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       const curMonthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
       const dueThisMonth = new Date(now.getFullYear(), now.getMonth(), 15);
       const source = membersCache.length
-        ? membersCache
-        : publicMembersCache.map(m => ({ id: m.id, full_name: m.display_name, nickname: m.nickname, avatar_url: m.avatar_url }));
+        ? membersCache.filter(m => !isResignedMember(m) && String(m.moderation_status || "active").toLowerCase() !== "removed")
+        : publicMembersCache.map(m => ({ id: m.id, full_name: m.display_name, nickname: m.nickname, avatar_url: m.avatar_url, moderation_status: "active" }));
 
       return source.map(m => {
+        if (isSuspendedMember(m)) {
+          const startStr = m.suspension_start ? formatDatePl(new Date(m.suspension_start)) : "—";
+          const untilStr = m.suspension_until ? formatDatePl(new Date(m.suspension_until)) : "do odwołania";
+          return {
+            m,
+            maxEnd: null,
+            nextDue: null,
+            status: "suspended",
+            label: "Zawieszony (zwolniony ze składek)",
+            cls: "warn",
+            daysLate: 0,
+            suspendedInfo: `użytkownik zawieszony — do czasu odwołania nie naliczamy składek (od ${startStr}, szac. do ${untilStr})`
+          };
+        }
         const rows = (feesCache || []).filter(f => f.member_id === m.id);
         let maxEnd = null;
         for (const r of rows) {
@@ -1105,7 +1177,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
           cls = "warn";
         }
         const nextDue = maxEnd ? new Date(maxEnd.getFullYear(), maxEnd.getMonth() + 1, 15) : dueThisMonth;
-        return { m, maxEnd, nextDue, status, label, cls, daysLate };
+        return { m, maxEnd, nextDue, status, label, cls, daysLate, suspendedInfo: "" };
       });
     }
 
@@ -1113,12 +1185,17 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       if (!isBoardRole(currentRoles)) return;
       const items = computeMemberFeeStatuses();
       const lateItems = items.filter(x => x.status === "late");
+      const suspendedItems = items.filter(x => x.status === "suspended");
 
       const alertBox = document.getElementById("late-fees-summary-list");
       if (alertBox) {
-        alertBox.innerHTML = lateItems.length
+        const lateHtml = lateItems.length
           ? lateItems.map(x => `<div>• <b>${escapeHtml(formatMemberNameByContext(x.m, "public"))}</b>${x.m.nickname ? ` (${escapeHtml(String(x.m.nickname).toUpperCase())})` : ""} — ${x.maxEnd ? `opłacone do ${formatDatePl(x.maxEnd)}` : "brak wpłat"}${x.daysLate > 0 ? ` (<b>${x.daysLate} dni po 15.</b>)` : ""}</div>`).join("")
           : `<span class="ok">Brak spóźnień / zaległości.</span>`;
+        const suspHtml = suspendedItems.length
+          ? `<div style="margin-top:8px; color:#fbbf24;">${suspendedItems.map(x => `<div>• <b>${escapeHtml(formatMemberNameByContext(x.m, "public"))}</b> — ${escapeHtml(x.suspendedInfo)}</div>`).join("")}</div>`
+          : "";
+        alertBox.innerHTML = lateHtml + suspHtml;
       }
 
       const okEl = document.getElementById("fee-stat-ok");
@@ -1135,13 +1212,13 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
 
       tableBox.innerHTML = shown.length
         ? `<div class="table-wrap"><table>
-            <tr><th>Członek</th><th>Status</th><th>Opłacone do</th><th>Następny termin</th><th>Spóźnienie</th></tr>
+            <tr><th>Członek</th><th>Status</th><th>Opłacone do</th><th>Następny termin</th><th>Spóźnienie / info</th></tr>
             ${shown.map(x => `<tr>
               <td>${renderAvatarImg(x.m.id, x.m.avatar_url, "avatar-xs", "")}<b>${escapeHtml(formatMemberNameByContext(x.m, "public"))}</b>${x.m.nickname ? ` <span class="muted">(${escapeHtml(String(x.m.nickname).toUpperCase())})</span>` : ""}</td>
               <td class="${x.cls}"><b>${x.label}</b></td>
-              <td class="nowrap">${x.maxEnd ? formatDatePl(x.maxEnd) : "—"}</td>
-              <td class="nowrap">${formatDatePl(x.nextDue)}</td>
-              <td class="nowrap">${x.daysLate > 0 ? `<span class="late">${x.daysLate} dni</span>` : "—"}</td>
+              <td class="nowrap">${x.status === "suspended" ? "Zawieszony" : (x.maxEnd ? formatDatePl(x.maxEnd) : "—")}</td>
+              <td class="nowrap">${x.status === "suspended" ? "Nie naliczamy" : formatDatePl(x.nextDue)}</td>
+              <td>${x.status === "suspended" ? `<span class="warn">${escapeHtml(x.suspendedInfo)}</span>` : (x.daysLate > 0 ? `<span class="late">${x.daysLate} dni</span>` : "—")}</td>
             </tr>`).join("")}
           </table></div>`
         : `<div class="muted">Brak osób dla wybranego filtra.</div>`;
@@ -1248,6 +1325,101 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       document.getElementById("profile-phone").value = currentProfile.phone || "";
       document.getElementById("ice-name").value = currentProfile.ice_contact_name || "";
       document.getElementById("ice-phone").value = currentProfile.ice_contact_phone || "";
+
+      const statusEl = document.getElementById("profile-membership-status");
+      const resignBtn = document.getElementById("btn-self-resign");
+      if (statusEl) {
+        if (isResignedMember(currentProfile)) {
+          statusEl.textContent = `Status: rezygnacja${currentProfile.resigned_at ? ` (od ${formatDatePl(new Date(currentProfile.resigned_at))})` : ""}`;
+        } else if (isSuspendedMember(currentProfile)) {
+          statusEl.textContent = `Status: zawieszony (zwolniony ze składek${currentProfile.suspension_until ? `, szac. do ${formatDatePl(new Date(currentProfile.suspension_until))}` : ""})`;
+        } else {
+          statusEl.textContent = `Status: ${currentProfile.moderation_status || "active"}`;
+        }
+      }
+      if (resignBtn) resignBtn.disabled = isResignedMember(currentProfile);
+    }
+
+    function openResignModal(userId, isSelf = false) {
+      resignTargetUserId = userId;
+      resignIsSelf = isSelf;
+      const mem = isSelf ? currentProfile : membersCache.find(m => String(m.id) === String(userId));
+      const label = isSelf
+        ? "swoją rezygnację z członkostwa"
+        : `rezygnację członka: ${formatMemberNameByContext(mem, "admin_accounts", mem?.email || userId)}`;
+      document.getElementById("resign-target-info").textContent = `Czy potwierdzasz ${label}? Wybierz datę rezygnacji z kalendarza.`;
+      document.getElementById("resign-date").value = mem?.resigned_at || new Date().toISOString().slice(0, 10);
+      document.getElementById("resign-modal").classList.remove("hidden");
+    }
+
+    async function confirmResign() {
+      const resignedDate = document.getElementById("resign-date").value;
+      if (!resignedDate) return alert("Wybierz datę rezygnacji z kalendarza.");
+      if (!resignTargetUserId) return;
+      if (!resignIsSelf && !isBoardRole(currentRoles)) return alert("Brak uprawnień.");
+
+      const { error } = await sb.from("profiles").update({
+        moderation_status: "resigned",
+        resigned_at: resignedDate,
+        ban_until: null
+      }).eq("id", resignTargetUserId);
+
+      if (error) return alert("Błąd zapisu rezygnacji: " + error.message);
+
+      document.getElementById("resign-modal").classList.add("hidden");
+      const wasSelf = resignIsSelf;
+      resignTargetUserId = null;
+      resignIsSelf = false;
+      await Promise.all([loadMembersAndRoles(), loadPublicMembers(), loadFees()]);
+      if (wasSelf) await refreshSession();
+      alert("Rezygnacja została zapisana.");
+    }
+
+    function openSuspendModal(userId, mode = "create") {
+      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień.");
+      const mem = membersCache.find(m => String(m.id) === String(userId));
+      if (!mem) return;
+      suspendTargetUserId = mem.id;
+      suspendMode = mode;
+
+      const titleMap = {
+        create: "Zawieszenie członka (zwolnienie ze składek)",
+        extend: "Przedłużenie zawieszenia członka",
+        shorten: "Skrócenie zawieszenia członka"
+      };
+      document.getElementById("suspend-modal-title").textContent = titleMap[mode] || titleMap.create;
+      document.getElementById("suspend-target-info").textContent =
+        `${formatMemberNameByContext(mem, "admin_accounts", mem.email || mem.id)} — użytkownik zawieszony: do czasu odwołania nie naliczamy składek.`;
+
+      const todayIso = new Date().toISOString().slice(0, 10);
+      document.getElementById("suspend-start-date").value = mem.suspension_start || todayIso;
+      document.getElementById("suspend-until-date").value = mem.suspension_until || "";
+      document.getElementById("suspend-reason").value = mem.suspension_reason || "Zgoda Zarządu — przyczyny osobiste";
+      document.getElementById("suspend-modal").classList.remove("hidden");
+    }
+
+    async function confirmSuspend() {
+      if (!suspendTargetUserId || !isBoardRole(currentRoles)) return;
+      const startDate = document.getElementById("suspend-start-date").value;
+      const untilDate = document.getElementById("suspend-until-date").value || null;
+      const reason = document.getElementById("suspend-reason").value.trim() || null;
+      if (!startDate) return alert("Podaj datę rozpoczęcia zawieszenia.");
+      if (untilDate && untilDate < startDate) return alert("Data zakończenia nie może być wcześniejsza niż data rozpoczęcia.");
+
+      const { error } = await sb.from("profiles").update({
+        moderation_status: "suspended",
+        suspension_start: startDate,
+        suspension_until: untilDate,
+        suspension_reason: reason,
+        ban_until: null
+      }).eq("id", suspendTargetUserId);
+
+      if (error) return alert("Błąd zapisu zawieszenia: " + error.message);
+
+      document.getElementById("suspend-modal").classList.add("hidden");
+      suspendTargetUserId = null;
+      await Promise.all([loadMembersAndRoles(), loadPublicMembers(), loadFees()]);
+      alert("Zawieszenie zapisane. Członek jest zwolniony ze składek i ukryty na publicznej liście.");
     }
 
     function hasCompleteProfileData(profile) {
@@ -1417,7 +1589,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       const profile_completed = document.getElementById("em-profile-completed").checked;
       const must_change_password = document.getElementById("em-must-change-pass").checked;
 
-      const { error } = await sb.from("profiles").update({
+      const patch = {
         full_name,
         nickname,
         phone,
@@ -1428,13 +1600,21 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         moderation_status,
         profile_completed,
         must_change_password
-      }).eq("id", targetId);
+      };
+      if (moderation_status === "active") {
+        patch.suspension_start = null;
+        patch.suspension_until = null;
+        patch.suspension_reason = null;
+        patch.ban_until = null;
+      }
+
+      const { error } = await sb.from("profiles").update(patch).eq("id", targetId);
 
       if (error) return alert("Błąd zapisu członka: " + error.message);
 
       document.getElementById("edit-member-modal").classList.add("hidden");
       editingMemberId = null;
-      await Promise.all([loadMembersAndRoles(), loadPublicMembers()]);
+      await Promise.all([loadMembersAndRoles(), loadPublicMembers(), loadFees()]);
       if (currentUser?.id === targetId) await refreshSession();
       alert("Dane członka zapisane.");
     }
@@ -1623,28 +1803,38 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         totalFeesAmount = (!rpcError && totalRpc !== null && totalRpc !== undefined) ? Number(totalRpc) : rows.reduce((s, r) => s + Number(r.amount || 0), 0);
         if (totalBox) { totalBox.textContent = `${totalFeesAmount.toFixed(2)} zł`; totalBox.className = "stat-value"; }
 
+        if (isSuspendedMember(currentProfile)) {
+          const paidText = "Zawieszony";
+          const nextText = "Nie naliczamy";
+          if (paidUntilBox) { paidUntilBox.textContent = paidText; paidUntilBox.className = "stat-value warn"; }
+          if (homePaidBox) { homePaidBox.textContent = paidText; homePaidBox.className = "stat-value warn"; }
+          if (nextDueBox) { nextDueBox.textContent = nextText; nextDueBox.className = "stat-value warn"; }
+          if (homeNextBox) { homeNextBox.textContent = nextText; homeNextBox.className = "stat-value warn"; }
+        } else {
+          const myRows = rows.filter(r => r.member_id === currentUser?.id);
+          let maxPaidEnd = null;
+          for (const r of myRows) { const ed = parsePeriodEndDate(r.period_label, r.paid_date); if (ed && (!maxPaidEnd || ed > maxPaidEnd)) maxPaidEnd = ed; }
+          const now = new Date();
+          const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          const curMonthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+          const isCurrentMonthCovered = Boolean(maxPaidEnd && maxPaidEnd >= curMonthEnd);
+          const nextDue = maxPaidEnd
+            ? new Date(maxPaidEnd.getFullYear(), maxPaidEnd.getMonth() + 1, 15)
+            : new Date(now.getFullYear(), now.getMonth(), 15);
+          const overdue = !isCurrentMonthCovered && today > new Date(now.getFullYear(), now.getMonth(), 15);
+
+          const paidText = maxPaidEnd ? formatDatePl(maxPaidEnd) : "Brak wpłat";
+          const paidCls = `stat-value ${maxPaidEnd && isCurrentMonthCovered ? "ok" : "late"}`;
+          const nextText = formatDatePl(nextDue);
+          const nextCls = `stat-value ${overdue ? "late" : "warn"}`;
+
+          if (paidUntilBox) { paidUntilBox.textContent = paidText; paidUntilBox.className = paidCls; }
+          if (homePaidBox) { homePaidBox.textContent = paidText; homePaidBox.className = paidCls; }
+          if (nextDueBox) { nextDueBox.textContent = nextText; nextDueBox.className = nextCls; }
+          if (homeNextBox) { homeNextBox.textContent = nextText; homeNextBox.className = nextCls; }
+        }
+
         const myRows = rows.filter(r => r.member_id === currentUser?.id);
-        let maxPaidEnd = null;
-        for (const r of myRows) { const ed = parsePeriodEndDate(r.period_label, r.paid_date); if (ed && (!maxPaidEnd || ed > maxPaidEnd)) maxPaidEnd = ed; }
-        const now = new Date();
-        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const curMonthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-        const isCurrentMonthCovered = Boolean(maxPaidEnd && maxPaidEnd >= curMonthEnd);
-        const nextDue = maxPaidEnd
-          ? new Date(maxPaidEnd.getFullYear(), maxPaidEnd.getMonth() + 1, 15)
-          : new Date(now.getFullYear(), now.getMonth(), 15);
-        const overdue = !isCurrentMonthCovered && today > new Date(now.getFullYear(), now.getMonth(), 15);
-
-        const paidText = maxPaidEnd ? formatDatePl(maxPaidEnd) : "Brak wpłat";
-        const paidCls = `stat-value ${maxPaidEnd && isCurrentMonthCovered ? "ok" : "late"}`;
-        const nextText = formatDatePl(nextDue);
-        const nextCls = `stat-value ${overdue ? "late" : "warn"}`;
-
-        if (paidUntilBox) { paidUntilBox.textContent = paidText; paidUntilBox.className = paidCls; }
-        if (homePaidBox) { homePaidBox.textContent = paidText; homePaidBox.className = paidCls; }
-        if (nextDueBox) { nextDueBox.textContent = nextText; nextDueBox.className = nextCls; }
-        if (homeNextBox) { homeNextBox.textContent = nextText; homeNextBox.className = nextCls; }
-
         if (myBox) {
           myBox.innerHTML = myRows.length
             ? `<div class="table-wrap"><table><tr><th>Okres (od – do)</th><th>Data wpłaty</th><th>Kwota</th><th>Tytuł</th></tr>${myRows.map(r =>
@@ -2009,7 +2199,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       const rows = list || [];
       const activeCount = rows.filter(m => (m.moderation_status || "active") === "active").length;
       const boardCount = rows.filter(m => getBoardRank(m) !== -1).length;
-      const restrictedCount = rows.filter(m => ["banned", "removed"].includes(String(m.moderation_status || "").toLowerCase())).length;
+      const restrictedCount = rows.filter(m => ["banned", "removed", "resigned", "suspended"].includes(String(m.moderation_status || "").toLowerCase())).length;
 
       const totalEl = document.getElementById("adm-total-count");
       const activeEl = document.getElementById("adm-active-count");
@@ -2034,7 +2224,12 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         box.innerHTML = `<div class="muted">${escapeHtml(error.message)}</div>`;
         return;
       }
-      publicMembersCache = data || [];
+      const suspendedIds = new Set(
+        membersCache
+          .filter(m => isSuspendedMember(m) || isResignedMember(m) || String(m.moderation_status || "").toLowerCase() === "removed")
+          .map(m => String(m.id))
+      );
+      publicMembersCache = (data || []).filter(m => !suspendedIds.has(String(m.id)));
       for (const m of publicMembersCache) {
         if (m.id && m.avatar_url) rememberAvatar(m.id, m.avatar_url);
       }
@@ -2092,19 +2287,29 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       }
       renderAdminMembersStats(membersCache);
       const sel = document.getElementById("fee-member");
-      if (sel) sel.innerHTML = membersCache.map(m => `<option value="${m.id}">${escapeHtml(formatMemberNameByContext(m, "public", m.email || m.id))}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}</option>`).join("");
+      if (sel) sel.innerHTML = membersCache
+        .filter(m => !isSuspendedMember(m) && !isResignedMember(m))
+        .map(m => `<option value="${m.id}">${escapeHtml(formatMemberNameByContext(m, "public", m.email || m.id))}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}</option>`).join("");
       const box = document.getElementById("members-role-list");
       box.innerHTML = `<div class="table-wrap"><table>
         <tr><th>Członek</th><th>Telefon / ICE</th><th>Role</th><th>Hasło tymczasowe</th><th>Akcje</th></tr>
         ${membersCache.map(m => {
           const mr = normalizeRoles(m);
           const iceText = (m.ice_contact_name || m.ice_contact_phone) ? `${escapeHtml(m.ice_contact_name || "")} ${escapeHtml(m.ice_contact_phone || "")}` : `<span class="muted">brak</span>`;
+          let statusInfo = "";
+          if (isSuspendedMember(m)) {
+            const sStart = m.suspension_start ? formatDatePl(new Date(m.suspension_start)) : "—";
+            const sUntil = m.suspension_until ? formatDatePl(new Date(m.suspension_until)) : "do odwołania";
+            statusInfo = `<div class="warn" style="font-size:12px; margin-top:4px;">użytkownik zawieszony — do czasu odwołania nie naliczamy składek (od ${sStart}, szac. do ${sUntil})${m.suspension_reason ? ` • ${escapeHtml(m.suspension_reason)}` : ""}</div>`;
+          } else if (isResignedMember(m)) {
+            statusInfo = `<div class="muted" style="font-size:12px; margin-top:4px;">Rezygnacja${m.resigned_at ? ` od ${formatDatePl(new Date(m.resigned_at))}` : ""}</div>`;
+          }
           const statusBadges = [
             m.must_change_password ? `<span class="badge-pending">Wymagana zmiana</span>` : `<span class="muted">OK</span>`,
             m.profile_completed === false ? `<span class="badge-pending" style="margin-left:4px;">Brak danych</span>` : ""
           ].join("");
           return `<tr>
-            <td>${renderAvatarImg(m.id, m.avatar_url, "avatar-sm", "")}<b>${escapeHtml(formatMemberNameByContext(m, "admin_accounts", "(do uzupełnienia)"))}</b><div class="muted">${escapeHtml(m.nickname || "")} • ${escapeHtml(m.email || "")}</div></td>
+            <td>${renderAvatarImg(m.id, m.avatar_url, "avatar-sm", "")}<b>${escapeHtml(formatMemberNameByContext(m, "admin_accounts", "(do uzupełnienia)"))}</b><div class="muted">${escapeHtml(m.nickname || "")} • ${escapeHtml(m.email || "")}</div>${statusInfo}</td>
             <td><div>${escapeHtml(m.phone || "-")}</div><div class="muted">ICE: ${iceText}</div></td>
             <td><div class="roles-checks">${ALL_ROLES.map(r => `<label><input type="checkbox" class="role-cb" data-member="${m.id}" value="${r}" ${mr.includes(r) ? "checked" : ""}/><span>${escapeHtml(formatRoleLabel(r))}</span></label>`).join("")}</div><button type="button" class="sm save-roles-btn" data-member="${m.id}" style="margin-top:4px;">Zapisz role</button></td>
             <td>${statusBadges}<br/>${isAdminOrPresident(currentRoles) ? `<button type="button" class="sm secondary temp-pass-btn" data-id="${m.id}" data-name="${escapeHtml(formatMemberNameByContext(m, "admin_accounts", m.email || m.id))}" style="margin-top:4px;">Ustaw tymczasowe</button>` : ""}</td>
@@ -2112,6 +2317,13 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
               <button type="button" class="dots-btn" data-member-dots="${m.id}">⋮</button>
               <div class="dots-menu hidden" id="member-menu-${m.id}">
                 <button type="button" data-edit-member="${m.id}">✏️ Edytuj dane profilu</button>
+                <button type="button" data-suspend-open="${m.id}">⏸️ Zawieszenie (zwolnienie ze składek)</button>
+                ${isSuspendedMember(m) ? `
+                  <button type="button" data-suspend-extend="${m.id}">⏩ Przedłuż zawieszenie</button>
+                  <button type="button" data-suspend-shorten="${m.id}">⏪ Skróć zawieszenie</button>
+                  <button type="button" data-mod="unsuspend" data-id="${m.id}">▶️ Zdejmij zawieszenie</button>
+                ` : ""}
+                <button type="button" data-resign-open="${m.id}">🚪 Rezygnacja</button>
                 <button type="button" data-mod="yellow_card" data-id="${m.id}">🟨 Żółta kartka (${Number(m.yellow_cards||0)})</button>
                 <button type="button" data-mod="ban" data-id="${m.id}">⛔ Ban 7 dni</button>
                 <button type="button" data-mod="unban" data-id="${m.id}">✅ Zdejmij ban</button>
@@ -2123,6 +2335,10 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       </table></div>`;
 
       box.querySelectorAll("[data-edit-member]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); closeAllDotsMenus(); openEditMemberModal(b.dataset.editMember); }));
+      box.querySelectorAll("[data-suspend-open]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); closeAllDotsMenus(); openSuspendModal(b.dataset.suspendOpen, "create"); }));
+      box.querySelectorAll("[data-suspend-extend]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); closeAllDotsMenus(); openSuspendModal(b.dataset.suspendExtend, "extend"); }));
+      box.querySelectorAll("[data-suspend-shorten]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); closeAllDotsMenus(); openSuspendModal(b.dataset.suspendShorten, "shorten"); }));
+      box.querySelectorAll("[data-resign-open]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); closeAllDotsMenus(); openResignModal(b.dataset.resignOpen, false); }));
       box.querySelectorAll(".save-roles-btn").forEach(b => b.addEventListener("click", async () => {
         const id = b.dataset.member;
         const checked = [...box.querySelectorAll(`.role-cb[data-member="${id}"]:checked`)].map(cb => cb.value);
@@ -2154,8 +2370,9 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         if (act === "yellow_card") await sb.from("profiles").update({ yellow_cards: Number(mem.yellow_cards||0) + 1 }).eq("id", id);
         if (act === "ban") await sb.from("profiles").update({ moderation_status: "banned", ban_until: new Date(Date.now() + 7*86400000).toISOString() }).eq("id", id);
         if (act === "unban") await sb.from("profiles").update({ moderation_status: "active", ban_until: null }).eq("id", id);
+        if (act === "unsuspend") await sb.from("profiles").update({ moderation_status: "active", suspension_start: null, suspension_until: null, suspension_reason: null, ban_until: null }).eq("id", id);
         if (act === "remove") { if (!confirm("Usunąć członka?")) return; await sb.from("profiles").update({ moderation_status: "removed" }).eq("id", id); }
-        await loadMembersAndRoles();
+        await Promise.all([loadMembersAndRoles(), loadPublicMembers(), loadFees()]);
       }));
       renderFeesStatusAndLateAlerts();
     }
@@ -2246,6 +2463,8 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         document.getElementById("force-password-modal").classList.add("hidden");
         document.getElementById("complete-profile-modal").classList.add("hidden");
         document.getElementById("edit-member-modal").classList.add("hidden");
+        document.getElementById("resign-modal").classList.add("hidden");
+        document.getElementById("suspend-modal").classList.add("hidden");
         return;
       }
       const { data: profile } = await sb.from("profiles").select("*").eq("id", currentUser.id).single();
@@ -2325,6 +2544,21 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       document.getElementById("btn-upload-avatar")?.addEventListener("click", uploadAvatar);
       document.getElementById("btn-save-phone")?.addEventListener("click", savePhone);
       document.getElementById("btn-save-ice")?.addEventListener("click", saveIce);
+      document.getElementById("btn-self-resign")?.addEventListener("click", () => {
+        if (!currentUser) return;
+        openResignModal(currentUser.id, true);
+      });
+      document.getElementById("btn-cancel-resign")?.addEventListener("click", () => {
+        resignTargetUserId = null;
+        resignIsSelf = false;
+        document.getElementById("resign-modal").classList.add("hidden");
+      });
+      document.getElementById("btn-confirm-resign")?.addEventListener("click", confirmResign);
+      document.getElementById("btn-cancel-suspend")?.addEventListener("click", () => {
+        suspendTargetUserId = null;
+        document.getElementById("suspend-modal").classList.add("hidden");
+      });
+      document.getElementById("btn-confirm-suspend")?.addEventListener("click", confirmSuspend);
       document.getElementById("btn-change-password")?.addEventListener("click", () =>
         changeMyPassword(document.getElementById("new-password").value, document.getElementById("new-password-2").value, false)
       );
