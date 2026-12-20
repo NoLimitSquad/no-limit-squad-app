@@ -4,6 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#111827" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>No Limit Squad — Panel Klubowy</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -295,8 +298,12 @@
         <div style="min-width:0; flex:1 1 200px;">
           <h1 style="margin:0;">No Limit Squad</h1>
           <div class="muted" id="session-info">Niezalogowany</div>
+          <div class="muted" style="font-size:11px; margin-top:2px;" id="app-version-info">v2026.12.20-1</div>
         </div>
-        <button type="button" id="logout-btn" class="secondary hidden">Wyloguj</button>
+        <div class="row" style="gap:6px;">
+          <button type="button" id="refresh-btn" class="secondary sm">Odśwież</button>
+          <button type="button" id="logout-btn" class="secondary sm hidden">Wyloguj</button>
+        </div>
       </div>
     </div>
 
@@ -879,6 +886,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
   <script>
     const SUPABASE_URL = "https://cybiujutkcqzhbzdjali.supabase.co";
     const SUPABASE_KEY = "sb_publishable_BkwXn-kom2THTqTebaR9_A_zMwfvw9y";
+    const APP_VERSION = "2026.12.20-1";
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const ROLE_PERMISSIONS = {
@@ -960,6 +968,26 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       : vis === "charity"
         ? `<span class="badge-vis-charity">Akcja charytatywna</span>`
         : `<span class="badge-vis-club">Klubowe</span>`;
+
+    async function checkAndReloadIfNewVersion() {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("_", String(Date.now()));
+        const res = await fetch(url.toString(), { cache: "no-store" });
+        if (!res.ok) return false;
+        const html = await res.text();
+        const match = html.match(/const\s+APP_VERSION\s*=\s*"([^"]+)"/);
+        const remoteVersion = match ? match[1] : null;
+        if (remoteVersion && remoteVersion !== APP_VERSION) {
+          const nextUrl = new URL(window.location.href);
+          nextUrl.searchParams.set("v", remoteVersion);
+          nextUrl.searchParams.delete("_");
+          window.location.replace(nextUrl.toString());
+          return true;
+        }
+      } catch {}
+      return false;
+    }
 
     function applyRoleVisibility() {
       const perms = mergeRolePermissions(currentRoles);
@@ -2005,6 +2033,22 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
 
     document.addEventListener("click", closeAllDotsMenus);
     document.addEventListener("DOMContentLoaded", () => {
+      const verEl = document.getElementById("app-version-info");
+      if (verEl) verEl.textContent = `v${APP_VERSION}`;
+
+      document.getElementById("refresh-btn")?.addEventListener("click", async () => {
+        const btn = document.getElementById("refresh-btn");
+        if (btn) btn.disabled = true;
+        try {
+          const reloaded = await checkAndReloadIfNewVersion();
+          if (reloaded) return;
+          if (!currentUser) await refreshSession();
+          else await loadAll();
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+
       document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
       document.getElementById("btn-show-login")?.addEventListener("click", () => switchAuth("login"));
       document.getElementById("btn-show-signup")?.addEventListener("click", () => switchAuth("signup"));
