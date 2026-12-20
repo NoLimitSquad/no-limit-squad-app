@@ -466,7 +466,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         <h3>Finanse stowarzyszenia — wpływy i wydatki</h3>
         <div id="balance-box" style="font-size:16px; font-weight:700; margin-bottom:10px;">Ładowanie...</div>
         <div id="finance-list"></div>
-        <div class="board-box board-only hidden">
+        <div class="board-box board-only treasurer-only hidden">
           <h4 class="board-title">Zarząd / Skarbnik — Dodaj wpis finansowy</h4>
           <div class="row">
             <select id="fin-type">
@@ -846,8 +846,14 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
     const SUPABASE_KEY = "sb_publishable_BkwXn-kom2THTqTebaR9_A_zMwfvw9y";
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const BOARD_ROLES = new Set(["president", "vice_president", "treasurer", "admin", "board"]);
-    const ADMIN_ROLES = new Set(["admin", "president"]);
+    const ROLE_PERMISSIONS = {
+      member:         { isBoard: false, isAdmin: false, isTreasurer: false },
+      board:          { isBoard: true,  isAdmin: false, isTreasurer: false },
+      treasurer:      { isBoard: true,  isAdmin: false, isTreasurer: true  },
+      vice_president: { isBoard: true,  isAdmin: false, isTreasurer: false },
+      president:      { isBoard: true,  isAdmin: true,  isTreasurer: true  },
+      admin:          { isBoard: true,  isAdmin: true,  isTreasurer: true  }
+    };
     const ALL_ROLES = ["member", "board", "treasurer", "vice_president", "president", "admin"];
     const ORDER_STATUSES = ["Oczekujące", "Opłacone", "Wysłane", "Zrealizowane", "Anulowane"];
 
@@ -872,8 +878,20 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       const clean = [...new Set(raw.map(r => String(r || "").trim().toLowerCase()).filter(Boolean))];
       return clean.length ? clean : ["member"];
     };
-    const isBoardRole = r => normalizeRoles(r).some(x => BOARD_ROLES.has(x));
-    const isAdminOrPresident = r => normalizeRoles(r).some(x => ADMIN_ROLES.has(x));
+    function mergeRolePermissions(rolesInput) {
+      const roles = normalizeRoles(rolesInput);
+      return roles.reduce((acc, role) => {
+        const perms = ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS.member;
+        return {
+          isBoard: acc.isBoard || perms.isBoard,
+          isAdmin: acc.isAdmin || perms.isAdmin,
+          isTreasurer: acc.isTreasurer || perms.isTreasurer
+        };
+      }, { isBoard: false, isAdmin: false, isTreasurer: false });
+    }
+    const isBoardRole = r => mergeRolePermissions(r).isBoard;
+    const isAdminOrPresident = r => mergeRolePermissions(r).isAdmin;
+    const isTreasurerRole = r => mergeRolePermissions(r).isTreasurer;
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const getMemberDisplayName = (profile, fallback = "Członek") => {
       const fullName = String(profile?.full_name || "").trim();
@@ -893,10 +911,10 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         : `<span class="badge-vis-club">Klubowe</span>`;
 
     function applyRoleVisibility() {
-      const canManage = isBoardRole(currentRoles);
-      const canCreate = isAdminOrPresident(currentRoles);
-      document.querySelectorAll(".board-only").forEach(el => el.classList.toggle("hidden", !canManage));
-      document.querySelectorAll(".admin-only-box").forEach(el => el.classList.toggle("hidden", !canCreate));
+      const perms = mergeRolePermissions(currentRoles);
+      document.querySelectorAll(".board-only").forEach(el => el.classList.toggle("hidden", !perms.isBoard));
+      document.querySelectorAll(".admin-only-box").forEach(el => el.classList.toggle("hidden", !perms.isAdmin));
+      document.querySelectorAll(".treasurer-only").forEach(el => el.classList.toggle("hidden", !(perms.isBoard || perms.isTreasurer)));
     }
 
     function switchAuth(mode) {
@@ -981,7 +999,6 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       const forcePassModal = document.getElementById("force-password-modal");
       const completeProfileModal = document.getElementById("complete-profile-modal");
 
-      // 1. Wymuszona zmiana hasła: tylko dla kont utworzonych z hasłem tymczasowym / resetem
       const metaForced = Boolean(currentUser?.user_metadata?.must_change_password);
       if (currentProfile.must_change_password === true || metaForced) {
         forcePassModal.classList.remove("hidden");
@@ -990,7 +1007,6 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       }
       forcePassModal.classList.add("hidden");
 
-      // 2. Uzupełnienie danych: tylko dla kont z ręki (profile_completed === false i brak danych)
       const isComplete = currentProfile.profile_completed === true || hasCompleteProfileData(currentProfile);
       if (!isComplete) {
         document.getElementById("cp-name").value = currentProfile.full_name || "";
@@ -1724,10 +1740,16 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       box.querySelectorAll(".save-roles-btn").forEach(b => b.addEventListener("click", async () => {
         const id = b.dataset.member;
         const checked = [...box.querySelectorAll(`.role-cb[data-member="${id}"]:checked`)].map(cb => cb.value);
-        const nextRoles = normalizeRoles(checked);
-        const { error: err } = await sb.from("profiles").update({ roles: nextRoles, role: nextRoles[0] }).eq("id", id);
+        const nextRoles = normalizeRoles(["member", ...checked]);
+        const primaryRole = nextRoles.includes("admin") ? "admin"
+          : nextRoles.includes("president") ? "president"
+          : nextRoles.includes("vice_president") ? "vice_president"
+          : nextRoles.includes("treasurer") ? "treasurer"
+          : nextRoles.includes("board") ? "board"
+          : "member";
+        const { error: err } = await sb.from("profiles").update({ roles: nextRoles, role: primaryRole }).eq("id", id);
         if (err) return alert(err.message);
-        alert("Role zaktualizowane.");
+        alert("Role zaktualizowane (uprawnienia połączone).");
         await refreshSession();
       }));
       box.querySelectorAll(".temp-pass-btn").forEach(b => b.addEventListener("click", () => setTempPasswordForMember(b.dataset.id, b.dataset.name)));
