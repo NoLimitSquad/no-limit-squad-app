@@ -4,9 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#111827" />
-  <link rel="icon" type="image/svg+xml" href="./logo.svg" />
-  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" href="./apple-touch-icon.png?v=2026.12.20-2" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="./logo.svg?v=2026.12.20-2" />
+  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=2026.12.20-2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2026.12.20-2" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="No Limit Squad" />
@@ -32,7 +33,7 @@
       inset: 0;
       background:
         linear-gradient(rgba(15, 23, 42, 0.80), rgba(15, 23, 42, 0.88)),
-        url("./logo.svg") center center / cover no-repeat;
+        url("./logo.svg?v=2026.12.20-2") center center / cover no-repeat;
       pointer-events: none;
       z-index: 0;
     }
@@ -304,7 +305,7 @@
         <div style="min-width:0; flex:1 1 200px;">
           <h1 style="margin:0;">No Limit Squad</h1>
           <div class="muted" id="session-info">Niezalogowany</div>
-          <div class="muted" style="font-size:11px; margin-top:2px;" id="app-version-info">v2026.12.20-1</div>
+          <div class="muted" style="font-size:11px; margin-top:2px;" id="app-version-info">v2026.12.20-2</div>
         </div>
         <div class="row" style="gap:6px;">
           <button type="button" id="refresh-btn" class="secondary sm">Odśwież</button>
@@ -376,7 +377,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       <!-- STRONA GŁÓWNA -->
       <div class="card tab" id="tab-home">
         <div class="home-hero">
-          <img id="home-hero-avatar" class="home-logo" src="./logo.svg" alt="Zdjęcie profilowe lub logo No Limit Squad" />
+          <img id="home-hero-avatar" class="home-logo" src="./logo.svg?v=2026.12.20-2" alt="Zdjęcie profilowe lub logo No Limit Squad" />
           <div style="font-size:20px; font-weight:700;" id="home-welcome">Witaj w No Limit Squad</div>
           <div class="muted" id="home-roles-info"></div>
         </div>
@@ -405,7 +406,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       <div class="card tab hidden" id="tab-profile">
         <h3 style="margin-top:0;">Mój profil</h3>
         <div class="row" style="margin-bottom:12px;">
-          <img id="profile-avatar-img" class="avatar" src="./logo.svg" alt="Zdjęcie profilowe" />
+          <img id="profile-avatar-img" class="avatar" src="./logo.svg?v=2026.12.20-2" alt="Zdjęcie profilowe" />
           <div class="field">
             <label for="profile-avatar-file">Zdjęcie profilowe (JPG / PNG / WEBP)</label>
             <input id="profile-avatar-file" type="file" accept="image/*" />
@@ -892,7 +893,8 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
   <script>
     const SUPABASE_URL = "https://cybiujutkcqzhbzdjali.supabase.co";
     const SUPABASE_KEY = "sb_publishable_BkwXn-kom2THTqTebaR9_A_zMwfvw9y";
-    const APP_VERSION = "2026.12.20-1";
+    const APP_VERSION = "2026.12.20-2";
+    const ASSET_VER = encodeURIComponent(APP_VERSION);
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const ROLE_PERMISSIONS = {
@@ -1054,10 +1056,11 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       const heroAvatar = document.getElementById("home-hero-avatar");
       const welcome = document.getElementById("home-welcome");
       const rolesInfo = document.getElementById("home-roles-info");
+      const fallbackSrc = `./logo.svg?v=${ASSET_VER}`;
       if (heroAvatar) {
         const avatarUrl = String(currentProfile?.avatar_url || "").trim();
-        heroAvatar.src = avatarUrl || "./logo.svg";
-        heroAvatar.onerror = () => { heroAvatar.onerror = null; heroAvatar.src = "./logo.svg"; };
+        heroAvatar.src = avatarUrl || fallbackSrc;
+        heroAvatar.onerror = () => { heroAvatar.onerror = null; heroAvatar.src = fallbackSrc; };
       }
       if (welcome) welcome.textContent = nick ? `Witaj, ${nick}` : (name ? `Witaj, ${name}` : "Witaj w No Limit Squad");
       if (rolesInfo) rolesInfo.textContent = `${name || currentUser?.email || "Członek"} • role: ${formatRolesListPl(currentRoles)}`;
@@ -1066,10 +1069,11 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
     function fillProfileForm() {
       if (!currentProfile) return;
       const profileAvatar = document.getElementById("profile-avatar-img");
+      const fallbackSrc = `./logo.svg?v=${ASSET_VER}`;
       if (profileAvatar) {
         const avatarUrl = String(currentProfile.avatar_url || "").trim();
-        profileAvatar.src = avatarUrl || "./logo.svg";
-        profileAvatar.onerror = () => { profileAvatar.onerror = null; profileAvatar.src = "./logo.svg"; };
+        profileAvatar.src = avatarUrl || fallbackSrc;
+        profileAvatar.onerror = () => { profileAvatar.onerror = null; profileAvatar.src = fallbackSrc; };
       }
       document.getElementById("profile-phone").value = currentProfile.phone || "";
       document.getElementById("ice-name").value = currentProfile.ice_contact_name || "";
@@ -1841,7 +1845,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       const renderRows = list => list.map(m => {
         const label = String(m.display_name || "").trim() || (m.nickname ? String(m.nickname).toUpperCase() : "Uzupełnij profil");
         return `<tr>
-          <td><img class="avatar-sm" src="./logo.svg" alt="" />${escapeHtml(label)}</td>
+          <td><img class="avatar-sm" src="./logo.svg?v=${ASSET_VER}" alt="" />${escapeHtml(label)}</td>
           <td>${escapeHtml(m.nickname ? String(m.nickname).toUpperCase() : "-")}</td>
           <td>${renderRoleBadges(m)}</td>
         </tr>`;
