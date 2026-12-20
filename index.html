@@ -4,10 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#111827" />
-  <link rel="icon" href="./apple-touch-icon.png?v=2026.12.20-3" sizes="any" />
-  <link rel="icon" type="image/svg+xml" href="./logo.svg?v=2026.12.20-3" />
-  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=2026.12.20-3" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2026.12.20-3" />
+  <link rel="icon" href="./apple-touch-icon.png?v=2026.12.20-8" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="./logo.svg?v=2026.12.20-8" />
+  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=2026.12.20-8" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2026.12.20-8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="No Limit Squad" />
@@ -33,7 +33,7 @@
       inset: 0;
       background:
         linear-gradient(rgba(15, 23, 42, 0.80), rgba(15, 23, 42, 0.88)),
-        url("./logo.svg?v=2026.12.20-3") center center / cover no-repeat;
+        url("./logo.svg?v=2026.12.20-8") center center / cover no-repeat;
       pointer-events: none;
       z-index: 0;
     }
@@ -312,7 +312,7 @@
         <div style="min-width:0; flex:1 1 200px;">
           <h1 style="margin:0;">No Limit Squad</h1>
           <div class="muted" id="session-info">Niezalogowany</div>
-          <div class="muted" style="font-size:11px; margin-top:2px;" id="app-version-info">v2026.12.20-3</div>
+          <div class="muted" style="font-size:11px; margin-top:2px;" id="app-version-info">v2026.12.20-8</div>
         </div>
         <div class="row" style="gap:6px;">
           <button type="button" id="refresh-btn" class="secondary sm">Odśwież</button>
@@ -384,7 +384,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       <!-- STRONA GŁÓWNA -->
       <div class="card tab" id="tab-home">
         <div class="home-hero">
-          <img id="home-hero-avatar" class="home-logo" src="./logo.svg?v=2026.12.20-3" alt="Zdjęcie profilowe lub logo No Limit Squad" />
+          <img id="home-hero-avatar" class="home-logo" src="./logo.svg?v=2026.12.20-8" alt="Zdjęcie profilowe lub logo No Limit Squad" />
           <div style="font-size:20px; font-weight:700;" id="home-welcome">Witaj w No Limit Squad</div>
           <div class="muted" id="home-roles-info"></div>
         </div>
@@ -413,7 +413,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       <div class="card tab hidden" id="tab-profile">
         <h3 style="margin-top:0;">Mój profil</h3>
         <div class="row" style="margin-bottom:12px;">
-          <img id="profile-avatar-img" class="avatar" src="./logo.svg?v=2026.12.20-3" alt="Zdjęcie profilowe" />
+          <img id="profile-avatar-img" class="avatar" src="./logo.svg?v=2026.12.20-8" alt="Zdjęcie profilowe" />
           <div class="field">
             <label for="profile-avatar-file">Zdjęcie profilowe (JPG / PNG / WEBP)</label>
             <input id="profile-avatar-file" type="file" accept="image/*" />
@@ -900,7 +900,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
   <script>
     const SUPABASE_URL = "https://cybiujutkcqzhbzdjali.supabase.co";
     const SUPABASE_KEY = "sb_publishable_BkwXn-kom2THTqTebaR9_A_zMwfvw9y";
-    const APP_VERSION = "2026.12.20-3";
+    const APP_VERSION = "2026.12.20-8";
     const ASSET_VER = encodeURIComponent(APP_VERSION);
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -1007,6 +1007,13 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       const p = String(name || "").trim().replace(/\s+/g, " ").split(" ");
       return p.length <= 1 ? (p[0] || fallback) : `${p[0]} ${p[p.length - 1].charAt(0).toUpperCase()}.`;
     };
+    const formatMemberNameByContext = (profileOrName, context = "public", fallback = "Członek") => {
+      const raw = typeof profileOrName === "string"
+        ? profileOrName
+        : getMemberDisplayName(profileOrName, fallback);
+      if (context === "admin_accounts") return raw;
+      return formatMemberShortName(raw, fallback);
+    };
     const renderRoleBadges = r => sortRoles(r).map(x => `<span class="role-pill">${escapeHtml(formatRoleLabel(x))}</span>`).join("");
     const visibilityBadge = vis => vis === "open"
       ? `<span class="badge-vis-open">Otwarte</span>`
@@ -1089,7 +1096,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
 
     function fillHomeHero() {
       const nick = currentProfile?.nickname ? String(currentProfile.nickname).toUpperCase() : "";
-      const name = String(currentProfile?.full_name || "").trim();
+      const name = formatMemberNameByContext(currentProfile, "session", currentUser?.email || "Członek");
       const heroAvatar = document.getElementById("home-hero-avatar");
       const welcome = document.getElementById("home-welcome");
       const rolesInfo = document.getElementById("home-roles-info");
@@ -1099,8 +1106,8 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         heroAvatar.src = avatarUrl || fallbackSrc;
         heroAvatar.onerror = () => { heroAvatar.onerror = null; heroAvatar.src = fallbackSrc; };
       }
-      if (welcome) welcome.textContent = nick ? `Witaj, ${nick}` : (name ? `Witaj, ${name}` : "Witaj w No Limit Squad");
-      if (rolesInfo) rolesInfo.textContent = `${name || currentUser?.email || "Członek"} • role: ${formatRolesListPl(currentRoles)}`;
+      if (welcome) welcome.textContent = nick ? `Witaj, ${nick}` : `Witaj, ${name}`;
+      if (rolesInfo) rolesInfo.textContent = `${name} • role: ${formatRolesListPl(currentRoles)}`;
     }
 
     function fillProfileForm() {
@@ -1242,7 +1249,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       if (error) return alert("Błąd zapisu profilu: " + error.message);
 
       currentProfile = { ...currentProfile, full_name, nickname, phone, age, motorcycle, profile_completed: true };
-      document.getElementById("session-info").textContent = `${full_name} • role: ${formatRolesListPl(currentRoles)}`;
+      document.getElementById("session-info").textContent = `${formatMemberNameByContext(currentProfile, "session", currentUser.email)} • role: ${formatRolesListPl(currentRoles)}`;
       fillHomeHero();
       fillProfileForm();
       syncOnboardingModals();
@@ -1494,12 +1501,16 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         let maxPaidEnd = null;
         for (const r of myRows) { const ed = parsePeriodEndDate(r.period_label, r.paid_date); if (ed && (!maxPaidEnd || ed > maxPaidEnd)) maxPaidEnd = ed; }
         const now = new Date();
-        const isPaid = maxPaidEnd && maxPaidEnd >= new Date(now.getFullYear(), now.getMonth(), 1);
-        const nextDue = isPaid ? new Date(maxPaidEnd.getFullYear(), maxPaidEnd.getMonth() + 1, 15) : new Date(now.getFullYear(), now.getMonth(), 15);
-        const overdue = !isPaid && new Date(now.getFullYear(), now.getMonth(), now.getDate()) > nextDue;
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const curMonthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+        const isCurrentMonthCovered = Boolean(maxPaidEnd && maxPaidEnd >= curMonthEnd);
+        const nextDue = maxPaidEnd
+          ? new Date(maxPaidEnd.getFullYear(), maxPaidEnd.getMonth() + 1, 15)
+          : new Date(now.getFullYear(), now.getMonth(), 15);
+        const overdue = !isCurrentMonthCovered && today > new Date(now.getFullYear(), now.getMonth(), 15);
 
         const paidText = maxPaidEnd ? formatDatePl(maxPaidEnd) : "Brak wpłat";
-        const paidCls = `stat-value ${maxPaidEnd && isPaid ? "ok" : "late"}`;
+        const paidCls = `stat-value ${maxPaidEnd && isCurrentMonthCovered ? "ok" : "late"}`;
         const nextText = formatDatePl(nextDue);
         const nextCls = `stat-value ${overdue ? "late" : "warn"}`;
 
@@ -1527,14 +1538,14 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
     function renderAdminFeesTable() {
       const box = document.getElementById("admin-fees-list");
       if (!box || !isBoardRole(currentRoles)) return;
-      const nameById = new Map(membersCache.map(m => [m.id, `${getMemberDisplayName(m, m.email || m.id)}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}`]));
+      const nameById = new Map(membersCache.map(m => [m.id, `${formatMemberNameByContext(m, "public", m.email || m.id)}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}`]));
       if (!feesCache.length) { box.innerHTML = `<div class="muted">Brak zarejestrowanych składek.</div>`; return; }
       box.innerHTML = `<div class="table-wrap"><table class="fees-admin-table">
         <tr><th>Członek</th><th>Status</th><th class="nowrap">Okres (od – do)</th><th class="nowrap">Data wpłaty</th><th class="nowrap">Kwota</th><th>Tytuł</th><th></th></tr>
         ${feesCache.slice(0, 60).map(r => {
           const isLinked = Boolean(r.member_id);
           const isEditing = String(editingFeeId) === String(r.id);
-          const who = isLinked ? (nameById.get(r.member_id) || r.member_id) : `${r.pending_full_name || "Nieznany"}${r.pending_nickname ? ` ("${String(r.pending_nickname).toUpperCase()}")` : ""}`;
+          const who = isLinked ? (nameById.get(r.member_id) || r.member_id) : `${formatMemberNameByContext(r.pending_full_name || "Nieznany", "public")}${r.pending_nickname ? ` ("${String(r.pending_nickname).toUpperCase()}")` : ""}`;
           const badge = isLinked ? `<span class="badge-ok">Powiązane</span>` : `<span class="badge-pending">Czeka na rejestrację</span>`;
           if (isEditing) {
             return `<tr>
@@ -1785,10 +1796,10 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       const box = document.getElementById("rides-list");
       box.innerHTML = (rides || []).length
         ? rides.map(r => {
-          const displayName = getMemberDisplayName(r.profiles, "Członek");
+          const displayName = formatMemberNameByContext(r.profiles, "rides", "Członek");
           return `
           <div class="rsvp-box">
-            <div>${renderAvatarImg(r.user_id, r.profiles?.avatar_url, "avatar-xs", "")}🏍️ <b>${escapeHtml(isBoardRole(currentRoles) ? displayName : formatMemberShortName(displayName))}</b>: ${escapeHtml(r.start_location)} → ${escapeHtml(r.destination)} ${r.note ? "(" + escapeHtml(r.note) + ")" : ""}</div>
+            <div>${renderAvatarImg(r.user_id, r.profiles?.avatar_url, "avatar-xs", "")}🏍️ <b>${escapeHtml(displayName)}</b>: ${escapeHtml(r.start_location)} → ${escapeHtml(r.destination)} ${r.note ? "(" + escapeHtml(r.note) + ")" : ""}</div>
             ${renderRsvpControls("ride", r.id, rideRsvpsMap.get(String(r.id)) || [])}
           </div>
         `;
@@ -1892,7 +1903,8 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       }
 
       const renderRows = list => list.map(m => {
-        const label = String(m.display_name || "").trim() || (m.nickname ? String(m.nickname).toUpperCase() : "Uzupełnij profil");
+        const rawLabel = String(m.display_name || "").trim() || (m.nickname ? String(m.nickname).toUpperCase() : "Uzupełnij profil");
+        const label = formatMemberNameByContext(rawLabel, "public", "Uzupełnij profil");
         return `<tr>
           <td>${renderAvatarImg(m.id, m.avatar_url, "avatar-sm", label)}${escapeHtml(label)}</td>
           <td>${escapeHtml(m.nickname ? String(m.nickname).toUpperCase() : "-")}</td>
@@ -1927,7 +1939,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       }
       renderAdminMembersStats(membersCache);
       const sel = document.getElementById("fee-member");
-      if (sel) sel.innerHTML = membersCache.map(m => `<option value="${m.id}">${escapeHtml(getMemberDisplayName(m, m.email || m.id))}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}</option>`).join("");
+      if (sel) sel.innerHTML = membersCache.map(m => `<option value="${m.id}">${escapeHtml(formatMemberNameByContext(m, "public", m.email || m.id))}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}</option>`).join("");
       const box = document.getElementById("members-role-list");
       box.innerHTML = `<div class="table-wrap"><table>
         <tr><th>Członek</th><th>Telefon / ICE</th><th>Role</th><th>Hasło tymczasowe</th><th>Akcje</th></tr>
@@ -1939,10 +1951,10 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
             m.profile_completed === false ? `<span class="badge-pending" style="margin-left:4px;">Brak danych</span>` : ""
           ].join("");
           return `<tr>
-            <td>${renderAvatarImg(m.id, m.avatar_url, "avatar-sm", "")}<b>${escapeHtml(m.full_name || "(do uzupełnienia)")}</b><div class="muted">${escapeHtml(m.nickname || "")} • ${escapeHtml(m.email || "")}</div></td>
+            <td>${renderAvatarImg(m.id, m.avatar_url, "avatar-sm", "")}<b>${escapeHtml(formatMemberNameByContext(m, "admin_accounts", "(do uzupełnienia)"))}</b><div class="muted">${escapeHtml(m.nickname || "")} • ${escapeHtml(m.email || "")}</div></td>
             <td><div>${escapeHtml(m.phone || "-")}</div><div class="muted">ICE: ${iceText}</div></td>
             <td><div class="roles-checks">${ALL_ROLES.map(r => `<label><input type="checkbox" class="role-cb" data-member="${m.id}" value="${r}" ${mr.includes(r) ? "checked" : ""}/><span>${escapeHtml(formatRoleLabel(r))}</span></label>`).join("")}</div><button type="button" class="sm save-roles-btn" data-member="${m.id}" style="margin-top:4px;">Zapisz role</button></td>
-            <td>${statusBadges}<br/>${isAdminOrPresident(currentRoles) ? `<button type="button" class="sm secondary temp-pass-btn" data-id="${m.id}" data-name="${escapeHtml(getMemberDisplayName(m, m.email || m.id))}" style="margin-top:4px;">Ustaw tymczasowe</button>` : ""}</td>
+            <td>${statusBadges}<br/>${isAdminOrPresident(currentRoles) ? `<button type="button" class="sm secondary temp-pass-btn" data-id="${m.id}" data-name="${escapeHtml(formatMemberNameByContext(m, "admin_accounts", m.email || m.id))}" style="margin-top:4px;">Ustaw tymczasowe</button>` : ""}</td>
             <td class="action-cell">
               <button type="button" class="dots-btn" data-member-dots="${m.id}">⋮</button>
               <div class="dots-menu hidden" id="member-menu-${m.id}">
@@ -2052,7 +2064,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
           ? `<div class="muted">Łącznie zgłoszeń: <b>${rows.length}</b> (${rows.reduce((s,o)=>s+Number(o.quantity||1),0)} szt.)</div>`
           : `<div class="muted">Brak zgłoszeń.</div>`;
         document.getElementById("admin-orders-list").innerHTML = rows.length
-          ? `<div class="table-wrap"><table><tr><th>Członek</th><th>Produkt</th><th>Rozmiar / Ilość</th><th>Status</th></tr>${rows.map(o => `<tr><td>${renderAvatarImg(o.user_id, o.profiles?.avatar_url, "avatar-xs", "")}${escapeHtml(getMemberDisplayName(o.profiles, o.user_id))}</td><td>${escapeHtml(o.merch_products?.name || "Produkt")}</td><td>${escapeHtml(o.size)} × ${o.quantity}</td><td><select class="order-status-select" data-order="${o.id}">${ORDER_STATUSES.map(st => `<option value="${st}" ${o.status===st?"selected":""}>${st}</option>`).join("")}</select></td></tr>`).join("")}</table></div>`
+          ? `<div class="table-wrap"><table><tr><th>Członek</th><th>Produkt</th><th>Rozmiar / Ilość</th><th>Status</th></tr>${rows.map(o => `<tr><td>${renderAvatarImg(o.user_id, o.profiles?.avatar_url, "avatar-xs", "")}${escapeHtml(formatMemberNameByContext(o.profiles, "orders", o.user_id))}</td><td>${escapeHtml(o.merch_products?.name || "Produkt")}</td><td>${escapeHtml(o.size)} × ${o.quantity}</td><td><select class="order-status-select" data-order="${o.id}">${ORDER_STATUSES.map(st => `<option value="${st}" ${o.status===st?"selected":""}>${st}</option>`).join("")}</select></td></tr>`).join("")}</table></div>`
           : `<div class="muted">Brak zamówień.</div>`;
         document.querySelectorAll(".order-status-select").forEach(sel => sel.addEventListener("change", async () => {
           await sb.from("merch_orders").update({ status: sel.value }).eq("id", sel.dataset.order);
@@ -2086,7 +2098,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       currentProfile = profile || {};
       if (currentUser.id && currentProfile.avatar_url) rememberAvatar(currentUser.id, currentProfile.avatar_url);
       currentRoles = normalizeRoles(currentProfile);
-      const label = String(currentProfile.full_name || "").trim() || currentUser.email;
+      const label = formatMemberNameByContext(currentProfile, "session", currentUser.email);
       info.textContent = `${label} • role: ${formatRolesListPl(currentRoles)}`;
       authCard.classList.add("hidden"); appPanel.classList.remove("hidden"); logoutBtn.classList.remove("hidden");
       applyRoleVisibility();
@@ -2220,3 +2232,4 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
   </script>
 </body>
 </html>
+```[cite: 7]
