@@ -9,238 +9,59 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
-      min-height: 100%;
-      margin: 0;
-      background: #0f172a;
-      color: #f8fafc;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      overflow-x: clip;
+      min-height: 100%; margin: 0; background: #0f172a; color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif; overflow-x: clip;
     }
-    body { position: relative; }
     body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background:
-        linear-gradient(rgba(15, 23, 42, 0.80), rgba(15, 23, 42, 0.88)),
-        url("./logo.svg") center center / cover no-repeat;
-      pointer-events: none;
-      z-index: 0;
+      content: ""; position: fixed; inset: 0;
+      background: linear-gradient(rgba(15,23,42,.82), rgba(15,23,42,.90)), url("./logo.svg") center/cover no-repeat;
+      pointer-events: none; z-index: 0;
     }
-    .wrap {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 16px;
-    }
+    .wrap { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 16px; }
     .card {
-      background: rgba(30, 41, 59, 0.90);
-      backdrop-filter: blur(4px);
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
+      background: rgba(30,41,59,.92); border: 1px solid #334155;
+      border-radius: 12px; padding: 14px; margin-bottom: 12px;
     }
     .board-box {
-      background: rgba(23, 32, 51, 0.94);
-      border: 1px dashed #f97316;
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 12px;
+      background: rgba(23,32,51,.95); border: 1px dashed #f97316;
+      border-radius: 10px; padding: 12px; margin-top: 12px;
     }
     .board-title { margin: 0 0 10px; color: #fb923c; font-size: 15px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 180px; min-width: 0; }
+    .field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 190px; min-width: 0; }
     .field label { font-size: 12px; color: #cbd5e1; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
-    .stat-box { background: rgba(15, 23, 42, 0.86); border: 1px solid #334155; border-radius: 10px; padding: 12px; }
-    .stat-label { color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .stat-value { font-size: 18px; font-weight: 700; margin-top: 4px; word-break: break-word; }
-    .ok { color: #4ade80; }
-    .warn { color: #fbbf24; }
-    .late { color: #f87171; }
-    .badge-pending { background: #7c2d12; color: #fed7aa; padding: 2px 7px; border-radius: 6px; font-size: 12px; }
-    .badge-ok { background: #14532d; color: #bbf7d0; padding: 2px 7px; border-radius: 6px; font-size: 12px; }
-    .badge-survey { background: #1e3a8a; color: #bfdbfe; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
-    .badge-vis-club { background: #334155; color: #f8fafc; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
-    .badge-vis-open { background: #065f46; color: #d1fae5; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
-    .badge-vis-charity { background: #9a3412; color: #ffedd5; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
-    .badge-cancelled { background: #7f1d1d; color: #fecaca; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; }
-    .role-pill {
-      display: inline-block;
-      background: #1e293b;
-      border: 1px solid #475569;
-      color: #e2e8f0;
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 11px;
-      margin: 1px 2px 1px 0;
+    input, select, button {
+      padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; font-size: 14px; max-width: 100%;
     }
-    input, select, textarea, button {
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      font-size: 14px;
-      max-width: 100%;
-    }
-    input, select, textarea { background: #0f172a; color: #f8fafc; min-width: 0; flex: 1 1 180px; }
-    textarea { resize: vertical; min-height: 70px; font-family: inherit; }
-    input[type="checkbox"] { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: #f97316; }
-    .field input, .field select, .field textarea { width: 100%; flex: none; }
-    .uppercase-input { text-transform: uppercase; }
-    button { background: #f97316; color: #fff; border: none; font-weight: 600; cursor: pointer; flex: 0 0 auto; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    input, select { background: #0f172a; color: #f8fafc; min-width: 0; flex: 1 1 180px; }
+    .field input, .field select { width: 100%; flex: none; }
+    button { background: #f97316; color: #fff; border: none; font-weight: 600; cursor: pointer; }
     button.secondary { background: #334155; }
-    button.danger { background: #991b1b; color: #fee2e2; }
-    button.sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
-    button.active-rsvp { outline: 2px solid #f8fafc; }
+    button.sm { padding: 6px 10px; font-size: 12px; }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .tabs button { flex: 1 1 auto; }
-    .muted { color: #94a3b8; font-size: 13px; overflow-wrap: anywhere; }
+    .muted { color: #94a3b8; font-size: 13px; }
     .hidden { display: none; }
-    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; min-width: 560px; }
-    table.fees-admin-table { min-width: 780px; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; min-width: 620px; }
     th, td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; font-size: 13px; vertical-align: middle; }
-    th.nowrap, td.nowrap { white-space: nowrap; }
-    h1 { font-size: 24px; }
-
-    .rsvp-box {
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
+    .avatar {
+      width: 84px; height: 84px; border-radius: 50%; object-fit: cover;
+      border: 2px solid #f97316; background: #0f172a;
     }
-    .event-meta { font-size: 13px; color: #cbd5e1; margin-top: 6px; line-height: 1.5; }
-    .event-desc { font-size: 13px; color: #e2e8f0; margin-top: 6px; white-space: pre-wrap; }
-    .event-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .rsvp-counts { font-size: 12px; color: #cbd5e1; margin: 8px 0 6px; }
-    .rsvp-notes { font-size: 12px; color: #94a3b8; margin-top: 6px; }
-
-    details.optional-box {
-      margin-top: 10px;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 10px;
+    .avatar-sm { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 6px; }
+    .link-btn {
+      background: none; border: none; color: #fb923c; padding: 4px 0; font-size: 13px;
+      text-decoration: underline; cursor: pointer; font-weight: 500;
     }
-    details.optional-box > summary {
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
-      color: #cbd5e1;
-      user-select: none;
-    }
-
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.80);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
+      position: fixed; inset: 0; background: rgba(2,6,23,.86);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 200;
     }
     .modal-backdrop.hidden { display: none; }
     .modal-card {
-      width: 100%;
-      max-width: 580px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: #1e293b;
-      border: 1px solid #f97316;
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .nick-warn {
-      background: #431407;
-      border: 1px solid #f97316;
-      color: #fed7aa;
-      padding: 8px 10px;
-      border-radius: 8px;
-      margin-bottom: 8px;
-      font-size: 13px;
-    }
-
-    .checkbox-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 10px;
-      font-size: 13px;
-      color: #f8fafc;
-      cursor: pointer;
-    }
-    .roles-checks { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .roles-checks label { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #e2e8f0; cursor: pointer; }
-    .roles-checks input[type="checkbox"] { width: 15px; height: 15px; }
-
-    .action-cell { position: relative; width: 48px; text-align: right; white-space: nowrap; }
-    .dots-btn {
-      background: transparent;
-      border: 1px solid #475569;
-      color: #f8fafc;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 16px;
-      line-height: 1.1;
-      cursor: pointer;
-    }
-    .dots-menu {
-      position: absolute;
-      right: 8px;
-      top: 38px;
-      background: #0f172a;
-      border: 1px solid #475569;
-      border-radius: 8px;
-      min-width: 165px;
-      z-index: 30;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
-      overflow: hidden;
-    }
-    .dots-menu button {
-      display: block;
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      border: none;
-      border-bottom: 1px solid #1e293b;
-      border-radius: 0;
-      padding: 9px 12px;
-      font-size: 13px;
-      font-weight: 500;
-      color: #f8fafc;
-    }
-    .dots-menu button:last-child { border-bottom: none; }
-    .dots-menu button:hover { background: #1e293b; }
-    .dots-menu button.delete-opt { color: #f87171; }
-
-    .inline-input { padding: 6px 8px; font-size: 12px; border-radius: 6px; width: 100%; min-width: 90px; }
-    .inline-actions { display: flex; gap: 4px; justify-content: flex-end; }
-
-    @media (max-width: 640px) {
-      .wrap { padding: 10px; }
-      .card { padding: 12px; border-radius: 10px; }
-      h1 { font-size: 21px; }
-      .row > input,
-      .row > select,
-      .row > textarea,
-      .row > button,
-      .field {
-        flex: 1 1 100%;
-        width: 100%;
-      }
-      .tabs button {
-        flex: 1 1 calc(50% - 4px);
-        font-size: 13px;
-        padding: 9px 10px;
-      }
-      table { min-width: 460px; }
-      table.fees-admin-table { min-width: 740px; }
+      width: 100%; max-width: 460px; background: #1e293b;
+      border: 1px solid #f97316; border-radius: 12px; padding: 16px;
     }
   </style>
 </head>
@@ -248,7 +69,7 @@
   <div class="wrap">
     <div class="card">
       <div class="row" style="justify-content: space-between;">
-        <div style="min-width:0; flex:1 1 200px;">
+        <div>
           <h1 style="margin:0;">No Limit Squad</h1>
           <div class="muted" id="session-info">Niezalogowany</div>
         </div>
@@ -256,334 +77,115 @@
       </div>
     </div>
 
-    <!-- Ekran logowania / rejestracji -->
+    <!-- Logowanie / Reset hasła -->
     <div class="card" id="auth-card">
-      <div class="tabs" style="margin-bottom:12px;">
-        <button type="button" id="btn-show-login">Mam konto — Logowanie</button>
-        <button type="button" class="secondary" id="btn-show-signup">Nowy członek — Rejestracja</button>
+      <h3 style="margin-top:0;">Logowanie członka</h3>
+      <div class="row">
+        <input id="login-email" type="email" placeholder="Twój e-mail" autocomplete="username" />
+        <input id="login-password" type="password" placeholder="Hasło" autocomplete="current-password" />
+        <button type="button" id="btn-login">Zaloguj</button>
       </div>
-
-      <div id="login-form">
-        <h3 style="margin-top:0;">Logowanie członka</h3>
-        <div class="row">
-          <input id="login-email" type="email" placeholder="Twój e-mail" />
-          <input id="login-password" type="password" placeholder="Hasło" />
-          <button type="button" id="btn-login">Zaloguj</button>
-        </div>
+      <div style="margin-top:8px;">
+        <button type="button" class="link-btn" id="btn-forgot-password">Zapomniałem hasła — wyślij link resetujący</button>
       </div>
-
-      <form id="signup-form" class="hidden" novalidate>
-        <h3 style="margin-top:0;">Rejestracja nowego członka</h3>
-        <div class="row" style="margin-bottom:8px;">
-          <input id="reg-name" placeholder="Imię i nazwisko *" required />
-          <input id="reg-nickname" class="uppercase-input" placeholder="Pseudonim / ksywka *" required />
-        </div>
-        <div class="row" style="margin-bottom:8px;">
-          <input id="reg-phone" type="tel" placeholder="Telefon (np. +48 600 000 000) *" required />
-          <input id="reg-age" type="number" min="16" max="100" placeholder="Wiek *" required />
-          <input id="reg-moto" placeholder="Motocykl (np. Honda Hornet 600) *" required />
-        </div>
-        <div class="row" style="margin-bottom:8px;">
-          <input id="reg-email" type="email" placeholder="E-mail *" required />
-          <input id="reg-password" type="password" minlength="6" placeholder="Hasło (min. 6 znaków) *" required />
-        </div>
-        <label class="checkbox-row">
-          <input id="reg-rules" type="checkbox" required />
-          <span>Oświadczam, że zapoznałem/am się i akceptuję Regulamin działalności Stowarzyszenia zwykłego No Limit Squad (w tym składkę 15 zł/mies.). *</span>
-        </label>
-        <div class="row">
-          <button type="submit" id="btn-signup">Załóż konto</button>
-        </div>
-      </form>
     </div>
 
     <!-- Panel główny -->
     <div id="app-panel" class="hidden">
       <div class="tabs">
-        <button type="button" class="secondary" data-tab="finance">Finanse i składki</button>
-        <button type="button" class="secondary" data-tab="rides">Jazdy i wydarzenia</button>
-        <button type="button" class="secondary" data-tab="polls">Głosowania</button>
-        <button type="button" class="secondary" data-tab="shop">Zamówienia</button>
+        <button type="button" class="secondary" data-tab="profile">Profil</button>
         <button type="button" class="secondary" data-tab="directory">Członkowie</button>
-        <button type="button" class="secondary board-only hidden" data-tab="fees">Składki (Zarząd)</button>
-        <button type="button" class="secondary board-only hidden" data-tab="members">Członkowie i role</button>
+        <button type="button" class="secondary board-only hidden" data-tab="members">Członkowie i ICE (Zarząd)</button>
       </div>
 
-      <!-- FINANSE I SKŁADKI -->
-      <div class="card tab" id="tab-finance">
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label">Stan kasy stowarzyszenia</div>
-            <div class="stat-value" id="club-balance-box">Ładowanie...</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Suma składek</div>
-            <div class="stat-value" id="fees-total-box">Ładowanie...</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Opłacone składki do</div>
-            <div class="stat-value" id="paid-until-box">—</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Najbliższy termin składki</div>
-            <div class="stat-value" id="next-due-box">—</div>
-          </div>
-        </div>
-        <div class="muted" style="margin-bottom:14px;">Składki członkowskie wynoszą <b>15 zł/mies.</b> i są płatne do <b>15. dnia każdego miesiąca</b>.</div>
-
-        <h3>Finanse stowarzyszenia — wpływy i wydatki</h3>
-        <div id="balance-box" style="font-size:16px; font-weight:700; margin-bottom:10px;">Ładowanie...</div>
-        <div id="finance-list"></div>
-
-        <div class="board-box board-only hidden">
-          <h4 class="board-title">Zarząd / Skarbnik — Dodaj wpis finansowy</h4>
-          <div class="row">
-            <select id="fin-type">
-              <option value="income">Wpływ (+)</option>
-              <option value="expense">Wydatek (-)</option>
-            </select>
-            <input id="fin-title" placeholder="Tytuł (np. Naszywki, Wynajem)" />
-            <input id="fin-amount" type="number" step="0.01" min="0.01" placeholder="Kwota (zł)" />
-            <input id="fin-date" type="date" />
-            <button type="button" id="btn-add-finance">Zapisz wpis</button>
+      <!-- ZAKŁADKA PROFIL -->
+      <div class="card tab" id="tab-profile">
+        <h3 style="margin-top:0;">Mój profil</h3>
+        <div class="row" style="margin-bottom:12px;">
+          <img id="profile-avatar-img" class="avatar" src="./logo.svg" alt="Zdjęcie profilowe" />
+          <div class="field">
+            <label for="profile-avatar-file">Zdjęcie profilowe (JPG / PNG / WEBP)</label>
+            <input id="profile-avatar-file" type="file" accept="image/*" />
+            <button type="button" class="sm" id="btn-upload-avatar" style="margin-top:6px; width:fit-content;">Wgraj zdjęcie</button>
           </div>
         </div>
 
-        <hr style="border-color:#334155; margin:16px 0;" />
-        <h3>Moje składki członkowskie — historia</h3>
-        <div id="fees-list"></div>
-      </div>
-
-      <!-- SKŁADKI (ZARZĄD) -->
-      <div class="card tab hidden board-only" id="tab-fees">
-        <h3 style="margin-top:0;">Dodawanie składek członkowskich (Zarząd / Skarbnik)</h3>
-        <div class="tabs" style="margin-bottom:10px;">
-          <button type="button" id="btn-fee-mode-member">Członek z listy</button>
-          <button type="button" class="secondary" id="btn-fee-mode-manual">Wpis z ręki (przed rejestracją)</button>
-        </div>
-        <div class="row" style="margin-bottom:10px;">
-          <div class="field" id="fee-member-field">
-            <label for="fee-member">Członek</label>
-            <select id="fee-member"></select>
-          </div>
-          <div class="field hidden" id="fee-manual-name-field">
-            <label for="fee-manual-name">Imię i nazwisko</label>
-            <input id="fee-manual-name" placeholder="Imię i nazwisko" />
-          </div>
-          <div class="field hidden" id="fee-manual-nick-field">
-            <label for="fee-manual-nick">Pseudonim / ksywka</label>
-            <input id="fee-manual-nick" class="uppercase-input" placeholder="Pseudonim / ksywka" />
-          </div>
-          <div class="field">
-            <label for="fee-date">Data opłacenia</label>
-            <input id="fee-date" type="date" />
-          </div>
-          <div class="field">
-            <label for="fee-start-month">Miesiąc od którego zapłacono</label>
-            <select id="fee-start-month">
-              <option value="1">01 — Styczeń</option><option value="2">02 — Luty</option><option value="3">03 — Marzec</option>
-              <option value="4">04 — Kwiecień</option><option value="5">05 — Maj</option><option value="6">06 — Czerwiec</option>
-              <option value="7">07 — Lipiec</option><option value="8">08 — Sierpień</option><option value="9">09 — Wrzesień</option>
-              <option value="10">10 — Październik</option><option value="11">11 — Listopad</option><option value="12">12 — Grudzień</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="fee-start-year">Rok</label>
-            <input id="fee-start-year" type="number" min="2020" max="2040" />
-          </div>
-          <div class="field">
-            <label for="fee-months-count">Na ile miesięcy (max 24)</label>
-            <select id="fee-months-count"></select>
-          </div>
-        </div>
         <div class="row" style="margin-bottom:10px;">
           <div class="field">
-            <label for="fee-amount">Kwota łączna (zł)</label>
-            <input id="fee-amount" type="number" step="0.01" min="0.01" placeholder="np. 15.00 / 60.00" />
-          </div>
-          <div class="field">
-            <label for="fee-ref">Tytuł / nr przelewu (opcjonalnie)</label>
-            <input id="fee-ref" placeholder="np. Składka przelew / gotówka" />
+            <label for="profile-phone">Numer telefonu</label>
+            <input id="profile-phone" type="tel" placeholder="+48 600 000 000" />
           </div>
           <div class="field" style="align-self:flex-end;">
-            <button type="button" id="btn-add-fee">Zapisz składkę</button>
+            <button type="button" id="btn-save-phone">Zapisz numer telefonu</button>
           </div>
         </div>
-        <div class="muted" id="fee-period-preview">Okres: —</div>
-        <hr style="border-color:#334155; margin:16px 0;" />
-        <h4>Ostatnio zarejestrowane składki w klubie</h4>
-        <div id="admin-fees-list"></div>
-      </div>
 
-      <!-- JAZDY I WYDARZENIA -->
-      <div class="card tab hidden" id="tab-rides">
-        <h3>Szybkie Lotki</h3>
-        <div class="row">
-          <input id="ride-start" placeholder="Start (np. Częstochowa)" />
-          <input id="ride-dest" placeholder="Cel (np. Jura)" />
-          <input id="ride-note" placeholder="Notatka (np. spokojne tempo)" />
-          <button type="button" id="btn-add-ride">Dodaj wyjazd</button>
-        </div>
-        <div id="rides-list" style="margin-top:10px;"></div>
-
-        <hr style="border-color:#334155; margin:16px 0;" />
-        <h3>Wydarzenia i propozycje wyjazdów</h3>
-        <div id="events-list"></div>
-
-        <div class="board-box board-only hidden">
-          <h4 class="board-title">Zarząd — Dodaj wydarzenie lub propozycję wyjazdu</h4>
-          <div class="muted" style="margin-bottom:6px;"><b>Must-have:</b></div>
-          <div class="row" style="margin-bottom:8px;">
-            <div class="field">
-              <label for="evt-title">Nazwa wydarzenia *</label>
-              <input id="evt-title" placeholder="np. Niedzielny przelot na Jurę" />
-            </div>
-            <div class="field">
-              <label for="evt-type">Typ</label>
-              <select id="evt-type">
-                <option value="club_event">Wydarzenie klubu</option>
-                <option value="ride_proposal">Propozycja wyjazdu</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="evt-starts">Data i godzina zbiórki *</label>
-              <input id="evt-starts" type="datetime-local" />
-            </div>
-          </div>
-          <div class="row" style="margin-bottom:8px;">
-            <div class="field">
-              <label for="evt-meeting">Miejsce zbiórki *</label>
-              <input id="evt-meeting" placeholder="np. Orlen, ul. Warszawska" />
-            </div>
-            <div class="field">
-              <label for="evt-destination">Lokalizacja docelowa *</label>
-              <input id="evt-destination" placeholder="np. Zamek Ogrodzieniec" />
-            </div>
-          </div>
+        <div class="board-box" style="border-style:solid; border-color:#475569;">
+          <h4 class="board-title" style="color:#f8fafc;">Kontakty ICE (opcjonalnie — widoczne tylko dla Zarządu)</h4>
           <div class="row">
             <div class="field">
-              <label for="evt-desc">Opis *</label>
-              <textarea id="evt-desc" placeholder="Trasa, przerwy, zasady, ważne info..."></textarea>
+              <label for="ice-name">Imię i nazwisko / relacja</label>
+              <input id="ice-name" placeholder="np. Anna Kowalska (żona)" />
             </div>
-          </div>
-
-          <details class="optional-box">
-            <summary>Opcjonalne (godzina odjazdu, widoczność, FB, prowadzący, tempo, mapa)</summary>
-            <div class="row" style="margin-top:10px;">
-              <div class="field">
-                <label for="evt-departure">Godzina odjazdu (wyjazd kół)</label>
-                <input id="evt-departure" type="datetime-local" />
-              </div>
-              <div class="field">
-                <label for="evt-visibility">Status / widoczność</label>
-                <select id="evt-visibility">
-                  <option value="club">Klubowe</option>
-                  <option value="open">Otwarte</option>
-                  <option value="charity">Akcja charytatywna</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="evt-leader">Kontakt / prowadzący trasę</label>
-                <input id="evt-leader" placeholder="np. Ksywka / +48 600 000 000" />
-              </div>
+            <div class="field">
+              <label for="ice-phone">Telefon ICE</label>
+              <input id="ice-phone" type="tel" placeholder="+48 600 000 000" />
             </div>
-            <div class="row" style="margin-top:8px;">
-              <div class="field">
-                <label for="evt-fb-url">Link do wydarzenia na FB</label>
-                <input id="evt-fb-url" type="url" placeholder="https://www.facebook.com/events/..." />
-              </div>
-              <div class="field">
-                <label for="evt-pace">Tempo jazdy</label>
-                <input id="evt-pace" placeholder="np. turystyczne / dynamiczne" />
-              </div>
-              <div class="field">
-                <label for="evt-map-url">Link do mapy / pinezki</label>
-                <input id="evt-map-url" type="url" placeholder="https://maps.google.com/..." />
-              </div>
+            <div class="field" style="align-self:flex-end;">
+              <button type="button" id="btn-save-ice">Zapisz ICE</button>
             </div>
-          </details>
-
-          <div class="row" style="margin-top:10px;">
-            <button type="button" id="btn-add-event">Dodaj wydarzenie</button>
           </div>
         </div>
-      </div>
 
-      <!-- GŁOSOWANIA -->
-      <div class="card tab hidden" id="tab-polls">
-        <h3>Głosowania zdalne</h3>
-        <div id="polls-list"></div>
-        <div class="board-box board-only hidden">
-          <h4 class="board-title">Zarząd — Utwórz nowe głosowanie</h4>
+        <div class="board-box" style="border-style:solid; border-color:#475569;">
+          <h4 class="board-title" style="color:#f8fafc;">Zmiana hasła</h4>
           <div class="row">
-            <input id="poll-question" placeholder="Treść pytania" />
-            <button type="button" id="btn-add-poll">Opublikuj ankietę</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- SKLEPIK -->
-      <div class="card tab hidden" id="tab-shop">
-        <h3 style="margin-top:0;">Sklepik / sondaż zamówień klubowych</h3>
-        <div class="board-box" style="border-style:solid; border-color:#475569; margin-top:0; margin-bottom:14px;">
-          <h4 class="board-title" style="color:#f8fafc;">Twoje bieżące zamówienie</h4>
-          <div id="cart-items-list" class="muted">Koszyk jest pusty.</div>
-          <div class="row" style="margin-top:10px; justify-content:space-between;">
-            <div class="muted" id="cart-summary-text">Razem pozycji: 0 (0 szt.)</div>
-            <div class="row" style="gap:8px;">
-              <button type="button" class="secondary sm" id="btn-clear-cart">Wyczyść</button>
-              <button type="button" id="btn-submit-cart" disabled>Sprawdź i zamów</button>
+            <div class="field">
+              <label for="new-password">Nowe hasło (min. 6 znaków)</label>
+              <input id="new-password" type="password" minlength="6" placeholder="Nowe hasło" />
+            </div>
+            <div class="field">
+              <label for="new-password-2">Powtórz nowe hasło</label>
+              <input id="new-password-2" type="password" minlength="6" placeholder="Powtórz hasło" />
+            </div>
+            <div class="field" style="align-self:flex-end;">
+              <button type="button" id="btn-change-password">Zmień hasło</button>
             </div>
           </div>
         </div>
-        <div id="products-list"></div>
-        <div class="board-box board-only hidden">
-          <h4 class="board-title">Zarząd — Dodaj produkt do sklepiku</h4>
-          <div class="row">
-            <input id="prod-name" placeholder="Nazwa produktu" />
-            <input id="prod-price" type="number" step="0.01" min="0" placeholder="Cena (0 = sondaż)" value="0" />
-            <input id="prod-sizes" placeholder="Rozmiary" value="S,M,L,XL,XXL,3XL,4XL" />
-            <button type="button" id="btn-add-product">Dodaj produkt</button>
-          </div>
-        </div>
-        <h4 style="margin-top:16px;">Moje wysłane zgłoszenia / zamówienia</h4>
-        <div id="orders-list"></div>
-        <div class="board-box board-only hidden">
-          <h4 class="board-title">Zarząd — Podsumowanie zapotrzebowania</h4>
-          <div id="admin-orders-summary"></div>
-          <h4 class="board-title" style="margin-top:14px;">Zarząd — Wszystkie zgłoszenia / zamówienia</h4>
-          <div id="admin-orders-list"></div>
-        </div>
       </div>
 
-      <!-- CZŁONKOWIE -->
+      <!-- LISTA CZŁONKÓW (BEZ ICE) -->
       <div class="card tab hidden" id="tab-directory">
-        <h3>Lista członków klubu</h3>
-        <div class="muted" style="margin-bottom:8px;">Widoczne są wyłącznie imię, pierwsza litera nazwiska, ksywka oraz role.</div>
-        <div id="members-directory-list"></div>
+        <h3 style="margin-top:0;">Członkowie klubu</h3>
+        <div id="directory-list"></div>
       </div>
 
-      <!-- CZŁONKOWIE I ROLE -->
+      <!-- ZARZĄD / ADMIN: ICE + HASŁO TYMCZASOWE -->
       <div class="card tab hidden board-only" id="tab-members">
-        <h3>Zarządzanie członkami, rolami i moderacją</h3>
-        <div id="members-role-list"></div>
+        <h3 style="margin-top:0;">Zarząd — kontakty ICE i hasła tymczasowe</h3>
+        <div class="muted" style="margin-bottom:8px;">
+          Admin / Prezes nie widzi obecnego hasła członka. Ustawienie hasła tymczasowego wymusi jego zmianę przy kolejnym logowaniu.
+        </div>
+        <div id="admin-members-list"></div>
       </div>
     </div>
   </div>
 
-  <!-- Modal potwierdzenia ksywki -->
-  <div class="modal-backdrop hidden" id="order-confirm-modal" role="dialog" aria-modal="true">
+  <!-- Modal wymuszonej zmiany hasła po ustawieniu hasła tymczasowego -->
+  <div class="modal-backdrop hidden" id="force-password-modal" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <h3 style="margin-top:0;">Czy na pewno taka ksywka na plecach?</h3>
-      <div id="order-confirm-preview"></div>
-      <label class="checkbox-row" style="margin-top:10px;">
-        <input type="checkbox" id="order-confirm-check" />
-        <span>Potwierdzam pisownię ksywek, rozmiarów i kolorów.</span>
-      </label>
-      <div class="row" style="justify-content:flex-end; margin-top:12px;">
-        <button type="button" class="secondary" id="btn-cancel-confirm">Wróć i popraw</button>
-        <button type="button" id="btn-confirm-send" disabled>Wyślij zamówienie</button>
+      <h3 style="margin-top:0; color:#fb923c;">Wymagana zmiana hasła</h3>
+      <p class="muted">Ustawiono dla Ciebie hasło tymczasowe. Przed dalszym korzystaniem z panelu ustaw własne hasło.</p>
+      <div class="field" style="margin-bottom:8px;">
+        <label for="force-pass-1">Nowe hasło (min. 6 znaków)</label>
+        <input id="force-pass-1" type="password" minlength="6" />
       </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label for="force-pass-2">Powtórz nowe hasło</label>
+        <input id="force-pass-2" type="password" minlength="6" />
+      </div>
+      <button type="button" id="btn-force-password" style="width:100%;">Zapisz nowe hasło i odblokuj panel</button>
     </div>
   </div>
 
@@ -593,661 +195,161 @@
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const BOARD_ROLES = new Set(["president", "vice_president", "treasurer", "admin", "board"]);
-    const ALL_ROLES = ["member", "board", "treasurer", "vice_president", "president", "admin"];
-    const ORDER_STATUSES = ["Oczekujące", "Opłacone", "Wysłane", "Zrealizowane", "Anulowane"];
+    const ADMIN_ROLES = new Set(["admin", "president"]);
 
     let currentUser = null;
+    let currentProfile = null;
     let currentRoles = ["member"];
-    let membersCache = [];
-    let publicMembersCache = [];
-    let feesCache = [];
-    let eventsCache = [];
-    let editingFeeId = null;
-    let feeMode = "member";
-    let totalFeesAmount = 0;
-    let financeBalance = 0;
-    let shopCart = [];
-    let rideRsvpsMap = new Map();
-    let eventRsvpsMap = new Map();
 
-    const normalizeRoles = input => {
-      const raw = Array.isArray(input) ? input : (Array.isArray(input?.roles) ? input.roles : (input?.role ? [input.role] : ["member"]));
-      const cleaned = [...new Set(raw.map(r => String(r || "").trim().toLowerCase()).filter(Boolean))];
-      return cleaned.length ? cleaned : ["member"];
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const normalizeRoles = p => {
+      const raw = Array.isArray(p?.roles) ? p.roles : (p?.role ? [p.role] : ["member"]);
+      const clean = [...new Set(raw.map(r => String(r || "").trim().toLowerCase()).filter(Boolean))];
+      return clean.length ? clean : ["member"];
     };
-    const isBoardRole = r => normalizeRoles(r).some(x => BOARD_ROLES.has(x));
-    const isAdminOnly = r => normalizeRoles(r).includes("admin");
-    const isAdminOrPresident = r => { const x = normalizeRoles(r); return x.includes("admin") || x.includes("president"); };
-    const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    const formatMemberShortName = (name, fallback = "Członek") => {
-      const p = String(name || "").trim().replace(/\s+/g, " ").split(" ");
-      return p.length <= 1 ? (p[0] || fallback) : `${p[0]} ${p[p.length - 1].charAt(0).toUpperCase()}.`;
-    };
-    const renderRoleBadges = r => normalizeRoles(r).map(x => `<span class="role-pill">${escapeHtml(x)}</span>`).join("");
-
-    function visibilityBadge(vis) {
-      if (vis === "open") return `<span class="badge-vis-open">Otwarte</span>`;
-      if (vis === "charity") return `<span class="badge-vis-charity">Akcja charytatywna</span>`;
-      return `<span class="badge-vis-club">Klubowe</span>`;
-    }
-
-    function applyRoleVisibility() {
-      const canManage = isBoardRole(currentRoles);
-      document.querySelectorAll(".board-only").forEach(el => el.classList.toggle("hidden", !canManage));
-    }
-
-    function switchAuth(mode) {
-      const isLogin = mode === "login";
-      document.getElementById("login-form")?.classList.toggle("hidden", !isLogin);
-      document.getElementById("signup-form")?.classList.toggle("hidden", isLogin);
-      document.getElementById("btn-show-login").className = isLogin ? "" : "secondary";
-      document.getElementById("btn-show-signup").className = isLogin ? "secondary" : "";
-    }
+    const isBoard = () => currentRoles.some(r => BOARD_ROLES.has(r));
+    const isAdmin = () => currentRoles.some(r => ADMIN_ROLES.has(r));
 
     function showTab(name) {
-      if ((name === "members" || name === "fees") && !isBoardRole(currentRoles)) return;
+      if (name === "members" && !isBoard()) return;
       document.querySelectorAll(".tab").forEach(el => el.classList.add("hidden"));
       document.getElementById("tab-" + name)?.classList.remove("hidden");
     }
 
-    function closeAllDotsMenus() {
-      document.querySelectorAll(".dots-menu").forEach(m => m.classList.add("hidden"));
+    function applyRolesUI() {
+      document.querySelectorAll(".board-only").forEach(el => el.classList.toggle("hidden", !isBoard()));
     }
 
-    function bindUppercaseInputs(root = document) {
-      root.querySelectorAll(".uppercase-input").forEach(input => {
-        if (input.dataset.upperBound) return;
-        input.dataset.upperBound = "1";
-        input.addEventListener("input", () => {
-          const pos = input.selectionStart;
-          const upper = input.value.toUpperCase();
-          if (input.value !== upper) {
-            input.value = upper;
-            if (pos !== null) input.setSelectionRange(pos, pos);
-          }
-        });
-      });
+    function fillProfileForm() {
+      if (!currentProfile) return;
+      document.getElementById("profile-avatar-img").src = currentProfile.avatar_url || "./logo.svg";
+      document.getElementById("profile-phone").value = currentProfile.phone || "";
+      document.getElementById("ice-name").value = currentProfile.ice_contact_name || "";
+      document.getElementById("ice-phone").value = currentProfile.ice_contact_phone || "";
     }
 
-    function formatDatePl(dateObj) {
-      return `${String(dateObj.getDate()).padStart(2,"0")}.${String(dateObj.getMonth()+1).padStart(2,"0")}.${dateObj.getFullYear()}`;
+    async function uploadAvatar() {
+      const file = document.getElementById("profile-avatar-file")?.files?.[0];
+      if (!file || !currentUser) return alert("Wybierz zdjęcie.");
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const path = `${currentUser.id}/avatar.${ext || "jpg"}`;
+
+      const { error: upErr } = await sb.storage.from("avatars").upload(path, file, { upsert: true });
+      if (upErr) return alert("Błąd wysyłania zdjęcia: " + upErr.message);
+
+      const { data } = sb.storage.from("avatars").getPublicUrl(path);
+      const avatarUrl = `${data.publicUrl}?t=${Date.now()}`;
+      const { error: dbErr } = await sb.from("profiles").update({ avatar_url: avatarUrl }).eq("id", currentUser.id);
+      if (dbErr) return alert("Błąd zapisu zdjęcia: " + dbErr.message);
+
+      currentProfile.avatar_url = avatarUrl;
+      fillProfileForm();
+      await loadDirectory();
+      alert("Zdjęcie profilowe zaktualizowane.");
     }
 
-    function renderClubFinanceSummary() {
-      const net = Number(totalFeesAmount || 0) + Number(financeBalance || 0);
-      const box = document.getElementById("club-balance-box");
-      if (box) {
-        box.textContent = `${net.toFixed(2)} zł`;
-        box.className = `stat-value ${net >= 0 ? "ok" : "late"}`;
-      }
-    }
-
-    function initFeeFormDefaults() {
-      const today = new Date();
-      const isoToday = today.toISOString().slice(0, 10);
-      const finDate = document.getElementById("fin-date");
-      const feeDate = document.getElementById("fee-date");
-      const sm = document.getElementById("fee-start-month");
-      const sy = document.getElementById("fee-start-year");
-      const mc = document.getElementById("fee-months-count");
-      if (finDate && !finDate.value) finDate.value = isoToday;
-      if (feeDate && !feeDate.value) feeDate.value = isoToday;
-      if (sm && !sm.value) sm.value = String(today.getMonth() + 1);
-      if (sy && !sy.value) sy.value = String(today.getFullYear());
-      if (mc && mc.options.length === 0) {
-        for (let i = 1; i <= 24; i++) {
-          const o = document.createElement("option");
-          o.value = String(i);
-          o.textContent = i === 1 ? "1 miesiąc" : `${i} mies.`;
-          mc.appendChild(o);
-        }
-      }
-      updateFeePeriodPreview();
-    }
-
-    function getFeePeriodDetails() {
-      const month = Number(document.getElementById("fee-start-month")?.value || 1);
-      const year = Number(document.getElementById("fee-start-year")?.value || new Date().getFullYear());
-      const count = Math.min(24, Math.max(1, Number(document.getElementById("fee-months-count")?.value || 1)));
-      const startYM = `${year}-${String(month).padStart(2, "0")}`;
-      const endDateObj = new Date(year, month - 1 + count, 0);
-      const endYM = `${endDateObj.getFullYear()}-${String(endDateObj.getMonth() + 1).padStart(2, "0")}`;
-      return { month, year, count, startYM, endYM, endDateObj, periodLabel: count === 1 ? startYM : `${startYM}..${endYM}` };
-    }
-
-    function formatFeePeriodRange(periodLabel, paidDate) {
-      const clean = String(periodLabel || "").trim();
-      const range = clean.match(/^(\d{4})[-/.](\d{1,2})\.\.(\d{4})[-/.](\d{1,2})$/);
-      if (range) {
-        const s = `${String(range[2]).padStart(2,"0")}.${range[1]}`;
-        const e = `${String(range[4]).padStart(2,"0")}.${range[3]}`;
-        return s === e ? s : `${s} – ${e}`;
-      }
-      const ym = clean.match(/^(\d{4})[-/.](\d{1,2})$/);
-      if (ym) return `${String(ym[2]).padStart(2,"0")}.${ym[1]}`;
-      if (clean) return clean;
-      if (paidDate) {
-        const d = new Date(paidDate);
-        if (!Number.isNaN(d.getTime())) return `${String(d.getMonth()+1).padStart(2,"0")}.${d.getFullYear()}`;
-      }
-      return "-";
-    }
-
-    function updateFeePeriodPreview() {
-      const p = document.getElementById("fee-period-preview");
-      if (!p) return;
-      const d = getFeePeriodDetails();
-      p.textContent = `Okres: ${formatFeePeriodRange(d.periodLabel, null)} • Opłacone do: ${formatDatePl(d.endDateObj)} (${d.count} mies.)`;
-    }
-
-    function setFeeMode(mode) {
-      feeMode = mode === "manual" ? "manual" : "member";
-      const isManual = feeMode === "manual";
-      document.getElementById("fee-member-field")?.classList.toggle("hidden", isManual);
-      document.getElementById("fee-manual-name-field")?.classList.toggle("hidden", !isManual);
-      document.getElementById("fee-manual-nick-field")?.classList.toggle("hidden", !isManual);
-      document.getElementById("btn-fee-mode-member").className = isManual ? "secondary" : "";
-      document.getElementById("btn-fee-mode-manual").className = isManual ? "" : "secondary";
-    }
-
-    async function loadFinance() {
-      const balanceBox = document.getElementById("balance-box");
-      const listBox = document.getElementById("finance-list");
-      try {
-        const { data, error } = await sb.from("finance_entries").select("*").order("entry_date", { ascending: false });
-        if (error) throw error;
-        const rows = data || [];
-        financeBalance = rows.reduce((s, r) => s + (r.entry_type === "income" ? Number(r.amount) : -Number(r.amount)), 0);
-        if (balanceBox) balanceBox.textContent = `Bilans wpisów (wpływy / wydatki): ${financeBalance.toFixed(2)} zł`;
-        if (listBox) {
-          listBox.innerHTML = rows.length
-            ? `<div class="table-wrap"><table><tr><th>Data</th><th>Typ</th><th>Na co / Tytuł</th><th>Kwota</th></tr>${rows.map(r =>
-                `<tr><td>${escapeHtml(r.entry_date)}</td><td>${r.entry_type === "income" ? "Wpływ" : "Wydatek"}</td><td>${escapeHtml(r.title)}</td><td>${r.entry_type === "income" ? "+" : "-"}${Number(r.amount).toFixed(2)} zł</td></tr>`
-              ).join("")}</table></div>`
-            : `<div class="muted">Brak wpisów finansowych.</div>`;
-        }
-      } catch (e) {
-        financeBalance = 0;
-        if (balanceBox) balanceBox.textContent = "Bilans wpisów: brak dostępu";
-        if (listBox) listBox.innerHTML = `<div class="muted">Nie udało się pobrać historii finansów.</div>`;
-      } finally {
-        renderClubFinanceSummary();
-      }
-    }
-
-    function parsePeriodEndDate(periodLabel, paidDate) {
-      const clean = (periodLabel || "").trim();
-      const range = clean.match(/^(\d{4})[-/.](\d{1,2})\.\.(\d{4})[-/.](\d{1,2})$/);
-      if (range) return new Date(Number(range[3]), Number(range[4]), 0);
-      const ym = clean.match(/^(\d{4})[-/.](\d{1,2})$/);
-      if (ym) return new Date(Number(ym[1]), Number(ym[2]), 0);
-      if (paidDate) {
-        const d = new Date(paidDate);
-        if (!Number.isNaN(d.getTime())) return new Date(d.getFullYear(), d.getMonth() + 1, 0);
-      }
-      return null;
-    }
-
-    async function loadFees() {
-      const totalBox = document.getElementById("fees-total-box");
-      const paidUntilBox = document.getElementById("paid-until-box");
-      const nextDueBox = document.getElementById("next-due-box");
-      const myBox = document.getElementById("fees-list");
-      try {
-        const [{ data: totalRpc, error: rpcError }, { data, error }] = await Promise.all([
-          sb.rpc("membership_fees_total"),
-          sb.from("membership_fees").select("*").order("paid_date", { ascending: false })
-        ]);
-        const rows = error ? [] : (data || []);
-        feesCache = rows;
-        totalFeesAmount = (!rpcError && totalRpc !== null && totalRpc !== undefined)
-          ? Number(totalRpc)
-          : rows.reduce((s, r) => s + Number(r.amount || 0), 0);
-
-        if (totalBox) {
-          totalBox.textContent = `${totalFeesAmount.toFixed(2)} zł`;
-          totalBox.className = "stat-value";
-        }
-
-        const myRows = rows.filter(r => r.member_id === currentUser?.id);
-        let maxPaidEnd = null;
-        for (const r of myRows) {
-          const endDate = parsePeriodEndDate(r.period_label, r.paid_date);
-          if (endDate && (!maxPaidEnd || endDate > maxPaidEnd)) maxPaidEnd = endDate;
-        }
-        const now = new Date();
-        const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-        const isPaid = maxPaidEnd && maxPaidEnd >= currentMonthStart;
-        const nextDue = isPaid
-          ? new Date(maxPaidEnd.getFullYear(), maxPaidEnd.getMonth() + 1, 15)
-          : new Date(now.getFullYear(), now.getMonth(), 15);
-        const overdue = !isPaid && new Date(now.getFullYear(), now.getMonth(), now.getDate()) > nextDue;
-
-        if (paidUntilBox) {
-          paidUntilBox.textContent = maxPaidEnd ? formatDatePl(maxPaidEnd) : "Brak wpłat";
-          paidUntilBox.className = `stat-value ${maxPaidEnd && isPaid ? "ok" : "late"}`;
-        }
-        if (nextDueBox) {
-          nextDueBox.textContent = formatDatePl(nextDue);
-          nextDueBox.className = `stat-value ${overdue ? "late" : "warn"}`;
-        }
-        if (myBox) {
-          myBox.innerHTML = myRows.length
-            ? `<div class="table-wrap"><table><tr><th>Okres (od – do)</th><th>Data wpłaty</th><th>Kwota</th><th>Tytuł</th></tr>${myRows.map(r =>
-                `<tr><td class="nowrap"><b>${escapeHtml(formatFeePeriodRange(r.period_label, r.paid_date))}</b></td><td class="nowrap">${escapeHtml(r.paid_date)}</td><td class="nowrap">${Number(r.amount).toFixed(2)} zł</td><td>${escapeHtml(r.payment_ref || "-")}</td></tr>`
-              ).join("")}</table></div>`
-            : `<div class="muted">Brak zarejestrowanych składek na Twoim koncie.</div>`;
-        }
-        renderAdminFeesTable();
-      } catch (e) {
-        totalFeesAmount = 0;
-        if (totalBox) totalBox.textContent = "—";
-        if (paidUntilBox) paidUntilBox.textContent = "—";
-        if (nextDueBox) nextDueBox.textContent = "—";
-        if (myBox) myBox.innerHTML = `<div class="muted">Nie udało się pobrać składek.</div>`;
-      } finally {
-        renderClubFinanceSummary();
-      }
-    }
-
-    function renderAdminFeesTable() {
-      const box = document.getElementById("admin-fees-list");
-      if (!box || !isBoardRole(currentRoles)) return;
-      const nameById = new Map(membersCache.map(m => [m.id, `${m.full_name || m.email}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}`]));
-      if (!feesCache.length) {
-        box.innerHTML = `<div class="muted">Brak zarejestrowanych składek.</div>`;
-        return;
-      }
-      box.innerHTML = `<div class="table-wrap"><table class="fees-admin-table">
-        <tr><th>Członek</th><th>Status</th><th class="nowrap">Okres (od – do)</th><th class="nowrap">Data wpłaty</th><th class="nowrap">Kwota</th><th>Tytuł</th><th></th></tr>
-        ${feesCache.slice(0, 60).map(r => {
-          const isLinked = Boolean(r.member_id);
-          const isEditing = String(editingFeeId) === String(r.id);
-          const who = isLinked ? (nameById.get(r.member_id) || r.member_id) : `${r.pending_full_name || "Nieznany"}${r.pending_nickname ? ` ("${String(r.pending_nickname).toUpperCase()}")` : ""}`;
-          const badge = isLinked ? `<span class="badge-ok">Powiązane</span>` : `<span class="badge-pending">Czeka na rejestrację</span>`;
-          if (isEditing) {
-            return `<tr>
-              <td>${escapeHtml(who)}</td><td>${badge}</td>
-              <td><input class="inline-input" id="edit-period-${r.id}" value="${escapeHtml(r.period_label || "")}" /></td>
-              <td><input type="date" class="inline-input" id="edit-date-${r.id}" value="${escapeHtml(r.paid_date || "")}" /></td>
-              <td><input type="number" step="0.01" class="inline-input" id="edit-amount-${r.id}" value="${escapeHtml(r.amount)}" /></td>
-              <td><input class="inline-input" id="edit-ref-${r.id}" value="${escapeHtml(r.payment_ref || "")}" /></td>
-              <td class="action-cell"><div class="inline-actions"><button type="button" class="sm" data-save-fee="${r.id}">Zapisz</button><button type="button" class="sm secondary" data-cancel-fee="1">Anuluj</button></div></td>
-            </tr>`;
-          }
-          return `<tr>
-            <td>${escapeHtml(who)}</td><td class="nowrap">${badge}</td>
-            <td class="nowrap"><b>${escapeHtml(formatFeePeriodRange(r.period_label, r.paid_date))}</b></td>
-            <td class="nowrap">${escapeHtml(r.paid_date)}</td>
-            <td class="nowrap">${Number(r.amount).toFixed(2)} zł</td>
-            <td>${escapeHtml(r.payment_ref || "-")}</td>
-            <td class="action-cell">
-              <button type="button" class="dots-btn" data-dots-toggle="${r.id}">⋮</button>
-              <div class="dots-menu hidden" id="dots-menu-${r.id}">
-                <button type="button" data-edit-fee="${r.id}">Edytuj</button>
-                <button type="button" class="delete-opt" data-delete-fee="${r.id}">Usuń</button>
-              </div>
-            </td>
-          </tr>`;
-        }).join("")}
-      </table></div>`;
-      box.querySelectorAll("[data-dots-toggle]").forEach(b => b.addEventListener("click", e => {
-        e.stopPropagation();
-        const m = document.getElementById("dots-menu-" + b.dataset.dotsToggle);
-        const hidden = m?.classList.contains("hidden");
-        closeAllDotsMenus();
-        if (m && hidden) m.classList.remove("hidden");
-      }));
-      box.querySelectorAll("[data-edit-fee]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); closeAllDotsMenus(); editingFeeId = String(b.dataset.editFee); renderAdminFeesTable(); }));
-      box.querySelectorAll("[data-cancel-fee]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); editingFeeId = null; renderAdminFeesTable(); }));
-      box.querySelectorAll("[data-delete-fee]").forEach(b => b.addEventListener("click", async e => {
-        e.stopPropagation(); closeAllDotsMenus();
-        if (!confirm("Usunąć tę składkę?")) return;
-        const { error } = await sb.from("membership_fees").delete().eq("id", b.dataset.deleteFee);
-        if (error) return alert(error.message);
-        await loadFees();
-      }));
-      box.querySelectorAll("[data-save-fee]").forEach(b => b.addEventListener("click", async e => {
-        e.stopPropagation();
-        const id = b.dataset.saveFee;
-        const { error } = await sb.from("membership_fees").update({
-          period_label: document.getElementById(`edit-period-${id}`).value.trim(),
-          paid_date: document.getElementById(`edit-date-${id}`).value,
-          amount: Number(document.getElementById(`edit-amount-${id}`).value),
-          payment_ref: document.getElementById(`edit-ref-${id}`).value.trim() || null
-        }).eq("id", id);
-        if (error) return alert(error.message);
-        editingFeeId = null;
-        await loadFees();
-      }));
-    }
-
-    async function addFinanceEntry() {
-      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień.");
-      const entry_type = document.getElementById("fin-type").value;
-      const title = document.getElementById("fin-title").value.trim();
-      const amount = Number(document.getElementById("fin-amount").value);
-      const entry_date = document.getElementById("fin-date").value;
-      if (!title || !amount || amount <= 0 || !entry_date) return alert("Uzupełnij tytuł, kwotę i datę.");
-      const { error } = await sb.from("finance_entries").insert({ entry_type, title, amount, entry_date, created_by: currentUser.id });
-      if (error) return alert(error.message);
-      document.getElementById("fin-title").value = ""; document.getElementById("fin-amount").value = "";
-      await loadFinance();
-    }
-
-    async function addFee() {
-      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień.");
-      const paid_date = document.getElementById("fee-date").value;
-      const amount = Number(document.getElementById("fee-amount").value);
-      const ref = document.getElementById("fee-ref").value.trim();
-      const d = getFeePeriodDetails();
-      if (!paid_date || !amount || amount <= 0) return alert("Uzupełnij datę i kwotę.");
-      const payment_ref = ref ? `${ref} (${d.count} mies.)` : `${d.count} mies.`;
-      const payload = feeMode === "manual"
-        ? {
-            member_id: null,
-            pending_full_name: document.getElementById("fee-manual-name").value.trim(),
-            pending_nickname: document.getElementById("fee-manual-nick").value.trim().toUpperCase() || null,
-            period_label: d.periodLabel, amount, paid_date, payment_ref
-          }
-        : {
-            member_id: document.getElementById("fee-member").value,
-            period_label: d.periodLabel, amount, paid_date, payment_ref
-          };
-      if (feeMode === "manual" && !payload.pending_full_name) return alert("Wpisz imię i nazwisko.");
-      if (feeMode === "member" && !payload.member_id) return alert("Wybierz członka.");
-      const { error } = await sb.from("membership_fees").insert(payload);
-      if (error) return alert(error.message);
-      document.getElementById("fee-amount").value = ""; document.getElementById("fee-ref").value = "";
-      await loadFees();
-      alert("Składka zapisana.");
-    }
-
-    function summarizeRsvp(rows) {
-      const counts = { going: 0, maybe: 0, not_going: 0 };
-      let mine = { status: null, note: "" };
-      const notes = [];
-      for (const r of rows || []) {
-        if (counts[r.status] !== undefined) counts[r.status]++;
-        if (r.user_id === currentUser?.id) mine = { status: r.status, note: r.note || "" };
-        if (r.note && r.note.trim()) notes.push(`${r.status === "going" ? "Jadę" : r.status === "maybe" ? "Może" : "Nie jadę"}: ${r.note.trim()}`);
-      }
-      return { counts, mine, notes };
-    }
-
-    function renderRsvpControls(kind, id, rows) {
-      const { counts, mine, notes } = summarizeRsvp(rows);
-      return `
-        <div class="rsvp-counts">✅ Jadę: <b>${counts.going}</b> • 🤔 Może: <b>${counts.maybe}</b> • ❌ Nie jadę: <b>${counts.not_going}</b></div>
-        <div class="row">
-          <button type="button" class="sm ${mine.status === "going" ? "active-rsvp" : "secondary"}" data-rsvp="${kind}" data-id="${id}" data-status="going">Jadę</button>
-          <button type="button" class="sm ${mine.status === "maybe" ? "active-rsvp" : "secondary"}" data-rsvp="${kind}" data-id="${id}" data-status="maybe">Może</button>
-          <button type="button" class="sm ${mine.status === "not_going" ? "active-rsvp" : "secondary"}" data-rsvp="${kind}" data-id="${id}" data-status="not_going">Nie jadę</button>
-          <input type="text" data-rsvp-note="${kind}-${id}" value="${escapeHtml(mine.note)}" placeholder="Notatka (np. start spod stacji X, tempo turystyczne)" />
-          <button type="button" class="sm secondary" data-rsvp-save-note="${kind}" data-id="${id}">Zapisz notatkę</button>
-        </div>
-        ${notes.length ? `<div class="rsvp-notes">Uwagi: ${notes.slice(0, 6).map(escapeHtml).join(" • ")}</div>` : ""}
-      `;
-    }
-
-    async function saveRsvp(kind, id, statusOverride = null) {
+    async function savePhone() {
       if (!currentUser) return;
-      const table = kind === "ride" ? "ride_rsvps" : "event_rsvps";
-      const idCol = kind === "ride" ? "ride_id" : "event_id";
-      const note = document.querySelector(`[data-rsvp-note="${kind}-${id}"]`)?.value.trim() || null;
-      let status = statusOverride;
-      if (!status) {
-        const cur = (kind === "ride" ? rideRsvpsMap : eventRsvpsMap).get(String(id)) || [];
-        status = cur.find(r => r.user_id === currentUser.id)?.status || "going";
+      const phone = document.getElementById("profile-phone").value.trim();
+      const { error } = await sb.from("profiles").update({ phone }).eq("id", currentUser.id);
+      if (error) return alert("Błąd zapisu telefonu: " + error.message);
+      currentProfile.phone = phone;
+      alert("Numer telefonu zapisany.");
+    }
+
+    async function saveIce() {
+      if (!currentUser) return;
+      const ice_contact_name = document.getElementById("ice-name").value.trim() || null;
+      const ice_contact_phone = document.getElementById("ice-phone").value.trim() || null;
+      const { error } = await sb.from("profiles").update({ ice_contact_name, ice_contact_phone }).eq("id", currentUser.id);
+      if (error) return alert("Błąd zapisu ICE: " + error.message);
+      currentProfile.ice_contact_name = ice_contact_name;
+      currentProfile.ice_contact_phone = ice_contact_phone;
+      await loadAdminMembers();
+      alert("Kontakty ICE zapisane (widoczne tylko dla Zarządu).");
+    }
+
+    async function changeMyPassword(newPass, confirmPass, clearForced = false) {
+      if (!newPass || newPass.length < 6) return alert("Hasło musi mieć co najmniej 6 znaków.");
+      if (newPass !== confirmPass) return alert("Hasła nie są identyczne.");
+
+      const { error } = await sb.auth.updateUser({ password: newPass });
+      if (error) return alert("Błąd zmiany hasła: " + error.message);
+
+      if (clearForced && currentUser) {
+        await sb.from("profiles").update({ must_change_password: false }).eq("id", currentUser.id);
+        currentProfile.must_change_password = false;
+        document.getElementById("force-password-modal").classList.add("hidden");
       }
-      const { error } = await sb.from(table).upsert({ [idCol]: id, user_id: currentUser.id, status, note, updated_at: new Date().toISOString() }, { onConflict: `${idCol},user_id` });
-      if (error) return alert("Błąd RSVP: " + error.message);
-      await Promise.all([loadRides(), loadEvents()]);
+      document.getElementById("new-password").value = "";
+      document.getElementById("new-password-2").value = "";
+      alert("Hasło zostało zmienione.");
     }
 
-    function bindRsvpHandlers(root) {
-      root.querySelectorAll("[data-rsvp]").forEach(b => b.addEventListener("click", () => saveRsvp(b.dataset.rsvp, b.dataset.id, b.dataset.status)));
-      root.querySelectorAll("[data-rsvp-save-note]").forEach(b => b.addEventListener("click", () => saveRsvp(b.dataset.rsvpSaveNote, b.dataset.id, null)));
+    async function forgotPassword() {
+      const email = document.getElementById("login-email").value.trim();
+      if (!email) return alert("Najpierw wpisz swój adres e-mail w polu logowania.");
+      const redirectTo = `${window.location.origin}${window.location.pathname}`;
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) return alert("Błąd wysyłania resetu: " + error.message);
+      alert("Jeśli konto istnieje, wysłaliśmy link do resetu hasła na podany e-mail.");
     }
 
-    function formatEventFbPost(e) {
-      const lines = [`🏍️ ${e.title}`];
-      if (e.is_cancelled) lines.push("⚠️ UWAGA: WYDARZENIE ODWOŁANE");
-      if (e.starts_at) lines.push(`📅 Zbiórka: ${new Date(e.starts_at).toLocaleString("pl-PL")}`);
-      if (e.departure_at) lines.push(`🚀 Odjazd (koła): ${new Date(e.departure_at).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" })}`);
-      if (e.meeting_point) lines.push(`📍 Miejsce zbiórki: ${e.meeting_point}`);
-      if (e.destination) lines.push(`🏁 Cel: ${e.destination}`);
-      if (e.pace) lines.push(`⏱️ Tempo: ${e.pace}`);
-      if (e.leader_contact) lines.push(`👤 Prowadzący / kontakt: ${e.leader_contact}`);
-      if (e.description) lines.push(`\n${e.description}`);
-      if (e.map_url) lines.push(`\n🗺️ Mapa: ${e.map_url}`);
-      lines.push(`\n🔗 Panel i RSVP: ${window.location.href}`);
-      return lines.join("\n");
-    }
+    async function setTempPasswordForMember(userId, memberName) {
+      if (!isAdmin()) return alert("Tylko Admin lub Prezes może ustawić hasło tymczasowe.");
+      const tempPassword = prompt(`Ustaw hasło tymczasowe dla: ${memberName}\n(nie zobaczysz obecnego hasła; członek zmieni je przy logowaniu, min. 6 znaków):`);
+      if (!tempPassword) return;
+      if (tempPassword.length < 6) return alert("Hasło tymczasowe musi mieć min. 6 znaków.");
 
-    async function copyEventForFb(eventId) {
-      const ev = eventsCache.find(x => String(x.id) === String(eventId));
-      if (!ev) return;
-      const text = formatEventFbPost(ev);
-      try { await navigator.clipboard.writeText(text); alert("Skopiowano treść posta na FB!"); }
-      catch { prompt("Skopiuj treść posta na FB:", text); }
-    }
-
-    async function addEvent() {
-      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień.");
-      const title = document.getElementById("evt-title").value.trim();
-      const event_type = document.getElementById("evt-type").value;
-      const startsRaw = document.getElementById("evt-starts").value;
-      const meeting_point = document.getElementById("evt-meeting").value.trim();
-      const destination = document.getElementById("evt-destination").value.trim();
-      const description = document.getElementById("evt-desc").value.trim();
-      const departureRaw = document.getElementById("evt-departure").value;
-      if (!title || !startsRaw || !meeting_point || !destination || !description) return alert("Uzupełnij pola must-have.");
-      const { error } = await sb.from("events").insert({
-        title, event_type,
-        starts_at: new Date(startsRaw).toISOString(),
-        departure_at: departureRaw ? new Date(departureRaw).toISOString() : null,
-        meeting_point, destination, description,
-        visibility: document.getElementById("evt-visibility").value,
-        leader_contact: document.getElementById("evt-leader").value.trim() || null,
-        fb_event_url: document.getElementById("evt-fb-url").value.trim() || null,
-        pace: document.getElementById("evt-pace").value.trim() || null,
-        map_url: document.getElementById("evt-map-url").value.trim() || null,
-        is_cancelled: false,
-        created_by: currentUser.id
+      const { data, error } = await sb.functions.invoke("admin-set-temp-password", {
+        body: { userId, tempPassword }
       });
-      if (error) return alert(error.message);
-      ["evt-title","evt-starts","evt-meeting","evt-destination","evt-desc","evt-departure","evt-leader","evt-fb-url","evt-pace","evt-map-url"]
-        .forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
-      await loadEvents();
-      alert("Wydarzenie dodane.");
-    }
-
-    async function loadEvents() {
-      const [{ data: events }, { data: rsvps }] = await Promise.all([
-        sb.from("events").select("*").order("starts_at", { ascending: true }),
-        sb.from("event_rsvps").select("*").then(r => r.error ? { data: [] } : r)
-      ]);
-      eventsCache = events || [];
-      eventRsvpsMap = new Map();
-      for (const r of rsvps || []) {
-        const arr = eventRsvpsMap.get(String(r.event_id)) || [];
-        arr.push(r);
-        eventRsvpsMap.set(String(r.event_id), arr);
+      if (error || data?.error) {
+        return alert("Błąd ustawiania hasła tymczasowego: " + (data?.error || error?.message));
       }
-      const box = document.getElementById("events-list");
-      box.innerHTML = eventsCache.length
-        ? eventsCache.map(e => `
-          <div class="rsvp-box">
-            <div class="row" style="justify-content:space-between;">
-              <div><b>${escapeHtml(e.title)}</b> ${visibilityBadge(e.visibility)} ${e.is_cancelled ? `<span class="badge-cancelled">ODWOŁANE</span>` : ""}</div>
-              <span class="muted">${e.event_type === "club_event" ? "Wydarzenie klubu" : "Propozycja wyjazdu"}</span>
-            </div>
-            <div class="event-meta">
-              📅 Zbiórka: <b>${e.starts_at ? escapeHtml(new Date(e.starts_at).toLocaleString("pl-PL")) : "—"}</b>
-              ${e.departure_at ? ` • 🚀 Odjazd: <b>${escapeHtml(new Date(e.departure_at).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }))}</b>` : ""}
-              ${e.meeting_point ? `<br/>📍 Zbiórka: <b>${escapeHtml(e.meeting_point)}</b>` : ""}
-              ${e.destination ? ` → 🏁 Cel: <b>${escapeHtml(e.destination)}</b>` : ""}
-              ${e.pace ? `<br/>⏱️ Tempo: ${escapeHtml(e.pace)}` : ""}
-              ${e.leader_contact ? ` • 👤 Prowadzący: <b>${escapeHtml(e.leader_contact)}</b>` : ""}
-              ${e.map_url ? ` • <a href="${escapeHtml(e.map_url)}" target="_blank" rel="noopener" style="color:#fb923c;">Mapa</a>` : ""}
-              ${e.fb_event_url ? ` • <a href="${escapeHtml(e.fb_event_url)}" target="_blank" rel="noopener" style="color:#60a5fa;">Wydarzenie FB</a>` : ""}
-            </div>
-            ${e.description ? `<div class="event-desc">${escapeHtml(e.description)}</div>` : ""}
-            <div class="event-actions">
-              <button type="button" class="sm secondary copy-fb-btn" data-event="${e.id}">Kopiuj na FB</button>
-              ${isBoardRole(currentRoles) ? `<button type="button" class="sm secondary cancel-evt-btn" data-event="${e.id}">${e.is_cancelled ? "Przywróć" : "Odwołaj"}</button>` : ""}
-            </div>
-            ${renderRsvpControls("event", e.id, eventRsvpsMap.get(String(e.id)) || [])}
-          </div>
-        `).join("")
-        : `<div class="muted">Brak zaplanowanych wydarzeń.</div>`;
-      box.querySelectorAll(".copy-fb-btn").forEach(b => b.addEventListener("click", () => copyEventForFb(b.dataset.event)));
-      box.querySelectorAll(".cancel-evt-btn").forEach(b => b.addEventListener("click", async () => {
-        const ev = eventsCache.find(x => String(x.id) === String(b.dataset.event));
-        if (!ev) return;
-        const { error } = await sb.from("events").update({ is_cancelled: !ev.is_cancelled }).eq("id", ev.id);
-        if (error) return alert(error.message);
-        await loadEvents();
-      }));
-      bindRsvpHandlers(box);
+      await loadAdminMembers();
+      alert("Ustawiono hasło tymczasowe. Członek będzie musiał zmienić je przy pierwszym logowaniu.");
     }
 
-    async function loadRides() {
-      const [{ data: rides }, { data: rsvps }] = await Promise.all([
-        sb.from("ride_checkins").select("*, profiles(full_name)").order("created_at", { ascending: false }).limit(20),
-        sb.from("ride_rsvps").select("*").then(r => r.error ? { data: [] } : r)
-      ]);
-      rideRsvpsMap = new Map();
-      for (const r of rsvps || []) {
-        const arr = rideRsvpsMap.get(String(r.ride_id)) || [];
-        arr.push(r);
-        rideRsvpsMap.set(String(r.ride_id), arr);
-      }
-      const box = document.getElementById("rides-list");
-      box.innerHTML = (rides || []).length
-        ? rides.map(r => `
-          <div class="rsvp-box">
-            <div>🏍️ <b>${escapeHtml(isBoardRole(currentRoles) ? (r.profiles?.full_name || "Członek") : formatMemberShortName(r.profiles?.full_name))}</b>: ${escapeHtml(r.start_location)} → ${escapeHtml(r.destination)} ${r.note ? "(" + escapeHtml(r.note) + ")" : ""}</div>
-            ${renderRsvpControls("ride", r.id, rideRsvpsMap.get(String(r.id)) || [])}
-          </div>
-        `).join("")
-        : `<div class="muted">Brak aktywnych zgłoszeń wyjazdów.</div>`;
-      bindRsvpHandlers(box);
+    async function loadDirectory() {
+      const { data, error } = await sb.from("public_members").select("id, display_name, nickname, roles, avatar_url").order("display_name");
+      const box = document.getElementById("directory-list");
+      if (error) { box.innerHTML = `<div class="muted">${esc(error.message)}</div>`; return; }
+      box.innerHTML = `<div class="table-wrap"><table>
+        <tr><th>Członek</th><th>Ksywka</th><th>Role</th></tr>
+        ${(data || []).map(m => `
+          <tr>
+            <td><img class="avatar-sm" src="${esc(m.avatar_url || "./logo.svg")}" alt="" />${esc(m.display_name || "Członek")}</td>
+            <td>${esc(m.nickname || "-")}</td>
+            <td>${esc((m.roles || []).join(", "))}</td>
+          </tr>
+        `).join("")}
+      </table></div>`;
     }
 
-    async function addRide() {
-      const start = document.getElementById("ride-start").value.trim();
-      const dest = document.getElementById("ride-dest").value.trim();
-      const note = document.getElementById("ride-note").value.trim();
-      if (!start || !dest) return alert("Podaj start i cel.");
-      const { error } = await sb.from("ride_checkins").insert({ user_id: currentUser.id, start_location: start, destination: dest, note });
-      if (error) return alert(error.message);
-      document.getElementById("ride-start").value = ""; document.getElementById("ride-dest").value = ""; document.getElementById("ride-note").value = "";
-      await loadRides();
-    }
-
-    async function loadPolls() {
-      const { data } = await sb.from("polls").select("*").order("created_at", { ascending: false });
-      const c = document.getElementById("polls-list");
-      c.innerHTML = (data || []).length
-        ? data.map(p => `<div style="border-bottom:1px solid #334155; padding:10px 0;"><div><b>${escapeHtml(p.question)}</b></div><div class="row" style="margin-top:8px;">
-            <button type="button" class="vote-btn" data-poll="${p.id}" data-choice="for">Za</button>
-            <button type="button" class="secondary vote-btn" data-poll="${p.id}" data-choice="against">Przeciw</button>
-            <button type="button" class="secondary vote-btn" data-poll="${p.id}" data-choice="abstain">Wstrzymuję się</button>
-          </div></div>`).join("")
-        : `<div class="muted">Brak aktywnych głosowań.</div>`;
-      c.querySelectorAll(".vote-btn").forEach(b => b.addEventListener("click", async () => {
-        const { error } = await sb.from("poll_votes").upsert({ poll_id: b.dataset.poll, user_id: currentUser.id, choice: b.dataset.choice }, { onConflict: "poll_id,user_id" });
-        if (error) return alert(error.message);
-        alert("Głos zapisany!");
-      }));
-    }
-
-    async function loadPublicMembers() {
-      const { data, error } = await sb.from("public_members").select("id, display_name, nickname, roles").order("display_name", { ascending: true });
-      const box = document.getElementById("members-directory-list");
-      if (error) { box.innerHTML = `<div class="muted">${escapeHtml(error.message)}</div>`; return; }
-      publicMembersCache = data || [];
-      box.innerHTML = publicMembersCache.length
-        ? `<div class="table-wrap"><table><tr><th>Członek</th><th>Ksywka</th><th>Role</th></tr>${publicMembersCache.map(m => `<tr><td>${escapeHtml(m.display_name || "Członek")}</td><td>${escapeHtml(m.nickname ? String(m.nickname).toUpperCase() : "-")}</td><td>${renderRoleBadges(m)}</td></tr>`).join("")}</table></div>`
-        : `<div class="muted">Brak członków na liście.</div>`;
-    }
-
-    async function loadMembersAndRoles() {
-      if (!isBoardRole(currentRoles)) return;
-      const { data, error } = await sb.from("profiles").select("*").order("full_name", { ascending: true });
-      if (error) return;
-      membersCache = data || [];
-      const sel = document.getElementById("fee-member");
-      if (sel) sel.innerHTML = membersCache.map(m => `<option value="${m.id}">${escapeHtml(m.full_name || m.email)}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}</option>`).join("");
-      const box = document.getElementById("members-role-list");
-      box.innerHTML = `<div class="table-wrap"><table><tr><th>Członek</th><th>Ksywka</th><th>Role</th><th>Zapis</th></tr>${membersCache.map(m => {
-        const mr = normalizeRoles(m);
-        return `<tr><td><b>${escapeHtml(m.full_name || "-")}</b><div class="muted">${escapeHtml(m.email || "-")}</div></td><td>${escapeHtml(m.nickname || "-")}</td><td><div class="roles-checks">${ALL_ROLES.map(r => `<label><input type="checkbox" class="role-cb" data-member="${m.id}" value="${r}" ${mr.includes(r) ? "checked" : ""}/><span>${r}</span></label>`).join("")}</div></td><td><button type="button" class="sm save-roles-btn" data-member="${m.id}">Zapisz</button></td></tr>`;
-      }).join("")}</table></div>`;
-      box.querySelectorAll(".save-roles-btn").forEach(b => b.addEventListener("click", async () => {
-        const id = b.dataset.member;
-        const checked = [...box.querySelectorAll(`.role-cb[data-member="${id}"]:checked`)].map(cb => cb.value);
-        const nextRoles = normalizeRoles(checked);
-        const { error: err } = await sb.from("profiles").update({ roles: nextRoles, role: nextRoles[0] }).eq("id", id);
-        if (err) return alert(err.message);
-        alert("Role zaktualizowane.");
-        await refreshSession();
-      }));
-    }
-
-    function openOrderConfirmModal() {
-      if (!shopCart.length) return;
-      const hasNick = shopCart.some(i => Boolean(i.nickname));
-      document.getElementById("order-confirm-preview").innerHTML = `
-        ${hasNick ? `<div class="nick-warn">Zamówienie zawiera ksywki na nadruk. Sprawdź literówki przed wysłaniem.</div>` : ""}
-        <div class="table-wrap"><table><tr><th>Produkt</th><th>Rozmiar</th><th>Ksywka</th><th>Ilość</th></tr>
-        ${shopCart.map(i => `<tr><td><b>${escapeHtml(i.name)}</b></td><td>${escapeHtml(i.size)}</td><td>${i.nickname ? `<b>${escapeHtml(i.nickname)}</b>` : "—"}</td><td>${i.quantity}</td></tr>`).join("")}
-        </table></div>`;
-      document.getElementById("order-confirm-check").checked = false;
-      document.getElementById("btn-confirm-send").disabled = true;
-      document.getElementById("order-confirm-modal").classList.remove("hidden");
-    }
-
-    function renderCart() {
-      const box = document.getElementById("cart-items-list");
-      const sum = document.getElementById("cart-summary-text");
-      const btn = document.getElementById("btn-submit-cart");
-      if (!shopCart.length) { box.innerHTML = "Koszyk jest pusty."; sum.textContent = "Razem pozycji: 0 (0 szt.)"; btn.disabled = true; return; }
-      box.innerHTML = shopCart.map((i, idx) => `<div class="muted">• <b>${escapeHtml(i.name)}</b> (${escapeHtml(i.size)}${i.nickname ? `, ksywka: <b>${escapeHtml(i.nickname)}</b>` : ""}) × ${i.quantity} <button type="button" class="sm secondary" data-rem="${idx}">Usuń</button></div>`).join("");
-      box.querySelectorAll("[data-rem]").forEach(b => b.addEventListener("click", () => { shopCart.splice(Number(b.dataset.rem), 1); renderCart(); }));
-      sum.textContent = `Razem pozycji: ${shopCart.length} (${shopCart.reduce((a,b)=>a+b.quantity,0)} szt.)`;
-      btn.disabled = false;
-    }
-
-    async function loadShop() {
-      const { data } = await sb.from("merch_products").select("*").eq("is_active", true).order("id");
-      const prods = data || [];
-      document.getElementById("products-list").innerHTML = prods.map(p => {
-        const sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes : ["UNI"];
-        return `<div class="rsvp-box row"><b style="flex:1 1 160px;">${escapeHtml(p.name)}</b><select id="sz-${p.id}">${sizes.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("")}</select><input id="nk-${p.id}" class="uppercase-input" placeholder="Ksywka na nadruk" /><input id="qt-${p.id}" type="number" min="1" max="20" value="1" style="width:76px;flex:none;" /><button type="button" class="sm" data-add-p="${p.id}">Dodaj</button></div>`;
-      }).join("");
-      document.querySelectorAll("[data-add-p]").forEach(b => b.addEventListener("click", () => {
-        const p = prods.find(x => String(x.id) === b.dataset.addP);
-        if (!p) return;
-        const size = document.getElementById("sz-" + p.id).value;
-        const nickname = document.getElementById("nk-" + p.id).value.trim().toUpperCase();
-        const quantity = Math.min(20, Math.max(1, Number(document.getElementById("qt-" + p.id).value || 1)));
-        if (/t-shirt|bluza|koszulk/i.test(p.name) && !nickname) return alert("Podaj ksywkę na nadruk.");
-        shopCart.push({ productId: p.id, name: p.name, size, nickname, quantity });
-        renderCart();
-      }));
-      renderCart();
-      const { data: orders } = await sb.from("merch_orders").select("*, merch_products(name)").order("created_at", { ascending: false });
-      document.getElementById("orders-list").innerHTML = (orders || []).length
-        ? orders.map(o => `<div class="muted">• ${escapeHtml(o.merch_products?.name || "Produkt")} — <b>${escapeHtml(o.size)}</b> × ${o.quantity} (${escapeHtml(o.status)})</div>`).join("")
-        : `<div class="muted">Brak zamówień.</div>`;
-    }
-
-    async function loadAll() {
-      await Promise.all([loadPublicMembers(), loadMembersAndRoles()]);
-      await Promise.all([loadFinance(), loadFees(), loadRides(), loadEvents(), loadPolls(), loadShop()]);
+    async function loadAdminMembers() {
+      if (!isBoard()) return;
+      const { data, error } = await sb
+        .from("profiles")
+        .select("id, full_name, nickname, phone, ice_contact_name, ice_contact_phone, must_change_password")
+        .order("full_name");
+      const box = document.getElementById("admin-members-list");
+      if (error) { box.innerHTML = `<div class="muted">${esc(error.message)}</div>`; return; }
+      box.innerHTML = `<div class="table-wrap"><table>
+        <tr><th>Członek</th><th>Telefon</th><th>Kontakt ICE (tylko Zarząd)</th><th>Wymuszenie zmiany</th><th>Akcja</th></tr>
+        ${(data || []).map(m => `
+          <tr>
+            <td><b>${esc(m.full_name || "-")}</b><div class="muted">${esc(m.nickname || "")}</div></td>
+            <td>${esc(m.phone || "-")}</td>
+            <td>${m.ice_contact_name || m.ice_contact_phone ? `${esc(m.ice_contact_name || "")} ${esc(m.ice_contact_phone || "")}` : `<span class="muted">brak</span>`}</td>
+            <td>${m.must_change_password ? "TAK" : "nie"}</td>
+            <td>${isAdmin() ? `<button type="button" class="sm temp-pass-btn" data-id="${m.id}" data-name="${esc(m.full_name || m.id)}">Hasło tymczasowe</button>` : `<span class="muted">—</span>`}</td>
+          </tr>
+        `).join("")}
+      </table></div>`;
+      box.querySelectorAll(".temp-pass-btn").forEach(b =>
+        b.addEventListener("click", () => setTempPasswordForMember(b.dataset.id, b.dataset.name))
+      );
     }
 
     async function refreshSession() {
@@ -1257,64 +359,59 @@
       const authCard = document.getElementById("auth-card");
       const appPanel = document.getElementById("app-panel");
       const logoutBtn = document.getElementById("logout-btn");
+
       if (!currentUser) {
-        currentRoles = ["member"]; applyRoleVisibility(); info.textContent = "Niezalogowany";
+        currentProfile = null; currentRoles = ["member"];
+        info.textContent = "Niezalogowany";
         authCard.classList.remove("hidden"); appPanel.classList.add("hidden"); logoutBtn.classList.add("hidden");
         return;
       }
+
       const { data: profile } = await sb.from("profiles").select("*").eq("id", currentUser.id).single();
-      currentRoles = normalizeRoles(profile);
-      info.textContent = `${profile?.full_name || currentUser.email} • role: ${currentRoles.join(", ")}`;
+      currentProfile = profile || {};
+      currentRoles = normalizeRoles(currentProfile);
+
+      info.textContent = `${currentProfile.full_name || currentUser.email} • role: ${currentRoles.join(", ")}`;
       authCard.classList.add("hidden"); appPanel.classList.remove("hidden"); logoutBtn.classList.remove("hidden");
-      initFeeFormDefaults();
-      applyRoleVisibility();
-      await loadAll();
+
+      applyRolesUI();
+      fillProfileForm();
+      await Promise.all([loadDirectory(), loadAdminMembers()]);
+
+      if (currentProfile.must_change_password) {
+        document.getElementById("force-password-modal").classList.remove("hidden");
+      }
     }
 
-    document.addEventListener("click", closeAllDotsMenus);
     document.addEventListener("DOMContentLoaded", () => {
       document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
-      document.getElementById("btn-show-login")?.addEventListener("click", () => switchAuth("login"));
-      document.getElementById("btn-show-signup")?.addEventListener("click", () => switchAuth("signup"));
       document.getElementById("btn-login")?.addEventListener("click", async () => {
-        const { error } = await sb.auth.signInWithPassword({
-          email: document.getElementById("login-email").value.trim(),
-          password: document.getElementById("login-password").value
-        });
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
+        const { error } = await sb.auth.signInWithPassword({ email, password });
         if (error) return alert(error.message);
         await refreshSession();
       });
+      document.getElementById("btn-forgot-password")?.addEventListener("click", forgotPassword);
       document.getElementById("logout-btn")?.addEventListener("click", async () => { await sb.auth.signOut(); await refreshSession(); });
-      document.getElementById("btn-fee-mode-member")?.addEventListener("click", () => setFeeMode("member"));
-      document.getElementById("btn-fee-mode-manual")?.addEventListener("click", () => setFeeMode("manual"));
-      document.getElementById("btn-add-finance")?.addEventListener("click", addFinanceEntry);
-      document.getElementById("btn-add-fee")?.addEventListener("click", addFee);
-      document.getElementById("btn-add-ride")?.addEventListener("click", addRide);
-      document.getElementById("btn-add-event")?.addEventListener("click", addEvent);
-      document.getElementById("btn-add-poll")?.addEventListener("click", async () => {
-        const q = document.getElementById("poll-question").value.trim();
-        if (!q) return alert("Wpisz pytanie.");
-        const { error } = await sb.from("polls").insert({ question: q, created_by: currentUser.id });
-        if (error) return alert(error.message);
-        document.getElementById("poll-question").value = "";
-        await loadPolls();
+      document.getElementById("btn-upload-avatar")?.addEventListener("click", uploadAvatar);
+      document.getElementById("btn-save-phone")?.addEventListener("click", savePhone);
+      document.getElementById("btn-save-ice")?.addEventListener("click", saveIce);
+      document.getElementById("btn-change-password")?.addEventListener("click", () =>
+        changeMyPassword(document.getElementById("new-password").value, document.getElementById("new-password-2").value, false)
+      );
+      document.getElementById("btn-force-password")?.addEventListener("click", () =>
+        changeMyPassword(document.getElementById("force-pass-1").value, document.getElementById("force-pass-2").value, true)
+      );
+
+      sb.auth.onAuthStateChange((event) => {
+        if (event === "PASSWORD_RECOVERY") {
+          document.getElementById("app-panel").classList.remove("hidden");
+          document.getElementById("auth-card").classList.add("hidden");
+          document.getElementById("force-password-modal").classList.remove("hidden");
+        }
       });
-      document.getElementById("btn-clear-cart")?.addEventListener("click", () => { shopCart = []; renderCart(); });
-      document.getElementById("btn-submit-cart")?.addEventListener("click", openOrderConfirmModal);
-      document.getElementById("btn-cancel-confirm")?.addEventListener("click", () => document.getElementById("order-confirm-modal").classList.add("hidden"));
-      document.getElementById("order-confirm-check")?.addEventListener("change", e => { document.getElementById("btn-confirm-send").disabled = !e.target.checked; });
-      document.getElementById("btn-confirm-send")?.addEventListener("click", async () => {
-        const code = "ZAM-" + Math.floor(1000 + Math.random() * 9000);
-        const rows = shopCart.map(i => ({ user_id: currentUser.id, product_id: i.productId, size: i.nickname ? `${i.size} • ksywka: ${i.nickname}` : i.size, quantity: i.quantity, status: "Oczekujące", transfer_code: code }));
-        const { error } = await sb.from("merch_orders").insert(rows);
-        if (error) return alert(error.message);
-        shopCart = []; document.getElementById("order-confirm-modal").classList.add("hidden"); renderCart(); await loadShop(); alert(`Wysłano! Kod: ${code}`);
-      });
-      ["fee-start-month", "fee-start-year", "fee-months-count"].forEach(id => {
-        document.getElementById(id)?.addEventListener("change", updateFeePeriodPreview);
-        document.getElementById(id)?.addEventListener("input", updateFeePeriodPreview);
-      });
-      bindUppercaseInputs(document);
+
       refreshSession();
     });
   </script>
