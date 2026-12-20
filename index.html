@@ -49,7 +49,7 @@
       align-items: center;
       text-align: center;
       gap: 8px;
-      padding: 10px 0 18px;
+      padding: 8px 0 16px;
     }
     .home-logo {
       width: 148px;
@@ -80,6 +80,7 @@
     .late { color: #f87171; }
     .badge-pending { background: #7c2d12; color: #fed7aa; padding: 2px 7px; border-radius: 6px; font-size: 12px; }
     .badge-ok { background: #14532d; color: #bbf7d0; padding: 2px 7px; border-radius: 6px; font-size: 12px; }
+    .badge-survey { background: #1e3a8a; color: #bfdbfe; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
     .badge-vis-club { background: #334155; color: #f8fafc; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
     .badge-vis-open { background: #065f46; color: #d1fae5; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
     .badge-vis-charity { background: #9a3412; color: #ffedd5; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
@@ -357,14 +358,13 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         <button type="button" class="secondary board-only hidden" data-tab="members">Członkowie i role</button>
       </div>
 
-      <!-- STRONA GŁÓWNA (dla każdego członka) -->
+      <!-- STRONA GŁÓWNA (dla każdego członka: member, admin, president, zarząd) -->
       <div class="card tab" id="tab-home">
         <div class="home-hero">
           <img class="home-logo" src="./logo.svg" alt="Logo No Limit Squad" />
           <div style="font-size:20px; font-weight:700;" id="home-welcome">Witaj w No Limit Squad</div>
           <div class="muted" id="home-roles-info"></div>
         </div>
-
         <div class="stats-grid">
           <div class="stat-box">
             <div class="stat-label">Stan konta stowarzyszenia</div>
@@ -379,15 +379,14 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
             <div class="stat-value" id="home-next-due-box">—</div>
           </div>
         </div>
-
         <div class="row" style="justify-content:center; margin-top:6px;">
-          <button type="button" class="secondary" data-tab="finance">Szczegóły finansów i składek</button>
+          <button type="button" class="secondary" data-tab="finance">Finanse i składki</button>
           <button type="button" class="secondary" data-tab="rides">Jazdy i wydarzenia</button>
           <button type="button" class="secondary" data-tab="profile">Mój profil</button>
         </div>
       </div>
 
-      <!-- PROFIL (wyłącznie ustawienia i dane konta) -->
+      <!-- PROFIL (wyłącznie zdjęcie, telefon, ICE, zmiana hasła) -->
       <div class="card tab hidden" id="tab-profile">
         <h3 style="margin-top:0;">Mój profil</h3>
         <div class="row" style="margin-bottom:12px;">
@@ -801,6 +800,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
     let totalFeesAmount = 0;
     let financeBalance = 0;
     let shopCart = [];
+    let groupedProductsCache = [];
     let rideRsvpsMap = new Map();
     let eventRsvpsMap = new Map();
 
@@ -810,6 +810,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       return clean.length ? clean : ["member"];
     };
     const isBoardRole = r => normalizeRoles(r).some(x => BOARD_ROLES.has(x));
+    const isAdminOnly = r => normalizeRoles(r).includes("admin");
     const isAdminOrPresident = r => normalizeRoles(r).some(x => ADMIN_ROLES.has(x));
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const formatMemberShortName = (name, fallback = "Członek") => {
@@ -1070,8 +1071,8 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
 
     function renderClubFinanceSummary() {
       const net = Number(totalFeesAmount || 0) + Number(financeBalance || 0);
-      const cls = `stat-value ${net >= 0 ? "ok" : "late"}`;
       const text = `${net.toFixed(2)} zł`;
+      const cls = `stat-value ${net >= 0 ? "ok" : "late"}`;
       const box = document.getElementById("club-balance-box");
       const homeBox = document.getElementById("home-club-balance-box");
       if (box) { box.textContent = text; box.className = cls; }
