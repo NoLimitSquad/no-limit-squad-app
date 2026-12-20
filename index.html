@@ -53,6 +53,13 @@
       padding: 14px;
       margin-bottom: 12px;
     }
+    .notice-box {
+      background: rgba(124, 45, 18, 0.35);
+      border: 1px solid #f97316;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
     .home-hero {
       display: flex;
       flex-direction: column;
@@ -486,6 +493,10 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
             <div class="stat-value" id="next-due-box">—</div>
           </div>
         </div>
+        <div class="notice-box board-only treasurer-only hidden" id="late-fees-alert-box">
+          <div style="font-weight:700; color:#fca5a5;">Spóźnienia / zaległości w składkach (po 15. dniu miesiąca)</div>
+          <div id="late-fees-summary-list" style="margin-top:6px; font-size:13px;">Ładowanie...</div>
+        </div>
         <div class="muted" style="margin-bottom:14px;">Składki członkowskie wynoszą <b>15 zł/mies.</b> i są płatne do <b>15. dnia każdego miesiąca</b>.</div>
         <h3>Finanse stowarzyszenia — wpływy i wydatki</h3>
         <div id="balance-box" style="font-size:16px; font-weight:700; margin-bottom:10px;">Ładowanie...</div>
@@ -510,6 +521,23 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
 
       <!-- SKŁADKI (ZARZĄD) -->
       <div class="card tab hidden board-only" id="tab-fees">
+        <h3 style="margin-top:0;">Status składek i spóźnienia (Zarząd / Skarbnik)</h3>
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-label">Opłacone</div><div class="stat-value ok" id="fee-stat-ok">0</div></div>
+          <div class="stat-box"><div class="stat-label">Do opłacenia do 15.</div><div class="stat-value warn" id="fee-stat-expiring">0</div></div>
+          <div class="stat-box"><div class="stat-label">Zaległe / spóźnione</div><div class="stat-value late" id="fee-stat-late">0</div></div>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <select id="fee-status-filter" style="max-width:260px;">
+            <option value="all">Wszyscy członkowie</option>
+            <option value="late">Zaległe / spóźnione</option>
+            <option value="expiring">Do opłacenia do 15.</option>
+            <option value="ok">Opłacone</option>
+          </select>
+          <button type="button" class="sm secondary" id="btn-export-fees-csv">Eksportuj składki CSV</button>
+        </div>
+        <div id="fees-status-table" style="margin-bottom:16px;"></div>
+
         <h3 style="margin-top:0;">Dodawanie składek członkowskich (Zarząd / Skarbnik)</h3>
         <div class="tabs" style="margin-bottom:10px;">
           <button type="button" id="btn-fee-mode-member">Członek z listy</button>
@@ -1021,6 +1049,104 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         ? `<span class="badge-vis-charity">Akcja charytatywna</span>`
         : `<span class="badge-vis-club">Klubowe</span>`;
 
+    function downloadFeesCsv() {
+      const nameById = new Map(membersCache.map(m => [m.id, formatMemberNameByContext(m, "public", m.email || m.id)]));
+      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const headers = ["Członek", "Ksywka", "Okres", "Data wpłaty", "Kwota", "Tytuł"];
+      const rows = (feesCache || []).map(r => {
+        const mem = membersCache.find(m => m.id === r.member_id);
+        const who = r.member_id ? (nameById.get(r.member_id) || r.member_id) : (r.pending_full_name || "Nieznany");
+        const nick = r.member_id ? (mem?.nickname || "") : (r.pending_nickname || "");
+        return [who, nick, r.period_label || "", r.paid_date || "", Number(r.amount || 0).toFixed(2), r.payment_ref || ""];
+      });
+      const csv = "\uFEFF" + [headers.map(esc).join(";"), ...rows.map(r => r.map(esc).join(";"))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "skladki.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function computeMemberFeeStatuses() {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const curMonthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+      const dueThisMonth = new Date(now.getFullYear(), now.getMonth(), 15);
+      const source = membersCache.length
+        ? membersCache
+        : publicMembersCache.map(m => ({ id: m.id, full_name: m.display_name, nickname: m.nickname, avatar_url: m.avatar_url }));
+
+      return source.map(m => {
+        const rows = (feesCache || []).filter(f => f.member_id === m.id);
+        let maxEnd = null;
+        for (const r of rows) {
+          const ed = parsePeriodEndDate(r.period_label, r.paid_date);
+          if (ed && (!maxEnd || ed > maxEnd)) maxEnd = ed;
+        }
+        const covered = Boolean(maxEnd && maxEnd >= curMonthEnd);
+        let status = "late";
+        let label = "Zaległe / brak";
+        let cls = "late";
+        let daysLate = 0;
+
+        if (covered) {
+          status = "ok";
+          label = "Opłacone";
+          cls = "ok";
+        } else if (today > dueThisMonth) {
+          status = "late";
+          label = "Spóźnione (po 15.)";
+          cls = "late";
+          daysLate = Math.floor((today - dueThisMonth) / 86400000);
+        } else {
+          status = "expiring";
+          label = "Do opłacenia do 15.";
+          cls = "warn";
+        }
+        const nextDue = maxEnd ? new Date(maxEnd.getFullYear(), maxEnd.getMonth() + 1, 15) : dueThisMonth;
+        return { m, maxEnd, nextDue, status, label, cls, daysLate };
+      });
+    }
+
+    function renderFeesStatusAndLateAlerts() {
+      if (!isBoardRole(currentRoles)) return;
+      const items = computeMemberFeeStatuses();
+      const lateItems = items.filter(x => x.status === "late");
+
+      const alertBox = document.getElementById("late-fees-summary-list");
+      if (alertBox) {
+        alertBox.innerHTML = lateItems.length
+          ? lateItems.map(x => `<div>• <b>${escapeHtml(formatMemberNameByContext(x.m, "public"))}</b>${x.m.nickname ? ` (${escapeHtml(String(x.m.nickname).toUpperCase())})` : ""} — ${x.maxEnd ? `opłacone do ${formatDatePl(x.maxEnd)}` : "brak wpłat"}${x.daysLate > 0 ? ` (<b>${x.daysLate} dni po 15.</b>)` : ""}</div>`).join("")
+          : `<span class="ok">Brak spóźnień / zaległości.</span>`;
+      }
+
+      const okEl = document.getElementById("fee-stat-ok");
+      const expEl = document.getElementById("fee-stat-expiring");
+      const lateEl = document.getElementById("fee-stat-late");
+      if (okEl) okEl.textContent = String(items.filter(x => x.status === "ok").length);
+      if (expEl) expEl.textContent = String(items.filter(x => x.status === "expiring").length);
+      if (lateEl) lateEl.textContent = String(lateItems.length);
+
+      const tableBox = document.getElementById("fees-status-table");
+      if (!tableBox) return;
+      const filter = document.getElementById("fee-status-filter")?.value || "all";
+      const shown = filter === "all" ? items : items.filter(x => x.status === filter);
+
+      tableBox.innerHTML = shown.length
+        ? `<div class="table-wrap"><table>
+            <tr><th>Członek</th><th>Status</th><th>Opłacone do</th><th>Następny termin</th><th>Spóźnienie</th></tr>
+            ${shown.map(x => `<tr>
+              <td>${renderAvatarImg(x.m.id, x.m.avatar_url, "avatar-xs", "")}<b>${escapeHtml(formatMemberNameByContext(x.m, "public"))}</b>${x.m.nickname ? ` <span class="muted">(${escapeHtml(String(x.m.nickname).toUpperCase())})</span>` : ""}</td>
+              <td class="${x.cls}"><b>${x.label}</b></td>
+              <td class="nowrap">${x.maxEnd ? formatDatePl(x.maxEnd) : "—"}</td>
+              <td class="nowrap">${formatDatePl(x.nextDue)}</td>
+              <td class="nowrap">${x.daysLate > 0 ? `<span class="late">${x.daysLate} dni</span>` : "—"}</td>
+            </tr>`).join("")}
+          </table></div>`
+        : `<div class="muted">Brak osób dla wybranego filtra.</div>`;
+    }
+
     async function checkAndReloadIfNewVersion() {
       try {
         const url = new URL(window.location.href);
@@ -1527,6 +1653,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
             : `<div class="muted">Brak zarejestrowanych składek na Twoim koncie.</div>`;
         }
         renderAdminFeesTable();
+        renderFeesStatusAndLateAlerts();
       } catch {
         totalFeesAmount = 0;
         if (totalBox) totalBox.textContent = "—";
@@ -1927,6 +2054,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         : "";
 
       box.innerHTML = boardSection + membersSection;
+      renderFeesStatusAndLateAlerts();
     }
 
     async function loadMembersAndRoles() {
@@ -2004,6 +2132,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         if (act === "remove") { if (!confirm("Usunąć członka?")) return; await sb.from("profiles").update({ moderation_status: "removed" }).eq("id", id); }
         await loadMembersAndRoles();
       }));
+      renderFeesStatusAndLateAlerts();
     }
 
     function openOrderConfirmModal() {
@@ -2117,16 +2246,22 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
 
       document.getElementById("refresh-btn")?.addEventListener("click", async () => {
         const btn = document.getElementById("refresh-btn");
-        if (btn) btn.disabled = true;
+        const prevText = btn?.textContent || "Odśwież";
+        if (btn) { btn.disabled = true; btn.textContent = "Odświeżam..."; }
         try {
           const reloaded = await checkAndReloadIfNewVersion();
           if (reloaded) return;
           if (!currentUser) await refreshSession();
           else await loadAll();
+        } catch (err) {
+          alert("Błąd odświeżania: " + (err?.message || err));
         } finally {
-          if (btn) btn.disabled = false;
+          if (btn) { btn.disabled = false; btn.textContent = prevText; }
         }
       });
+
+      document.getElementById("fee-status-filter")?.addEventListener("change", renderFeesStatusAndLateAlerts);
+      document.getElementById("btn-export-fees-csv")?.addEventListener("click", downloadFeesCsv);
 
       document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
       document.getElementById("btn-show-login")?.addEventListener("click", () => switchAuth("login"));
