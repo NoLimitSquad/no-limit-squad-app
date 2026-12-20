@@ -4,10 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#111827" />
-  <link rel="icon" href="./apple-touch-icon.png?v=2026.12.20-5" sizes="any" />
-  <link rel="icon" type="image/svg+xml" href="./logo.svg?v=2026.12.20-5" />
-  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=2026.12.20-5" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2026.12.20-5" />
+  <link rel="icon" href="./apple-touch-icon.png?v=2026.12.20-6" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="./logo.svg?v=2026.12.20-6" />
+  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=2026.12.20-6" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2026.12.20-6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="No Limit Squad" />
@@ -22,7 +22,7 @@
     body { position: relative; }
     body::before {
       content: ""; position: fixed; inset: 0;
-      background: linear-gradient(rgba(15, 23, 42, 0.80), rgba(15, 23, 42, 0.88)), url("./logo.svg?v=2026.12.20-5") center center / cover no-repeat;
+      background: linear-gradient(rgba(15, 23, 42, 0.80), rgba(15, 23, 42, 0.88)), url("./logo.svg?v=2026.12.20-6") center center / cover no-repeat;
       pointer-events: none; z-index: 0;
     }
     .wrap { position: relative; z-index: 1; width: 100%; max-width: 980px; margin: 0 auto; padding: 16px; }
@@ -115,7 +115,7 @@
         <div style="min-width:0; flex:1 1 200px;">
           <h1 style="margin:0;">No Limit Squad</h1>
           <div class="muted" id="session-info">Niezalogowany</div>
-          <div class="muted" style="font-size:11px; margin-top:2px;" id="app-version-info">v2026.12.20-5</div>
+          <div class="muted" style="font-size:11px; margin-top:2px;" id="app-version-info">v2026.12.20-6</div>
         </div>
         <div class="row" style="gap:6px;">
           <button type="button" id="refresh-btn" class="secondary sm">Odśwież</button>
@@ -191,7 +191,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
           </div>
         </div>
         <div class="home-hero">
-          <img id="home-hero-avatar" class="home-logo" src="./logo.svg?v=2026.12.20-5" alt="Avatar lub logo" />
+          <img id="home-hero-avatar" class="home-logo" src="./logo.svg?v=2026.12.20-6" alt="Avatar lub logo" />
           <div style="font-size:20px; font-weight:700;" id="home-welcome">Witaj w No Limit Squad</div>
           <div class="muted" id="home-roles-info"></div>
         </div>
@@ -206,7 +206,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
       <div class="card tab hidden" id="tab-profile">
         <h3 style="margin-top:0;">Mój profil</h3>
         <div class="row" style="margin-bottom:12px;">
-          <img id="profile-avatar-img" class="avatar" src="./logo.svg?v=2026.12.20-5" alt="Avatar" />
+          <img id="profile-avatar-img" class="avatar" src="./logo.svg?v=2026.12.20-6" alt="Avatar" />
           <div class="field">
             <label for="profile-avatar-file">Zdjęcie profilowe</label>
             <input id="profile-avatar-file" type="file" accept="image/*" />
@@ -428,6 +428,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
       <!-- CZŁONKOWIE -->
       <div class="card tab hidden" id="tab-directory">
         <h3>Lista członków klubu</h3>
+        <div class="muted" style="margin-bottom:8px;">Widoczne są wyłącznie imię, pierwsza litera nazwiska, ksywka, zdjęcie oraz role.</div>
         <div class="row" style="margin-bottom:10px;">
           <input id="dir-search" placeholder="Szukaj po imieniu lub ksywce..." />
           <select id="dir-role-filter" style="max-width:220px;">
@@ -535,7 +536,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
   <script>
     const SUPABASE_URL = "https://cybiujutkcqzhbzdjali.supabase.co";
     const SUPABASE_KEY = "sb_publishable_BkwXn-kom2THTqTebaR9_A_zMwfvw9y";
-    const APP_VERSION = "2026.12.20-5";
+    const APP_VERSION = "2026.12.20-6";
     const ASSET_VER = encodeURIComponent(APP_VERSION);
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -591,7 +592,12 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
       return `<img class="${cls}" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" onerror="this.onerror=null;this.src='${escapeHtml(fb)}';" />`;
     }
     const getMemberDisplayName = (p, fb = "Członek") => String(p?.full_name || "").trim() || (p?.nickname ? String(p.nickname).toUpperCase() : fb);
-    const formatMemberShortName = (name, fb = "Członek") => { const p = String(name || "").trim().split(/\s+/); return p.length <= 1 ? (p[0] || fb) : `${p[0]} ${p[p.length-1].charAt(0).toUpperCase()}.`; };
+    const formatMemberShortName = (name, fb = "Członek") => {
+      const parts = String(name || "").trim().replace(/\s+/g, " ").split(" ").filter(Boolean);
+      if (parts.length === 0) return fb;
+      if (parts.length === 1) return parts[0];
+      return `${parts[0]} ${parts[parts.length - 1].charAt(0).toUpperCase()}.`;
+    };
     const formatDatePl = d => `${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.${d.getFullYear()}`;
     const visibilityBadge = v => v === "open" ? `<span class="badge-vis-open">Otwarte</span>` : v === "charity" ? `<span class="badge-vis-charity">Akcja charytatywna</span>` : `<span class="badge-vis-club">Klubowe</span>`;
 
@@ -679,7 +685,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
       const byStage = { to_station: [], waiting_at_meet: [], moving_to_dest: [] };
       for (const r of rows) {
         const pub = publicMembersCache.find(m => String(m.id) === String(r.user_id));
-        const name = pub?.nickname ? String(pub.nickname).toUpperCase() : (pub?.display_name || "Członek");
+        const name = pub?.nickname ? String(pub.nickname).toUpperCase() : formatMemberShortName(pub?.display_name || "Członek");
         if (byStage[r.stage]) byStage[r.stage].push(name);
       }
       return `<div class="convoy-bar">
@@ -701,8 +707,8 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
       for (const r of rows || []) {
         const pub = publicMembersCache.find(m => String(m.id) === String(r.user_id));
         const mem = membersCache.find(m => String(m.id) === String(r.user_id));
-        const nick = (pub?.nickname || mem?.nickname || pub?.display_name || "Członek").toUpperCase();
-        const moto = mem?.motorcycle ? ` (${mem.motorcycle})` : "";
+        const nick = (pub?.nickname || mem?.nickname || formatMemberShortName(pub?.display_name || "Członek")).toUpperCase();
+        const moto = isBoardRole(currentRoles) && mem?.motorcycle ? ` (${mem.motorcycle})` : "";
         const item = `${renderAvatarImg(r.user_id, pub?.avatar_url, "avatar-xs", nick)}<b>${escapeHtml(nick)}</b>${escapeHtml(moto)}`;
         if (r.status === "going") going.push(item);
         else if (r.status === "maybe") maybe.push(item);
@@ -951,7 +957,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
           const counts = { for: pVotes.filter(v => v.choice === "for").length, against: pVotes.filter(v => v.choice === "against").length, abstain: pVotes.filter(v => v.choice === "abstain").length };
           const tot = pVotes.length || 1;
           const votedIds = new Set(pVotes.map(v => String(v.user_id)));
-          const missing = publicMembersCache.filter(m => !votedIds.has(String(m.id))).map(m => (m.nickname || m.display_name || "Członek").toUpperCase());
+          const missing = publicMembersCache.filter(m => !votedIds.has(String(m.id))).map(m => (m.nickname || formatMemberShortName(m.display_name || "Członek")).toUpperCase());
           return `<div class="rsvp-box">
             <div class="row" style="justify-content:space-between;"><b>${escapeHtml(p.question)}</b>${p.is_closed ? `<span class="badge-vis-club">Zamknięte</span>` : ""}</div>
             <div class="row" style="margin-top:8px;">
@@ -1036,6 +1042,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
     function renderDirectory() {
       const q = (document.getElementById("dir-search")?.value || "").trim().toLowerCase();
       const rf = document.getElementById("dir-role-filter")?.value || "all";
+      const canSeeFullNames = isBoardRole(currentRoles);
       const board = publicMembersCache.filter(m => normalizeRoles(m).some(r => BOARD_ORDER.includes(r)));
       const bIds = new Set(board.map(m => String(m.id)));
       const other = publicMembersCache.filter(m => !bIds.has(String(m.id)));
@@ -1048,7 +1055,11 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca).</div>
         if (rf === "member" && isB) return false;
         return !q || `${m.display_name || ""} ${m.nickname || ""}`.toLowerCase().includes(q);
       };
-      const rows = list => list.filter(match).map(m => `<tr><td>${renderAvatarImg(m.id, m.avatar_url, "avatar-sm", "")}${escapeHtml(m.display_name || "Członek")}</td><td>${escapeHtml((m.nickname || "-").toUpperCase())}</td><td>${renderRoleBadges(m)}</td></tr>`).join("");
+      const rows = list => list.filter(match).map(m => {
+        const rawLabel = String(m.display_name || "").trim() || (m.nickname ? String(m.nickname).toUpperCase() : "Członek");
+        const label = canSeeFullNames ? rawLabel : formatMemberShortName(rawLabel, "Członek");
+        return `<tr><td>${renderAvatarImg(m.id, m.avatar_url, "avatar-sm", label)}${escapeHtml(label)}</td><td>${escapeHtml((m.nickname || "-").toUpperCase())}</td><td>${renderRoleBadges(m)}</td></tr>`;
+      }).join("");
       document.getElementById("members-directory-list").innerHTML = `
         <h4 style="color:#fb923c;">Zarząd</h4>
         <div class="table-wrap"><table><tr><th>Członek</th><th>Ksywka</th><th>Role</th></tr>${rows(board) || `<tr><td colspan="3" class="muted">Brak</td></tr>`}</table></div>
