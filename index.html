@@ -1096,6 +1096,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
 
     async function saveEditedMember() {
       if (!editingMemberId || !isBoardRole(currentRoles)) return;
+      const targetId = editingMemberId;
       const full_name = document.getElementById("em-name").value.trim() || null;
       const nickname = document.getElementById("em-nickname").value.trim().toUpperCase() || null;
       const phone = document.getElementById("em-phone").value.trim() || null;
@@ -1119,14 +1120,14 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         moderation_status,
         profile_completed,
         must_change_password
-      }).eq("id", editingMemberId);
+      }).eq("id", targetId);
 
       if (error) return alert("Błąd zapisu członka: " + error.message);
 
       document.getElementById("edit-member-modal").classList.add("hidden");
       editingMemberId = null;
       await Promise.all([loadMembersAndRoles(), loadPublicMembers()]);
-      if (currentUser?.id === editingMemberId) await refreshSession();
+      if (currentUser?.id === targetId) await refreshSession();
       alert("Dane członka zapisane.");
     }
 
@@ -1647,14 +1648,14 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
     }
 
     async function loadPublicMembers() {
-      const { data, error } = await sb.from("public_members").select("id, display_name, nickname, roles, avatar_url").order("display_name", { ascending: true });
+      const { data, error } = await sb.from("public_members").select("id, display_name, nickname, roles").order("display_name", { ascending: true });
       const box = document.getElementById("members-directory-list");
       if (error) { box.innerHTML = `<div class="muted">${escapeHtml(error.message)}</div>`; return; }
       publicMembersCache = data || [];
       box.innerHTML = publicMembersCache.length
         ? `<div class="table-wrap"><table><tr><th>Członek</th><th>Ksywka</th><th>Role</th></tr>${publicMembersCache.map(m => {
             const label = String(m.display_name || "").trim() || (m.nickname ? String(m.nickname).toUpperCase() : "Uzupełnij profil");
-            return `<tr><td><img class="avatar-sm" src="${escapeHtml(m.avatar_url || "./logo.svg")}" alt="" />${escapeHtml(label)}</td><td>${escapeHtml(m.nickname ? String(m.nickname).toUpperCase() : "-")}</td><td>${renderRoleBadges(m)}</td></tr>`;
+            return `<tr><td><img class="avatar-sm" src="./logo.svg" alt="" />${escapeHtml(label)}</td><td>${escapeHtml(m.nickname ? String(m.nickname).toUpperCase() : "-")}</td><td>${renderRoleBadges(m)}</td></tr>`;
           }).join("")}</table></div>`
         : `<div class="muted">Brak członków na liście.</div>`;
     }
