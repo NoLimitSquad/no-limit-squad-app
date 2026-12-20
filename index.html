@@ -54,11 +54,11 @@
     .home-logo {
       width: 148px;
       height: 148px;
-      object-fit: contain;
+      object-fit: cover;
       border-radius: 20px;
       background: rgba(15, 23, 42, 0.78);
       border: 2px solid #f97316;
-      padding: 10px;
+      padding: 0;
     }
     .board-box {
       background: rgba(23, 32, 51, 0.94);
@@ -360,7 +360,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       <!-- STRONA GŁÓWNA -->
       <div class="card tab" id="tab-home">
         <div class="home-hero">
-          <img class="home-logo" src="./logo.svg" alt="Logo No Limit Squad" />
+          <img id="home-hero-avatar" class="home-logo" src="./logo.svg" alt="Zdjęcie profilowe lub logo No Limit Squad" />
           <div style="font-size:20px; font-weight:700;" id="home-welcome">Witaj w No Limit Squad</div>
           <div class="muted" id="home-roles-info"></div>
         </div>
@@ -940,15 +940,26 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
     function fillHomeHero() {
       const nick = currentProfile?.nickname ? String(currentProfile.nickname).toUpperCase() : "";
       const name = String(currentProfile?.full_name || "").trim();
+      const heroAvatar = document.getElementById("home-hero-avatar");
       const welcome = document.getElementById("home-welcome");
       const rolesInfo = document.getElementById("home-roles-info");
+      if (heroAvatar) {
+        const avatarUrl = String(currentProfile?.avatar_url || "").trim();
+        heroAvatar.src = avatarUrl || "./logo.svg";
+        heroAvatar.onerror = () => { heroAvatar.onerror = null; heroAvatar.src = "./logo.svg"; };
+      }
       if (welcome) welcome.textContent = nick ? `Witaj, ${nick}` : (name ? `Witaj, ${name}` : "Witaj w No Limit Squad");
       if (rolesInfo) rolesInfo.textContent = `${name || currentUser?.email || "Członek"} • role: ${currentRoles.join(", ")}`;
     }
 
     function fillProfileForm() {
       if (!currentProfile) return;
-      document.getElementById("profile-avatar-img").src = currentProfile.avatar_url || "./logo.svg";
+      const profileAvatar = document.getElementById("profile-avatar-img");
+      if (profileAvatar) {
+        const avatarUrl = String(currentProfile.avatar_url || "").trim();
+        profileAvatar.src = avatarUrl || "./logo.svg";
+        profileAvatar.onerror = () => { profileAvatar.onerror = null; profileAvatar.src = "./logo.svg"; };
+      }
       document.getElementById("profile-phone").value = currentProfile.phone || "";
       document.getElementById("ice-name").value = currentProfile.ice_contact_name || "";
       document.getElementById("ice-phone").value = currentProfile.ice_contact_phone || "";
@@ -999,6 +1010,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       if (dbErr) return alert("Błąd zapisu zdjęcia: " + dbErr.message);
       currentProfile.avatar_url = avatarUrl;
       fillProfileForm();
+      fillHomeHero();
       await loadPublicMembers();
       alert("Zdjęcie profilowe zaktualizowane.");
     }
