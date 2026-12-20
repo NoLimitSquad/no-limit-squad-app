@@ -857,7 +857,16 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       president:      { isBoard: true,  isAdmin: true,  isTreasurer: true  },
       admin:          { isBoard: true,  isAdmin: true,  isTreasurer: true  }
     };
-    const ALL_ROLES = ["member", "board", "treasurer", "vice_president", "president", "admin"];
+    const ROLE_LABELS_PL = {
+      president:      "Prezes",
+      vice_president: "Zastępca Prezesa",
+      treasurer:      "Skarbnik",
+      board:          "Zarząd",
+      admin:          "Admin",
+      member:         "Członek"
+    };
+    const BOARD_ORDER = ["president", "vice_president", "treasurer", "board", "admin"];
+    const ALL_ROLES = ["president", "vice_president", "treasurer", "board", "admin", "member"];
     const ORDER_STATUSES = ["Oczekujące", "Opłacone", "Wysłane", "Zrealizowane", "Anulowane"];
 
     let currentUser = null;
@@ -881,6 +890,13 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       const clean = [...new Set(raw.map(r => String(r || "").trim().toLowerCase()).filter(Boolean))];
       return clean.length ? clean : ["member"];
     };
+    const formatRoleLabel = role => ROLE_LABELS_PL[String(role || "").trim().toLowerCase()] || String(role || "");
+    const sortRoles = roles => normalizeRoles(roles).sort((a, b) => {
+      const ia = ALL_ROLES.indexOf(a);
+      const ib = ALL_ROLES.indexOf(b);
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+    });
+    const formatRolesListPl = roles => sortRoles(roles).map(formatRoleLabel).join(", ");
     function mergeRolePermissions(rolesInput) {
       const roles = normalizeRoles(rolesInput);
       return roles.reduce((acc, role) => {
@@ -906,7 +922,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       const p = String(name || "").trim().replace(/\s+/g, " ").split(" ");
       return p.length <= 1 ? (p[0] || fallback) : `${p[0]} ${p[p.length - 1].charAt(0).toUpperCase()}.`;
     };
-    const renderRoleBadges = r => normalizeRoles(r).map(x => `<span class="role-pill">${escapeHtml(x)}</span>`).join("");
+    const renderRoleBadges = r => sortRoles(r).map(x => `<span class="role-pill">${escapeHtml(formatRoleLabel(x))}</span>`).join("");
     const visibilityBadge = vis => vis === "open"
       ? `<span class="badge-vis-open">Otwarte</span>`
       : vis === "charity"
@@ -978,7 +994,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         heroAvatar.onerror = () => { heroAvatar.onerror = null; heroAvatar.src = "./logo.svg"; };
       }
       if (welcome) welcome.textContent = nick ? `Witaj, ${nick}` : (name ? `Witaj, ${name}` : "Witaj w No Limit Squad");
-      if (rolesInfo) rolesInfo.textContent = `${name || currentUser?.email || "Członek"} • role: ${currentRoles.join(", ")}`;
+      if (rolesInfo) rolesInfo.textContent = `${name || currentUser?.email || "Członek"} • role: ${formatRolesListPl(currentRoles)}`;
     }
 
     function fillProfileForm() {
@@ -1118,7 +1134,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       if (error) return alert("Błąd zapisu profilu: " + error.message);
 
       currentProfile = { ...currentProfile, full_name, nickname, phone, age, motorcycle, profile_completed: true };
-      document.getElementById("session-info").textContent = `${full_name} • role: ${currentRoles.join(", ")}`;
+      document.getElementById("session-info").textContent = `${full_name} • role: ${formatRolesListPl(currentRoles)}`;
       fillHomeHero();
       fillProfileForm();
       syncOnboardingModals();
@@ -1698,17 +1714,59 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       }));
     }
 
+    function getBoardRank(member) {
+      const roles = normalizeRoles(member);
+      for (let i = 0; i < BOARD_ORDER.length; i++) {
+        if (roles.includes(BOARD_ORDER[i])) return i;
+      }
+      return -1;
+    }
+
     async function loadPublicMembers() {
       const { data, error } = await sb.from("public_members").select("id, display_name, nickname, roles").order("display_name", { ascending: true });
       const box = document.getElementById("members-directory-list");
       if (error) { box.innerHTML = `<div class="muted">${escapeHtml(error.message)}</div>`; return; }
       publicMembersCache = data || [];
-      box.innerHTML = publicMembersCache.length
-        ? `<div class="table-wrap"><table><tr><th>Członek</th><th>Ksywka</th><th>Role</th></tr>${publicMembersCache.map(m => {
-            const label = String(m.display_name || "").trim() || (m.nickname ? String(m.nickname).toUpperCase() : "Uzupełnij profil");
-            return `<tr><td><img class="avatar-sm" src="./logo.svg" alt="" />${escapeHtml(label)}</td><td>${escapeHtml(m.nickname ? String(m.nickname).toUpperCase() : "-")}</td><td>${renderRoleBadges(m)}</td></tr>`;
-          }).join("")}</table></div>`
-        : `<div class="muted">Brak członków na liście.</div>`;
+      if (!publicMembersCache.length) {
+        box.innerHTML = `<div class="muted">Brak członków na liście.</div>`;
+        return;
+      }
+
+      const boardMembers = publicMembersCache
+        .filter(m => getBoardRank(m) !== -1)
+        .sort((a, b) => {
+          const diff = getBoardRank(a) - getBoardRank(b);
+          if (diff !== 0) return diff;
+          return String(a.display_name || "").localeCompare(String(b.display_name || ""), "pl");
+        });
+
+      const boardIds = new Set(boardMembers.map(m => String(m.id)));
+      const otherMembers = publicMembersCache.filter(m => !boardIds.has(String(m.id)));
+
+      const renderRows = list => list.map(m => {
+        const label = String(m.display_name || "").trim() || (m.nickname ? String(m.nickname).toUpperCase() : "Uzupełnij profil");
+        return `<tr>
+          <td><img class="avatar-sm" src="./logo.svg" alt="" />${escapeHtml(label)}</td>
+          <td>${escapeHtml(m.nickname ? String(m.nickname).toUpperCase() : "-")}</td>
+          <td>${renderRoleBadges(m)}</td>
+        </tr>`;
+      }).join("");
+
+      const boardSection = boardMembers.length
+        ? `<h4 style="margin:8px 0 6px; color:#fb923c;">Zarząd</h4>
+           <div class="table-wrap" style="margin-bottom:14px;">
+             <table><tr><th>Członek</th><th>Ksywka</th><th>Role</th></tr>${renderRows(boardMembers)}</table>
+           </div>`
+        : `<div class="muted" style="margin-bottom:12px;">Brak przypisanych członków Zarządu.</div>`;
+
+      const membersSection = otherMembers.length
+        ? `<h4 style="margin:8px 0 6px;">Pozostali członkowie</h4>
+           <div class="table-wrap">
+             <table><tr><th>Członek</th><th>Ksywka</th><th>Role</th></tr>${renderRows(otherMembers)}</table>
+           </div>`
+        : "";
+
+      box.innerHTML = boardSection + membersSection;
     }
 
     async function loadMembersAndRoles() {
@@ -1731,7 +1789,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
           return `<tr>
             <td><b>${escapeHtml(m.full_name || "(do uzupełnienia)")}</b><div class="muted">${escapeHtml(m.nickname || "")} • ${escapeHtml(m.email || "")}</div></td>
             <td><div>${escapeHtml(m.phone || "-")}</div><div class="muted">ICE: ${iceText}</div></td>
-            <td><div class="roles-checks">${ALL_ROLES.map(r => `<label><input type="checkbox" class="role-cb" data-member="${m.id}" value="${r}" ${mr.includes(r) ? "checked" : ""}/><span>${r}</span></label>`).join("")}</div><button type="button" class="sm save-roles-btn" data-member="${m.id}" style="margin-top:4px;">Zapisz role</button></td>
+            <td><div class="roles-checks">${ALL_ROLES.map(r => `<label><input type="checkbox" class="role-cb" data-member="${m.id}" value="${r}" ${mr.includes(r) ? "checked" : ""}/><span>${escapeHtml(formatRoleLabel(r))}</span></label>`).join("")}</div><button type="button" class="sm save-roles-btn" data-member="${m.id}" style="margin-top:4px;">Zapisz role</button></td>
             <td>${statusBadges}<br/>${isAdminOrPresident(currentRoles) ? `<button type="button" class="sm secondary temp-pass-btn" data-id="${m.id}" data-name="${escapeHtml(getMemberDisplayName(m, m.email || m.id))}" style="margin-top:4px;">Ustaw tymczasowe</button>` : ""}</td>
             <td class="action-cell">
               <button type="button" class="dots-btn" data-member-dots="${m.id}">⋮</button>
@@ -1872,7 +1930,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       currentProfile = profile || {};
       currentRoles = normalizeRoles(currentProfile);
       const label = String(currentProfile.full_name || "").trim() || currentUser.email;
-      info.textContent = `${label} • role: ${currentRoles.join(", ")}`;
+      info.textContent = `${label} • role: ${formatRolesListPl(currentRoles)}`;
       authCard.classList.add("hidden"); appPanel.classList.remove("hidden"); logoutBtn.classList.remove("hidden");
       applyRoleVisibility();
       showTab("home");
