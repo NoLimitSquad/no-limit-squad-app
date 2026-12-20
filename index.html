@@ -120,7 +120,10 @@
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .tabs button { flex: 1 1 auto; }
     .muted { color: #94a3b8; font-size: 13px; overflow-wrap: anywhere; }
-    .hidden { display: none; }
+    .hidden,
+    .card.hidden,
+    .tab.hidden,
+    .board-only.hidden { display: none !important; }
     .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; min-width: 560px; }
     table.fees-admin-table { min-width: 780px; }
@@ -172,7 +175,7 @@
       padding: 16px;
       z-index: 200;
     }
-    .modal-backdrop.hidden { display: none; }
+    .modal-backdrop.hidden { display: none !important; }
     .modal-card {
       width: 100%;
       max-width: 620px;
@@ -927,8 +930,16 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
 
     function showTab(name) {
       if ((name === "members" || name === "fees") && !isBoardRole(currentRoles)) return;
-      document.querySelectorAll(".tab").forEach(el => el.classList.add("hidden"));
-      document.getElementById("tab-" + name)?.classList.remove("hidden");
+      document.querySelectorAll(".tab").forEach(el => {
+        el.classList.add("hidden");
+        el.setAttribute("aria-hidden", "true");
+        el.style.removeProperty("display");
+      });
+      const target = document.getElementById("tab-" + name);
+      if (target) {
+        target.classList.remove("hidden");
+        target.removeAttribute("aria-hidden");
+      }
       document.querySelectorAll(".tabs [data-tab]").forEach(btn => {
         const active = btn.dataset.tab === name;
         btn.classList.toggle("active-tab", active);
@@ -1863,9 +1874,9 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       const label = String(currentProfile.full_name || "").trim() || currentUser.email;
       info.textContent = `${label} • role: ${currentRoles.join(", ")}`;
       authCard.classList.add("hidden"); appPanel.classList.remove("hidden"); logoutBtn.classList.remove("hidden");
+      applyRoleVisibility();
       showTab("home");
       initFeeFormDefaults();
-      applyRoleVisibility();
       fillHomeHero();
       fillProfileForm();
       syncOnboardingModals();
