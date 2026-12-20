@@ -4,10 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#111827" />
-  <link rel="icon" href="./apple-touch-icon.png?v=2026.12.20-3" sizes="any" />
-  <link rel="icon" type="image/svg+xml" href="./logo.svg?v=2026.12.20-3" />
-  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=2026.12.20-3" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2026.12.20-3" />
+  <link rel="icon" href="./apple-touch-icon.png?v=2026.12.20-4" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="./logo.svg?v=2026.12.20-4" />
+  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=2026.12.20-4" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2026.12.20-4" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="No Limit Squad" />
@@ -33,7 +33,7 @@
       inset: 0;
       background:
         linear-gradient(rgba(15, 23, 42, 0.80), rgba(15, 23, 42, 0.88)),
-        url("./logo.svg?v=2026.12.20-3") center center / cover no-repeat;
+        url("./logo.svg?v=2026.12.20-4") center center / cover no-repeat;
       pointer-events: none;
       z-index: 0;
     }
@@ -312,7 +312,7 @@
         <div style="min-width:0; flex:1 1 200px;">
           <h1 style="margin:0;">No Limit Squad</h1>
           <div class="muted" id="session-info">Niezalogowany</div>
-          <div class="muted" style="font-size:11px; margin-top:2px;" id="app-version-info">v2026.12.20-3</div>
+          <div class="muted" style="font-size:11px; margin-top:2px;" id="app-version-info">v2026.12.20-4</div>
         </div>
         <div class="row" style="gap:6px;">
           <button type="button" id="refresh-btn" class="secondary sm">Odśwież</button>
@@ -384,7 +384,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       <!-- STRONA GŁÓWNA -->
       <div class="card tab" id="tab-home">
         <div class="home-hero">
-          <img id="home-hero-avatar" class="home-logo" src="./logo.svg?v=2026.12.20-3" alt="Zdjęcie profilowe lub logo No Limit Squad" />
+          <img id="home-hero-avatar" class="home-logo" src="./logo.svg?v=2026.12.20-4" alt="Zdjęcie profilowe lub logo No Limit Squad" />
           <div style="font-size:20px; font-weight:700;" id="home-welcome">Witaj w No Limit Squad</div>
           <div class="muted" id="home-roles-info"></div>
         </div>
@@ -413,7 +413,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       <div class="card tab hidden" id="tab-profile">
         <h3 style="margin-top:0;">Mój profil</h3>
         <div class="row" style="margin-bottom:12px;">
-          <img id="profile-avatar-img" class="avatar" src="./logo.svg?v=2026.12.20-3" alt="Zdjęcie profilowe" />
+          <img id="profile-avatar-img" class="avatar" src="./logo.svg?v=2026.12.20-4" alt="Zdjęcie profilowe" />
           <div class="field">
             <label for="profile-avatar-file">Zdjęcie profilowe (JPG / PNG / WEBP)</label>
             <input id="profile-avatar-file" type="file" accept="image/*" />
@@ -900,7 +900,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
   <script>
     const SUPABASE_URL = "https://cybiujutkcqzhbzdjali.supabase.co";
     const SUPABASE_KEY = "sb_publishable_BkwXn-kom2THTqTebaR9_A_zMwfvw9y";
-    const APP_VERSION = "2026.12.20-3";
+    const APP_VERSION = "2026.12.20-4";
     const ASSET_VER = encodeURIComponent(APP_VERSION);
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -966,7 +966,6 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
     }
     const isBoardRole = r => mergeRolePermissions(r).isBoard;
     const isAdminOrPresident = r => mergeRolePermissions(r).isAdmin;
-    const isTreasurerRole = r => mergeRolePermissions(r).isTreasurer;
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const getFallbackLogo = () => `./logo.svg?v=${ASSET_VER}`;
 
@@ -1641,7 +1640,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
     function renderRsvpControls(kind, id, rows) {
       const { counts, mine, notes } = summarizeRsvp(rows);
       return `
-        <div class="rsvp-counts">✅ Jadę: <b>${counts.going}</b> • 🤔 Może: <b>${counts.maybe}</b> • ❌ Nie jadę: <b>${counts.not_going}</b></div>
+        <div class="rsvp-counts">Jadę: <b>${counts.going}</b> • Może: <b>${counts.maybe}</b> • Nie jadę: <b>${counts.not_going}</b></div>
         <div class="row">
           <button type="button" class="sm ${mine.status === "going" ? "active-rsvp" : "secondary"}" data-rsvp="${kind}" data-id="${id}" data-status="going">Jadę</button>
           <button type="button" class="sm ${mine.status === "maybe" ? "active-rsvp" : "secondary"}" data-rsvp="${kind}" data-id="${id}" data-status="maybe">Może</button>
@@ -1677,10 +1676,10 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       const lines = [`🏍️ ${e.title}`];
       if (e.is_cancelled) lines.push("⚠️ UWAGA: WYDARZENIE ODWOŁANE");
       if (e.starts_at) lines.push(`📅 Zbiórka: ${new Date(e.starts_at).toLocaleString("pl-PL")}`);
-      if (e.departure_at) lines.push(`🚀 Odjazd (koła): ${new Date(e.departure_at).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" })}`);
+      if (e.departure_at) lines.push(`⏱️ Odjazd (koła): ${new Date(e.departure_at).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" })}`);
       if (e.meeting_point) lines.push(`📍 Miejsce zbiórki: ${e.meeting_point}`);
       if (e.destination) lines.push(`🏁 Cel: ${e.destination}`);
-      if (e.pace) lines.push(`⏱️ Tempo: ${e.pace}`);
+      if (e.pace) lines.push(`🚦 Tempo: ${e.pace}`);
       if (e.leader_contact) lines.push(`👤 Prowadzący / kontakt: ${e.leader_contact}`);
       if (e.description) lines.push(`\n${e.description}`);
       if (e.map_url) lines.push(`\n🗺️ Mapa: ${e.map_url}`);
@@ -1744,10 +1743,10 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
             </div>
             <div class="event-meta">
               📅 Zbiórka: <b>${e.starts_at ? escapeHtml(new Date(e.starts_at).toLocaleString("pl-PL")) : "—"}</b>
-              ${e.departure_at ? ` • 🚀 Odjazd: <b>${escapeHtml(new Date(e.departure_at).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }))}</b>` : ""}
+              ${e.departure_at ? ` • ⏱️ Odjazd: <b>${escapeHtml(new Date(e.departure_at).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }))}</b>` : ""}
               ${e.meeting_point ? `<br/>📍 Zbiórka: <b>${escapeHtml(e.meeting_point)}</b>` : ""}
-              ${e.destination ? ` → 🏁 Cel: <b>${escapeHtml(e.destination)}</b>` : ""}
-              ${e.pace ? `<br/>⏱️ Tempo: ${escapeHtml(e.pace)}` : ""}
+              ${e.destination ? ` • 🏁 Cel: <b>${escapeHtml(e.destination)}</b>` : ""}
+              ${e.pace ? `<br/>🚦 Tempo: ${escapeHtml(e.pace)}` : ""}
               ${e.leader_contact ? ` • 👤 Prowadzący: <b>${escapeHtml(e.leader_contact)}</b>` : ""}
               ${e.map_url ? ` • <a href="${escapeHtml(e.map_url)}" target="_blank" rel="noopener" style="color:#fb923c;">Mapa</a>` : ""}
               ${e.fb_event_url ? ` • <a href="${escapeHtml(e.fb_event_url)}" target="_blank" rel="noopener" style="color:#60a5fa;">Wydarzenie FB</a>` : ""}
@@ -1788,7 +1787,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
           const displayName = getMemberDisplayName(r.profiles, "Członek");
           return `
           <div class="rsvp-box">
-            <div>${renderAvatarImg(r.user_id, r.profiles?.avatar_url, "avatar-xs", "")}🏍️ <b>${escapeHtml(isBoardRole(currentRoles) ? displayName : formatMemberShortName(displayName))}</b>: ${escapeHtml(r.start_location)} → ${escapeHtml(r.destination)} ${r.note ? "(" + escapeHtml(r.note) + ")" : ""}</div>
+            <div>${renderAvatarImg(r.user_id, r.profiles?.avatar_url, "avatar-xs", "")} <b>${escapeHtml(isBoardRole(currentRoles) ? displayName : formatMemberShortName(displayName))}</b>: ${escapeHtml(r.start_location)} → ${escapeHtml(r.destination)} ${r.note ? "(" + escapeHtml(r.note) + ")" : ""}</div>
             ${renderRsvpControls("ride", r.id, rideRsvpsMap.get(String(r.id)) || [])}
           </div>
         `;
@@ -1946,11 +1945,11 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
             <td class="action-cell">
               <button type="button" class="dots-btn" data-member-dots="${m.id}">⋮</button>
               <div class="dots-menu hidden" id="member-menu-${m.id}">
-                <button type="button" data-edit-member="${m.id}">✏️ Edytuj dane profilu</button>
-                <button type="button" data-mod="yellow_card" data-id="${m.id}">🟨 Żółta kartka (${Number(m.yellow_cards||0)})</button>
-                <button type="button" data-mod="ban" data-id="${m.id}">⛔ Ban 7 dni</button>
-                <button type="button" data-mod="unban" data-id="${m.id}">✅ Zdejmij ban</button>
-                <button type="button" class="delete-opt" data-mod="remove" data-id="${m.id}">🗑️ Usuń</button>
+                <button type="button" data-edit-member="${m.id}">Edytuj dane profilu</button>
+                <button type="button" data-mod="yellow_card" data-id="${m.id}">Żółta kartka (${Number(m.yellow_cards||0)})</button>
+                <button type="button" data-mod="ban" data-id="${m.id}">Ban 7 dni</button>
+                <button type="button" data-mod="unban" data-id="${m.id}">Zdejmij ban</button>
+                <button type="button" class="delete-opt" data-mod="remove" data-id="${m.id}">Usuń</button>
               </div>
             </td>
           </tr>`;
