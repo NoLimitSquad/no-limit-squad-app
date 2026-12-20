@@ -80,7 +80,6 @@
     .late { color: #f87171; }
     .badge-pending { background: #7c2d12; color: #fed7aa; padding: 2px 7px; border-radius: 6px; font-size: 12px; }
     .badge-ok { background: #14532d; color: #bbf7d0; padding: 2px 7px; border-radius: 6px; font-size: 12px; }
-    .badge-survey { background: #1e3a8a; color: #bfdbfe; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
     .badge-vis-club { background: #334155; color: #f8fafc; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
     .badge-vis-open { background: #065f46; color: #d1fae5; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
     .badge-vis-charity { background: #9a3412; color: #ffedd5; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
@@ -176,7 +175,7 @@
     .modal-backdrop.hidden { display: none; }
     .modal-card {
       width: 100%;
-      max-width: 580px;
+      max-width: 620px;
       max-height: 90vh;
       overflow-y: auto;
       background: #1e293b;
@@ -238,7 +237,7 @@
       background: #0f172a;
       border: 1px solid #475569;
       border-radius: 8px;
-      min-width: 175px;
+      min-width: 195px;
       z-index: 30;
       box-shadow: 0 10px 25px rgba(0,0,0,0.45);
       overflow: hidden;
@@ -358,7 +357,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         <button type="button" class="secondary board-only hidden" data-tab="members">Członkowie i role</button>
       </div>
 
-      <!-- STRONA GŁÓWNA (dla każdego członka: member, admin, president, zarząd) -->
+      <!-- STRONA GŁÓWNA -->
       <div class="card tab" id="tab-home">
         <div class="home-hero">
           <img class="home-logo" src="./logo.svg" alt="Logo No Limit Squad" />
@@ -386,7 +385,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         </div>
       </div>
 
-      <!-- PROFIL (wyłącznie zdjęcie, telefon, ICE, zmiana hasła) -->
+      <!-- PROFIL -->
       <div class="card tab hidden" id="tab-profile">
         <h3 style="margin-top:0;">Mój profil</h3>
         <div class="row" style="margin-bottom:12px;">
@@ -708,6 +707,70 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
     </div>
   </div>
 
+  <!-- Modal edycji członka przez Admina / Prezesa -->
+  <div class="modal-backdrop hidden" id="edit-member-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 style="margin-top:0; color:#fb923c;">Edycja konta członka</h3>
+      <div class="muted" id="edit-member-email-info" style="margin-bottom:10px;"></div>
+      <div class="row" style="margin-bottom:8px;">
+        <div class="field">
+          <label for="em-name">Imię i nazwisko *</label>
+          <input id="em-name" placeholder="np. Jan Kowalski" />
+        </div>
+        <div class="field">
+          <label for="em-nickname">Pseudonim / ksywka</label>
+          <input id="em-nickname" class="uppercase-input" placeholder="np. KOWAL" />
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <div class="field">
+          <label for="em-phone">Telefon</label>
+          <input id="em-phone" type="tel" placeholder="+48 600 000 000" />
+        </div>
+        <div class="field">
+          <label for="em-age">Wiek</label>
+          <input id="em-age" type="number" min="16" max="100" />
+        </div>
+        <div class="field">
+          <label for="em-moto">Motocykl</label>
+          <input id="em-moto" placeholder="np. Honda Hornet 600" />
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <div class="field">
+          <label for="em-ice-name">ICE — Imię i nazwisko / relacja</label>
+          <input id="em-ice-name" />
+        </div>
+        <div class="field">
+          <label for="em-ice-phone">ICE — Telefon</label>
+          <input id="em-ice-phone" type="tel" />
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <div class="field">
+          <label for="em-status">Status moderacji</label>
+          <select id="em-status">
+            <option value="active">active</option>
+            <option value="banned">banned</option>
+            <option value="removed">removed</option>
+          </select>
+        </div>
+      </div>
+      <label class="checkbox-row">
+        <input id="em-profile-completed" type="checkbox" />
+        <span>Profil oznaczony jako uzupełniony (nie blokuj modalem przy logowaniu)</span>
+      </label>
+      <label class="checkbox-row">
+        <input id="em-must-change-pass" type="checkbox" />
+        <span>Wymuś zmianę hasła przy kolejnym logowaniu</span>
+      </label>
+      <div class="row" style="justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="secondary" id="btn-cancel-edit-member">Anuluj</button>
+        <button type="button" id="btn-save-edit-member">Zapisz zmiany</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal potwierdzenia ksywki -->
   <div class="modal-backdrop hidden" id="order-confirm-modal" role="dialog" aria-modal="true">
     <div class="modal-card">
@@ -724,7 +787,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
     </div>
   </div>
 
-  <!-- Modal wymuszonej zmiany hasła (po temp password lub PASSWORD_RECOVERY) -->
+  <!-- Modal wymuszonej zmiany hasła -->
   <div class="modal-backdrop hidden" id="force-password-modal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <h3 style="margin-top:0; color:#fb923c;">Wymagana zmiana hasła</h3>
@@ -796,11 +859,11 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
     let feesCache = [];
     let eventsCache = [];
     let editingFeeId = null;
+    let editingMemberId = null;
     let feeMode = "member";
     let totalFeesAmount = 0;
     let financeBalance = 0;
     let shopCart = [];
-    let groupedProductsCache = [];
     let rideRsvpsMap = new Map();
     let eventRsvpsMap = new Map();
 
@@ -810,9 +873,14 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       return clean.length ? clean : ["member"];
     };
     const isBoardRole = r => normalizeRoles(r).some(x => BOARD_ROLES.has(x));
-    const isAdminOnly = r => normalizeRoles(r).includes("admin");
     const isAdminOrPresident = r => normalizeRoles(r).some(x => ADMIN_ROLES.has(x));
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const getMemberDisplayName = (profile, fallback = "Członek") => {
+      const fullName = String(profile?.full_name || "").trim();
+      if (fullName) return fullName;
+      const nick = String(profile?.nickname || "").trim();
+      return nick ? nick.toUpperCase() : fallback;
+    };
     const formatMemberShortName = (name, fallback = "Członek") => {
       const p = String(name || "").trim().replace(/\s+/g, " ").split(" ");
       return p.length <= 1 ? (p[0] || fallback) : `${p[0]} ${p[p.length - 1].charAt(0).toUpperCase()}.`;
@@ -871,11 +939,11 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
 
     function fillHomeHero() {
       const nick = currentProfile?.nickname ? String(currentProfile.nickname).toUpperCase() : "";
-      const name = currentProfile?.full_name || currentUser?.email || "Członek";
+      const name = String(currentProfile?.full_name || "").trim();
       const welcome = document.getElementById("home-welcome");
       const rolesInfo = document.getElementById("home-roles-info");
-      if (welcome) welcome.textContent = nick ? `Witaj, ${nick}` : `Witaj, ${name}`;
-      if (rolesInfo) rolesInfo.textContent = `${name} • role: ${currentRoles.join(", ")}`;
+      if (welcome) welcome.textContent = nick ? `Witaj, ${nick}` : (name ? `Witaj, ${name}` : "Witaj w No Limit Squad");
+      if (rolesInfo) rolesInfo.textContent = `${name || currentUser?.email || "Członek"} • role: ${currentRoles.join(", ")}`;
     }
 
     function fillProfileForm() {
@@ -1007,6 +1075,61 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       alert("Dane profilowe zapisane. Panel odblokowany.");
     }
 
+    function openEditMemberModal(userId) {
+      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień.");
+      const mem = membersCache.find(m => String(m.id) === String(userId));
+      if (!mem) return;
+      editingMemberId = mem.id;
+      document.getElementById("edit-member-email-info").textContent = `E-mail: ${mem.email || "brak"} • ID: ${mem.id}`;
+      document.getElementById("em-name").value = mem.full_name || "";
+      document.getElementById("em-nickname").value = mem.nickname || "";
+      document.getElementById("em-phone").value = mem.phone || "";
+      document.getElementById("em-age").value = mem.age || "";
+      document.getElementById("em-moto").value = mem.motorcycle || "";
+      document.getElementById("em-ice-name").value = mem.ice_contact_name || "";
+      document.getElementById("em-ice-phone").value = mem.ice_contact_phone || "";
+      document.getElementById("em-status").value = mem.moderation_status || "active";
+      document.getElementById("em-profile-completed").checked = mem.profile_completed !== false;
+      document.getElementById("em-must-change-pass").checked = Boolean(mem.must_change_password);
+      document.getElementById("edit-member-modal").classList.remove("hidden");
+    }
+
+    async function saveEditedMember() {
+      if (!editingMemberId || !isBoardRole(currentRoles)) return;
+      const full_name = document.getElementById("em-name").value.trim() || null;
+      const nickname = document.getElementById("em-nickname").value.trim().toUpperCase() || null;
+      const phone = document.getElementById("em-phone").value.trim() || null;
+      const ageRaw = document.getElementById("em-age").value;
+      const age = ageRaw ? Number(ageRaw) : null;
+      const motorcycle = document.getElementById("em-moto").value.trim() || null;
+      const ice_contact_name = document.getElementById("em-ice-name").value.trim() || null;
+      const ice_contact_phone = document.getElementById("em-ice-phone").value.trim() || null;
+      const moderation_status = document.getElementById("em-status").value;
+      const profile_completed = document.getElementById("em-profile-completed").checked;
+      const must_change_password = document.getElementById("em-must-change-pass").checked;
+
+      const { error } = await sb.from("profiles").update({
+        full_name,
+        nickname,
+        phone,
+        age,
+        motorcycle,
+        ice_contact_name,
+        ice_contact_phone,
+        moderation_status,
+        profile_completed,
+        must_change_password
+      }).eq("id", editingMemberId);
+
+      if (error) return alert("Błąd zapisu członka: " + error.message);
+
+      document.getElementById("edit-member-modal").classList.add("hidden");
+      editingMemberId = null;
+      await Promise.all([loadMembersAndRoles(), loadPublicMembers()]);
+      if (currentUser?.id === editingMemberId) await refreshSession();
+      alert("Dane członka zapisane.");
+    }
+
     async function forgotPassword() {
       const email = document.getElementById("login-email").value.trim();
       if (!email) return alert("Najpierw wpisz swój e-mail w polu logowania.");
@@ -1023,12 +1146,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         try {
           if (error.context && typeof error.context.json === "function") {
             const body = await error.context.json();
-            if (body?.error) {
-              details = `${body.error} (HTTP ${error.context.status || ""})`;
-              if (body.callerId || body.callerRoles) {
-                details += ` | callerId=${body.callerId} roles=${JSON.stringify(body.callerRoles)}`;
-              }
-            }
+            if (body?.error) details = `${body.error} (HTTP ${error.context.status || ""})`;
           }
         } catch {}
         return { data: null, errorMessage: details };
@@ -1062,7 +1180,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       document.getElementById("new-member-temp-pass").value = "";
       await loadMembersAndRoles();
       await loadPublicMembers();
-      alert(`Utworzono konto dla ${email}. Przekaż hasło tymczasowe — przy logowaniu członek zmieni hasło i uzupełni dane profilowe.`);
+      alert(`Utworzono konto dla ${email}. Przekaż hasło tymczasowe — przy logowaniu członek zmieni hasło i uzupełni imię, nazwisko oraz pozostałe dane.`);
     }
 
     function formatDatePl(dateObj) {
@@ -1233,7 +1351,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
     function renderAdminFeesTable() {
       const box = document.getElementById("admin-fees-list");
       if (!box || !isBoardRole(currentRoles)) return;
-      const nameById = new Map(membersCache.map(m => [m.id, `${m.full_name || m.email}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}`]));
+      const nameById = new Map(membersCache.map(m => [m.id, `${getMemberDisplayName(m, m.email || m.id)}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}`]));
       if (!feesCache.length) { box.innerHTML = `<div class="muted">Brak zarejestrowanych składek.</div>`; return; }
       box.innerHTML = `<div class="table-wrap"><table class="fees-admin-table">
         <tr><th>Członek</th><th>Status</th><th class="nowrap">Okres (od – do)</th><th class="nowrap">Data wpłaty</th><th class="nowrap">Kwota</th><th>Tytuł</th><th></th></tr>
@@ -1480,19 +1598,22 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
 
     async function loadRides() {
       const [{ data: rides }, { data: rsvps }] = await Promise.all([
-        sb.from("ride_checkins").select("*, profiles(full_name)").order("created_at", { ascending: false }).limit(20),
+        sb.from("ride_checkins").select("*, profiles(full_name, nickname)").order("created_at", { ascending: false }).limit(20),
         sb.from("ride_rsvps").select("*").then(r => r.error ? { data: [] } : r)
       ]);
       rideRsvpsMap = new Map();
       for (const r of rsvps || []) { const arr = rideRsvpsMap.get(String(r.ride_id)) || []; arr.push(r); rideRsvpsMap.set(String(r.ride_id), arr); }
       const box = document.getElementById("rides-list");
       box.innerHTML = (rides || []).length
-        ? rides.map(r => `
+        ? rides.map(r => {
+          const displayName = getMemberDisplayName(r.profiles, "Członek");
+          return `
           <div class="rsvp-box">
-            <div>🏍️ <b>${escapeHtml(isBoardRole(currentRoles) ? (r.profiles?.full_name || "Członek") : formatMemberShortName(r.profiles?.full_name))}</b>: ${escapeHtml(r.start_location)} → ${escapeHtml(r.destination)} ${r.note ? "(" + escapeHtml(r.note) + ")" : ""}</div>
+            <div>🏍️ <b>${escapeHtml(isBoardRole(currentRoles) ? displayName : formatMemberShortName(displayName))}</b>: ${escapeHtml(r.start_location)} → ${escapeHtml(r.destination)} ${r.note ? "(" + escapeHtml(r.note) + ")" : ""}</div>
             ${renderRsvpControls("ride", r.id, rideRsvpsMap.get(String(r.id)) || [])}
           </div>
-        `).join("")
+        `;
+        }).join("")
         : `<div class="muted">Brak aktywnych zgłoszeń wyjazdów.</div>`;
       bindRsvpHandlers(box);
     }
@@ -1531,9 +1652,10 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       if (error) { box.innerHTML = `<div class="muted">${escapeHtml(error.message)}</div>`; return; }
       publicMembersCache = data || [];
       box.innerHTML = publicMembersCache.length
-        ? `<div class="table-wrap"><table><tr><th>Członek</th><th>Ksywka</th><th>Role</th></tr>${publicMembersCache.map(m =>
-            `<tr><td><img class="avatar-sm" src="${escapeHtml(m.avatar_url || "./logo.svg")}" alt="" />${escapeHtml(m.display_name || "Członek")}</td><td>${escapeHtml(m.nickname ? String(m.nickname).toUpperCase() : "-")}</td><td>${renderRoleBadges(m)}</td></tr>`
-          ).join("")}</table></div>`
+        ? `<div class="table-wrap"><table><tr><th>Członek</th><th>Ksywka</th><th>Role</th></tr>${publicMembersCache.map(m => {
+            const label = String(m.display_name || "").trim() || (m.nickname ? String(m.nickname).toUpperCase() : "Uzupełnij profil");
+            return `<tr><td><img class="avatar-sm" src="${escapeHtml(m.avatar_url || "./logo.svg")}" alt="" />${escapeHtml(label)}</td><td>${escapeHtml(m.nickname ? String(m.nickname).toUpperCase() : "-")}</td><td>${renderRoleBadges(m)}</td></tr>`;
+          }).join("")}</table></div>`
         : `<div class="muted">Brak członków na liście.</div>`;
     }
 
@@ -1543,7 +1665,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
       if (error) return;
       membersCache = data || [];
       const sel = document.getElementById("fee-member");
-      if (sel) sel.innerHTML = membersCache.map(m => `<option value="${m.id}">${escapeHtml(m.full_name || m.email)}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}</option>`).join("");
+      if (sel) sel.innerHTML = membersCache.map(m => `<option value="${m.id}">${escapeHtml(getMemberDisplayName(m, m.email || m.id))}${m.nickname ? ` ("${String(m.nickname).toUpperCase()}")` : ""}</option>`).join("");
       const box = document.getElementById("members-role-list");
       box.innerHTML = `<div class="table-wrap"><table>
         <tr><th>Członek</th><th>Telefon / ICE</th><th>Role</th><th>Hasło tymczasowe</th><th>Akcje</th></tr>
@@ -1558,10 +1680,11 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
             <td><b>${escapeHtml(m.full_name || "(do uzupełnienia)")}</b><div class="muted">${escapeHtml(m.nickname || "")} • ${escapeHtml(m.email || "")}</div></td>
             <td><div>${escapeHtml(m.phone || "-")}</div><div class="muted">ICE: ${iceText}</div></td>
             <td><div class="roles-checks">${ALL_ROLES.map(r => `<label><input type="checkbox" class="role-cb" data-member="${m.id}" value="${r}" ${mr.includes(r) ? "checked" : ""}/><span>${r}</span></label>`).join("")}</div><button type="button" class="sm save-roles-btn" data-member="${m.id}" style="margin-top:4px;">Zapisz role</button></td>
-            <td>${statusBadges}<br/>${isAdminOrPresident(currentRoles) ? `<button type="button" class="sm secondary temp-pass-btn" data-id="${m.id}" data-name="${escapeHtml(m.full_name || m.email || m.id)}" style="margin-top:4px;">Ustaw tymczasowe</button>` : ""}</td>
+            <td>${statusBadges}<br/>${isAdminOrPresident(currentRoles) ? `<button type="button" class="sm secondary temp-pass-btn" data-id="${m.id}" data-name="${escapeHtml(getMemberDisplayName(m, m.email || m.id))}" style="margin-top:4px;">Ustaw tymczasowe</button>` : ""}</td>
             <td class="action-cell">
               <button type="button" class="dots-btn" data-member-dots="${m.id}">⋮</button>
               <div class="dots-menu hidden" id="member-menu-${m.id}">
+                <button type="button" data-edit-member="${m.id}">✏️ Edytuj dane profilu</button>
                 <button type="button" data-mod="yellow_card" data-id="${m.id}">🟨 Żółta kartka (${Number(m.yellow_cards||0)})</button>
                 <button type="button" data-mod="ban" data-id="${m.id}">⛔ Ban 7 dni</button>
                 <button type="button" data-mod="unban" data-id="${m.id}">✅ Zdejmij ban</button>
@@ -1572,6 +1695,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         }).join("")}
       </table></div>`;
 
+      box.querySelectorAll("[data-edit-member]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); closeAllDotsMenus(); openEditMemberModal(b.dataset.editMember); }));
       box.querySelectorAll(".save-roles-btn").forEach(b => b.addEventListener("click", async () => {
         const id = b.dataset.member;
         const checked = [...box.querySelectorAll(`.role-cb[data-member="${id}"]:checked`)].map(cb => cb.value);
@@ -1657,7 +1781,7 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
           ? `<div class="muted">Łącznie zgłoszeń: <b>${rows.length}</b> (${rows.reduce((s,o)=>s+Number(o.quantity||1),0)} szt.)</div>`
           : `<div class="muted">Brak zgłoszeń.</div>`;
         document.getElementById("admin-orders-list").innerHTML = rows.length
-          ? `<div class="table-wrap"><table><tr><th>Członek</th><th>Produkt</th><th>Rozmiar / Ilość</th><th>Status</th></tr>${rows.map(o => `<tr><td>${escapeHtml(o.profiles?.full_name || o.user_id)}</td><td>${escapeHtml(o.merch_products?.name || "Produkt")}</td><td>${escapeHtml(o.size)} × ${o.quantity}</td><td><select class="order-status-select" data-order="${o.id}">${ORDER_STATUSES.map(st => `<option value="${st}" ${o.status===st?"selected":""}>${st}</option>`).join("")}</select></td></tr>`).join("")}</table></div>`
+          ? `<div class="table-wrap"><table><tr><th>Członek</th><th>Produkt</th><th>Rozmiar / Ilość</th><th>Status</th></tr>${rows.map(o => `<tr><td>${escapeHtml(getMemberDisplayName(o.profiles, o.user_id))}</td><td>${escapeHtml(o.merch_products?.name || "Produkt")}</td><td>${escapeHtml(o.size)} × ${o.quantity}</td><td><select class="order-status-select" data-order="${o.id}">${ORDER_STATUSES.map(st => `<option value="${st}" ${o.status===st?"selected":""}>${st}</option>`).join("")}</select></td></tr>`).join("")}</table></div>`
           : `<div class="muted">Brak zamówień.</div>`;
         document.querySelectorAll(".order-status-select").forEach(sel => sel.addEventListener("change", async () => {
           await sb.from("merch_orders").update({ status: sel.value }).eq("id", sel.dataset.order);
@@ -1683,12 +1807,14 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         authCard.classList.remove("hidden"); appPanel.classList.add("hidden"); logoutBtn.classList.add("hidden");
         document.getElementById("force-password-modal").classList.add("hidden");
         document.getElementById("complete-profile-modal").classList.add("hidden");
+        document.getElementById("edit-member-modal").classList.add("hidden");
         return;
       }
       const { data: profile } = await sb.from("profiles").select("*").eq("id", currentUser.id).single();
       currentProfile = profile || {};
       currentRoles = normalizeRoles(currentProfile);
-      info.textContent = `${currentProfile.full_name || currentUser.email} • role: ${currentRoles.join(", ")}`;
+      const label = String(currentProfile.full_name || "").trim() || currentUser.email;
+      info.textContent = `${label} • role: ${currentRoles.join(", ")}`;
       authCard.classList.add("hidden"); appPanel.classList.remove("hidden"); logoutBtn.classList.remove("hidden");
       showTab("home");
       initFeeFormDefaults();
@@ -1744,6 +1870,11 @@ Składka członkowska wynosi 15 zł/mies. (płatna do 15. dnia miesiąca). Czło
         changeMyPassword(document.getElementById("force-pass-1").value, document.getElementById("force-pass-2").value, true)
       );
       document.getElementById("btn-complete-profile")?.addEventListener("click", completeProfileOnboarding);
+      document.getElementById("btn-cancel-edit-member")?.addEventListener("click", () => {
+        editingMemberId = null;
+        document.getElementById("edit-member-modal").classList.add("hidden");
+      });
+      document.getElementById("btn-save-edit-member")?.addEventListener("click", saveEditedMember);
       document.getElementById("btn-create-member-manual")?.addEventListener("click", createMemberManual);
       document.getElementById("btn-fee-mode-member")?.addEventListener("click", () => setFeeMode("member"));
       document.getElementById("btn-fee-mode-manual")?.addEventListener("click", () => setFeeMode("manual"));
