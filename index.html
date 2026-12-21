@@ -77,6 +77,38 @@
       border: 2px solid #f97316;
       padding: 0;
     }
+    .merch-blink-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(90deg, rgba(124, 45, 18, 0.65), rgba(30, 41, 59, 0.95));
+      border: 2px solid #fb923c;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    @keyframes merchBlink {
+      0%, 100% {
+        background: #ea580c;
+        box-shadow: 0 0 0 0 rgba(251, 146, 60, 0.85), 0 0 16px rgba(249, 115, 22, 0.75);
+        transform: scale(1);
+      }
+      50% {
+        background: #facc15;
+        color: #0f172a;
+        box-shadow: 0 0 0 8px rgba(250, 204, 21, 0), 0 0 24px rgba(250, 204, 21, 0.95);
+        transform: scale(1.03);
+      }
+    }
+    .merch-blink-btn {
+      animation: merchBlink 1.15s ease-in-out infinite;
+      border: 2px solid #fef08a;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 11px 18px;
+    }
     .board-box {
       background: rgba(23, 32, 51, 0.94);
       border: 1px dashed #f97316;
@@ -489,6 +521,13 @@ NO LIMIT SQUAD
 
       <!-- STRONA GŁÓWNA -->
       <div class="card tab" id="tab-home">
+        <div class="merch-blink-panel" id="home-merch-panel">
+          <div>
+            <div style="font-weight:800; color:#fed7aa; font-size:15px;">🛍️ Aktualny nabór na ciuchy i gadżety klubowe</div>
+            <div class="muted" style="color:#ffedd5;">Przejdź do zamówień, aby wybrać rozmiar, kolor i ksywkę na nadruk.</div>
+          </div>
+          <button type="button" class="merch-blink-btn" data-tab="shop">ZAMÓW MERCH EKIPY</button>
+        </div>
         <div class="home-hero">
           <img id="home-hero-avatar" class="home-logo" src="./logo.svg?v=2026.12.20-8" alt="Zdjęcie profilowe lub logo No Limit Squad" />
           <div style="font-size:20px; font-weight:700;" id="home-welcome">Witaj w No Limit Squad</div>
@@ -2348,16 +2387,26 @@ NO LIMIT SQUAD
       await loadRides();
     }
 
+    function formatVoteChoicePl(choice) {
+      if (choice === "for") return `<span class="ok"><b>Za</b></span>`;
+      if (choice === "against") return `<span class="late"><b>Przeciw</b></span>`;
+      if (choice === "abstain") return `<span class="warn"><b>Wstrzymuję się</b></span>`;
+      return escapeHtml(choice || "—");
+    }
+
     async function loadPolls() {
+      const isBoard = isBoardRole(currentRoles);
       const [{ data: polls, error: pollsErr }, { data: votes, error: votesErr }] = await Promise.all([
         sb.from("polls").select("*").order("created_at", { ascending: false }),
-        sb.from("poll_votes").select("poll_id, user_id, choice").then(r => r.error ? { data: [], error: r.error } : r)
+        sb.from("poll_votes").select("*").then(r => r.error ? { data: [], error: r.error } : r)
       ]);
       const c = document.getElementById("polls-list");
       if (pollsErr) {
         c.innerHTML = `<div class="late">Błąd pobierania głosowań: ${escapeHtml(pollsErr.message)}</div>`;
         return;
       }
+      const memberById = new Map(membersCache.map(m => [String(m.id), m]));
+      const pubById = new Map(publicMembersCache.map(m => [String(m.id), m]));
       const votesByPoll = new Map();
       for (const v of votes || []) {
         const arr = votesByPoll.get(String(v.poll_id)) || [];
@@ -2371,6 +2420,33 @@ NO LIMIT SQUAD
           const cntAgainst = pv.filter(x => x.choice === "against").length;
           const cntAbstain = pv.filter(x => x.choice === "abstain").length;
           const myChoice = pv.find(x => x.user_id === currentUser?.id)?.choice || null;
+          let boardVotesHtml = "";
+          if (isBoard) {
+            boardVotesHtml = pv.length
+              ? `<div class="board-box" style="margin-top:8px;">
+                  <div class="board-title" style="margin-bottom:6px;">Zarząd — kto i jak zagłosował (${pv.length})</div>
+                  <div class="table-wrap"><table style="min-width:420px;">
+                    <tr><th>Członek</th><th>Ksywka</th><th>Głos</th><th>Czas</th></tr>
+                    ${pv.map(v => {
+                      const mem = memberById.get(String(v.user_id));
+                      const pub = pubById.get(String(v.user_id));
+                      const who = mem
+                        ? formatMemberNameByContext(mem, "poll_votes", mem.email || v.user_id)
+                        : (pub?.display_name || v.user_id);
+                      const nick = mem?.nickname || pub?.nickname || "-";
+                      const tsRaw = v.updated_at || v.created_at || v.voted_at || null;
+                      const ts = tsRaw ? new Date(tsRaw).toLocaleString("pl-PL") : "—";
+                      return `<tr>
+                        <td>${renderAvatarImg(v.user_id, mem?.avatar_url || pub?.avatar_url, "avatar-xs", "")}${escapeHtml(who)}</td>
+                        <td>${escapeHtml(nick ? String(nick).toUpperCase() : "-")}</td>
+                        <td>${formatVoteChoicePl(v.choice)}</td>
+                        <td class="nowrap">${escapeHtml(ts)}</td>
+                      </tr>`;
+                    }).join("")}
+                  </table></div>
+                </div>`
+              : `<div class="muted" style="margin-top:6px;">Zarząd: brak oddanych głosów w tej ankiecie.</div>`;
+          }
           return `<div style="border-bottom:1px solid #334155; padding:10px 0;">
             <div><b>${escapeHtml(p.question)}</b></div>
             <div class="muted" style="margin-top:4px;">Za: <b>${cntFor}</b> • Przeciw: <b>${cntAgainst}</b> • Wstrzymuję się: <b>${cntAbstain}</b>${votesErr ? " (brak dostępu do zliczania głosów)" : ""}</div>
@@ -2379,6 +2455,7 @@ NO LIMIT SQUAD
               <button type="button" class="secondary vote-btn ${myChoice === "against" ? "active-rsvp" : ""}" data-poll="${p.id}" data-choice="against">Przeciw</button>
               <button type="button" class="secondary vote-btn ${myChoice === "abstain" ? "active-rsvp" : ""}" data-poll="${p.id}" data-choice="abstain">Wstrzymuję się</button>
             </div>
+            ${boardVotesHtml}
           </div>`;
         }).join("")
         : `<div class="muted">Brak aktywnych głosowań.</div>`;
