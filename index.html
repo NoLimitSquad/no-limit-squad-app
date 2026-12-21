@@ -356,7 +356,7 @@
           <div class="muted" style="font-size:11px; margin-top:2px;" id="app-version-info">v2026.12.20-8</div>
         </div>
         <div class="row" style="gap:6px;">
-          <a id="telegram-join-btn" href="https://t.me/nolimitsquad_pl_bot" target="_blank" rel="noopener" class="btn-link secondary sm">Dołącz do Telegram</a>
+          <a id="telegram-join-btn" href="https://t.me/nolimitsquad_pl_bot" target="_blank" rel="noopener" class="btn-link secondary sm hidden">Dołącz do Telegram</a>
           <button type="button" id="refresh-btn" class="secondary sm">Odśwież</button>
           <button type="button" id="logout-btn" class="secondary sm hidden">Wyloguj</button>
         </div>
@@ -932,6 +932,14 @@ NO LIMIT SQUAD
             <div class="stat-label">Zbanowani / usunięci</div>
             <div class="stat-value late" id="adm-restricted-count">—</div>
           </div>
+          <div class="stat-box">
+            <div class="stat-label">Telegram połączony</div>
+            <div class="stat-value ok" id="adm-tg-linked-count">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Telegram niepołączony</div>
+            <div class="stat-value warn" id="adm-tg-unlinked-count">—</div>
+          </div>
         </div>
 
         <div class="board-box admin-only-box hidden" id="admin-create-member-box" style="margin-bottom:12px;">
@@ -1228,7 +1236,8 @@ NO LIMIT SQUAD
   <script>
     const SUPABASE_URL = "https://cybiujutkcqzhbzdjali.supabase.co";
     const SUPABASE_KEY = "sb_publishable_BkwXn-kom2THTqTebaR9_A_zMwfvw9y";
-    const APP_VERSION = "2026.12.20-8";
+    const PREVIOUS_APP_VERSION = "2026.12.20-8";
+    const APP_VERSION = "2026.12.21-2";
     const ASSET_VER = encodeURIComponent(APP_VERSION);
     const TELEGRAM_BOT_USERNAME = "nolimitsquad_pl_bot";
     const TELEGRAM_JOIN_URL = `https://t.me/${TELEGRAM_BOT_USERNAME}`;
@@ -2556,14 +2565,20 @@ NO LIMIT SQUAD
       const boardCount = rows.filter(m => getBoardRank(m) !== -1).length;
       const restrictedCount = rows.filter(m => ["banned", "removed", "resigned", "suspended"].includes(String(m.moderation_status || "").toLowerCase())).length;
 
+      const tgLinkedCount = rows.filter(m => Boolean(m.telegram_chat_id)).length;
+      const tgUnlinkedCount = rows.length - tgLinkedCount;
       const totalEl = document.getElementById("adm-total-count");
       const activeEl = document.getElementById("adm-active-count");
       const boardEl = document.getElementById("adm-board-count");
       const restrictedEl = document.getElementById("adm-restricted-count");
+      const tgLinkedEl = document.getElementById("adm-tg-linked-count");
+      const tgUnlinkedEl = document.getElementById("adm-tg-unlinked-count");
       if (totalEl) totalEl.textContent = String(rows.length);
       if (activeEl) activeEl.textContent = String(activeCount);
       if (boardEl) boardEl.textContent = String(boardCount);
       if (restrictedEl) restrictedEl.textContent = String(restrictedCount);
+      if (tgLinkedEl) tgLinkedEl.textContent = String(tgLinkedCount);
+      if (tgUnlinkedEl) tgUnlinkedEl.textContent = String(tgUnlinkedCount);
     }
 
     async function loadPublicMembers() {
@@ -2663,12 +2678,17 @@ NO LIMIT SQUAD
           } else if (isResignedMember(m)) {
             statusInfo = `<div class="muted" style="font-size:12px; margin-top:4px;">Rezygnacja${m.resigned_at ? ` od ${formatDatePl(new Date(m.resigned_at))}` : ""}</div>`;
           }
+          const tgChatIdText = m.telegram_chat_id ? `ID: ${escapeHtml(String(m.telegram_chat_id))}` : "";
+          const tgLinkedDate = m.telegram_linked_at ? ` • ${escapeHtml(formatDatePl(new Date(m.telegram_linked_at)))}` : "";
+          const tgInfo = m.telegram_chat_id
+            ? `<div class="ok" style="font-size:12px; margin-top:2px;">Telegram: połączony${m.telegram_username ? ` (@${escapeHtml(m.telegram_username)})` : ""} • ${tgChatIdText}${tgLinkedDate}</div>`
+            : `<div class="muted" style="font-size:12px; margin-top:2px;">Telegram: niepołączony</div>`;
           const statusBadges = [
             m.must_change_password ? `<span class="badge-pending">Wymagana zmiana</span>` : `<span class="muted">OK</span>`,
             m.profile_completed === false ? `<span class="badge-pending" style="margin-left:4px;">Brak danych</span>` : ""
           ].join("");
           return `<tr>
-            <td>${renderAvatarImg(m.id, m.avatar_url, "avatar-sm", "")}<b>${escapeHtml(formatMemberNameByContext(m, "admin_accounts", "(do uzupełnienia)"))}</b><div class="muted">${escapeHtml(m.nickname || "")} • ${escapeHtml(m.email || "")}</div>${statusInfo}</td>
+            <td>${renderAvatarImg(m.id, m.avatar_url, "avatar-sm", "")}<b>${escapeHtml(formatMemberNameByContext(m, "admin_accounts", "(do uzupełnienia)"))}</b><div class="muted">${escapeHtml(m.nickname || "")} • ${escapeHtml(m.email || "")}</div>${tgInfo}${statusInfo}</td>
             <td><div>${escapeHtml(m.phone || "-")}</div><div class="muted">ICE: ${iceText}</div></td>
             <td><div class="roles-checks">${ALL_ROLES.map(r => `<label><input type="checkbox" class="role-cb" data-member="${m.id}" value="${r}" ${mr.includes(r) ? "checked" : ""}/><span>${escapeHtml(formatRoleLabel(r))}</span></label>`).join("")}</div><button type="button" class="sm save-roles-btn" data-member="${m.id}" style="margin-top:4px;">Zapisz role</button></td>
             <td>${statusBadges}<br/>${isAdminOrPresident(currentRoles) ? `<button type="button" class="sm secondary temp-pass-btn" data-id="${m.id}" data-name="${escapeHtml(formatMemberNameByContext(m, "admin_accounts", m.email || m.id))}" style="margin-top:4px;">Ustaw tymczasowe</button>` : ""}</td>
@@ -2815,6 +2835,7 @@ NO LIMIT SQUAD
       currentRoles = ["member"];
       applyRoleVisibility();
       info.textContent = "Niezalogowany";
+      document.getElementById("telegram-join-btn")?.classList.add("hidden");
       document.getElementById("auth-card").classList.remove("hidden");
       document.getElementById("app-panel").classList.add("hidden");
       document.getElementById("logout-btn").classList.add("hidden");
@@ -2848,6 +2869,7 @@ NO LIMIT SQUAD
       currentRoles = normalizeRoles(currentProfile);
       const label = formatMemberNameByContext(currentProfile, "session", currentUser.email);
       info.textContent = `${label} • role: ${formatRolesListPl(currentRoles)}`;
+      document.getElementById("telegram-join-btn")?.classList.remove("hidden");
       authCard.classList.add("hidden"); appPanel.classList.remove("hidden"); logoutBtn.classList.remove("hidden");
       applyRoleVisibility();
       showTab("home");
