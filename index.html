@@ -356,7 +356,7 @@
           <div class="muted" style="font-size:11px; margin-top:2px;" id="app-version-info">v2026.12.20-8</div>
         </div>
         <div class="row" style="gap:6px;">
-          <a id="telegram-join-btn" href="https://t.me/nolimitsquad_pl_bot" target="_blank" rel="noopener" class="btn-link secondary sm hidden">Dołącz do Telegram</a>
+          <button type="button" id="telegram-join-btn" class="secondary sm hidden">Dołącz do Telegram</button>
           <button type="button" id="refresh-btn" class="secondary sm">Odśwież</button>
           <button type="button" id="logout-btn" class="secondary sm hidden">Wyloguj</button>
         </div>
@@ -1237,7 +1237,7 @@ NO LIMIT SQUAD
     const SUPABASE_URL = "https://cybiujutkcqzhbzdjali.supabase.co";
     const SUPABASE_KEY = "sb_publishable_BkwXn-kom2THTqTebaR9_A_zMwfvw9y";
     const PREVIOUS_APP_VERSION = "2026.12.20-8";
-    const APP_VERSION = "2026.12.21-2";
+    const APP_VERSION = "2026.12.21-3";
     const ASSET_VER = encodeURIComponent(APP_VERSION);
     const TELEGRAM_BOT_USERNAME = "nolimitsquad_pl_bot";
     const TELEGRAM_JOIN_URL = `https://t.me/${TELEGRAM_BOT_USERNAME}`;
@@ -2885,7 +2885,7 @@ NO LIMIT SQUAD
       const verEl = document.getElementById("app-version-info");
       if (verEl) verEl.textContent = `v${APP_VERSION}`;
       const tgJoin = document.getElementById("telegram-join-btn");
-      if (tgJoin) tgJoin.href = TELEGRAM_JOIN_URL;
+      if (tgJoin) tgJoin.addEventListener("click", connectTelegram);
 
       document.getElementById("refresh-btn")?.addEventListener("click", async () => {
         const btn = document.getElementById("refresh-btn");
