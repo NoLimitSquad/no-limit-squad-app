@@ -155,7 +155,9 @@
     input[type="checkbox"] { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: #f97316; }
     .field input, .field select, .field textarea { width: 100%; flex: none; }
     .uppercase-input { text-transform: uppercase; }
-    button { background: #f97316; color: #fff; border: none; font-weight: 600; cursor: pointer; flex: 0 0 auto; }
+    button, a.btn-link { background: #f97316; color: #fff; border: none; font-weight: 600; cursor: pointer; flex: 0 0 auto; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; }
+    a.btn-link.sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+    a.btn-link.secondary { background: #334155; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.secondary { background: #334155; }
     button.danger { background: #991b1b; color: #fee2e2; }
@@ -354,6 +356,7 @@
           <div class="muted" style="font-size:11px; margin-top:2px;" id="app-version-info">v2026.12.20-8</div>
         </div>
         <div class="row" style="gap:6px;">
+          <a id="telegram-join-btn" href="https://t.me/nolimitsquad_pl_bot" target="_blank" rel="noopener" class="btn-link secondary sm">Dołącz do Telegram</a>
           <button type="button" id="refresh-btn" class="secondary sm">Odśwież</button>
           <button type="button" id="logout-btn" class="secondary sm hidden">Wyloguj</button>
         </div>
@@ -574,6 +577,16 @@ NO LIMIT SQUAD
           <div class="field" style="align-self:flex-end;">
             <button type="button" id="btn-save-phone">Zapisz numer telefonu</button>
           </div>
+        </div>
+
+        <div class="board-box" style="border-style:solid; border-color:#f97316;">
+          <h4 class="board-title" style="color:#fb923c;">Powiadomienia Telegram (@nolimitsquad_pl_bot)</h4>
+          <div class="muted" id="telegram-status-text" style="margin-bottom:8px;">Status: niepołączony</div>
+          <div class="row">
+            <button type="button" id="btn-connect-telegram">Połącz z Telegramem (1 klik)</button>
+            <button type="button" class="secondary sm hidden" id="btn-disconnect-telegram">Odłącz</button>
+          </div>
+          <div class="muted" id="telegram-link-fallback" style="margin-top:6px;"></div>
         </div>
 
         <div class="board-box" style="border-style:solid; border-color:#475569;">
@@ -1217,6 +1230,8 @@ NO LIMIT SQUAD
     const SUPABASE_KEY = "sb_publishable_BkwXn-kom2THTqTebaR9_A_zMwfvw9y";
     const APP_VERSION = "2026.12.20-8";
     const ASSET_VER = encodeURIComponent(APP_VERSION);
+    const TELEGRAM_BOT_USERNAME = "nolimitsquad_pl_bot";
+    const TELEGRAM_JOIN_URL = `https://t.me/${TELEGRAM_BOT_USERNAME}`;
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const RESIGNED_LOGIN_MESSAGE = "zrezygnowałeś z członkostwa, twoje konto zostało zablokowane i nie możesz dostać się do platformy, skontaktuj się z członkiem zarządu";
@@ -1299,6 +1314,54 @@ NO LIMIT SQUAD
     };
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const getFallbackLogo = () => `./logo.svg?v=${ASSET_VER}`;
+
+    async function notifyTelegram(kind, title, details = "") {
+      try {
+        await sb.functions.invoke("telegram-notify", { body: { kind, title, details } });
+      } catch {}
+    }
+
+    function updateTelegramProfileUi() {
+      const statusEl = document.getElementById("telegram-status-text");
+      const disconnectBtn = document.getElementById("btn-disconnect-telegram");
+      if (!statusEl) return;
+      if (currentProfile?.telegram_chat_id) {
+        const uname = currentProfile.telegram_username ? ` (@${currentProfile.telegram_username})` : "";
+        statusEl.innerHTML = `<span class="ok"><b>Połączono</b></span>${escapeHtml(uname)} — powiadomienia i przypomnienia o składkach są aktywne.`;
+        disconnectBtn?.classList.remove("hidden");
+      } else {
+        statusEl.textContent = "Status: niepołączony — kliknij przycisk poniżej, aby włączyć powiadomienia.";
+        disconnectBtn?.classList.add("hidden");
+      }
+    }
+
+    async function connectTelegram() {
+      if (!currentUser) return;
+      const fallbackEl = document.getElementById("telegram-link-fallback");
+      const token = (crypto?.randomUUID ? crypto.randomUUID().replace(/-/g, "") : String(Date.now()) + Math.random().toString(36).slice(2));
+      const { error } = await sb.from("telegram_link_tokens").insert({ token, user_id: currentUser.id });
+      if (error) return alert("Nie udało się wygenerować linku: " + error.message);
+      const url = `https://t.me/${TELEGRAM_BOT_USERNAME}?start=link_${token}`;
+      if (fallbackEl) {
+        fallbackEl.innerHTML = `Jeśli Telegram nie otworzył się sam, kliknij: <a href="${escapeHtml(url)}" target="_blank" rel="noopener" style="color:#fb923c;">${escapeHtml(url)}</a>`;
+      }
+      window.open(url, "_blank", "noopener");
+    }
+
+    async function disconnectTelegram() {
+      if (!currentUser) return;
+      if (!confirm("Odłączyć Telegram od konta?")) return;
+      const { error } = await sb.from("profiles").update({
+        telegram_chat_id: null,
+        telegram_username: null,
+        telegram_linked_at: null
+      }).eq("id", currentUser.id);
+      if (error) return alert("Błąd odłączania: " + error.message);
+      currentProfile.telegram_chat_id = null;
+      currentProfile.telegram_username = null;
+      currentProfile.telegram_linked_at = null;
+      updateTelegramProfileUi();
+    }
 
     function rememberAvatar(userId, url) {
       const cleanUrl = String(url || "").trim();
@@ -1571,6 +1634,7 @@ NO LIMIT SQUAD
       document.getElementById("profile-phone").value = currentProfile.phone || "";
       document.getElementById("ice-name").value = currentProfile.ice_contact_name || "";
       document.getElementById("ice-phone").value = currentProfile.ice_contact_phone || "";
+      updateTelegramProfileUi();
 
       const statusEl = document.getElementById("profile-membership-status");
       const resignBtn = document.getElementById("btn-self-resign");
@@ -2301,6 +2365,7 @@ NO LIMIT SQUAD
       if (error) return alert(error.message);
       ["evt-title","evt-starts","evt-meeting","evt-destination","evt-desc","evt-departure","evt-leader","evt-fb-url","evt-pace","evt-map-url"]
         .forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      await notifyTelegram("event", title, `Zbiórka: ${meeting_point} → ${destination}`);
       await loadEvents();
       alert("Wydarzenie dodane.");
     }
@@ -2384,6 +2449,7 @@ NO LIMIT SQUAD
       const { error } = await sb.from("ride_checkins").insert({ user_id: currentUser.id, start_location: start, destination: dest, note });
       if (error) return alert(error.message);
       document.getElementById("ride-start").value = ""; document.getElementById("ride-dest").value = ""; document.getElementById("ride-note").value = "";
+      await notifyTelegram("ride", `${start} → ${dest}`, note || "");
       await loadRides();
     }
 
@@ -2796,6 +2862,8 @@ NO LIMIT SQUAD
     document.addEventListener("DOMContentLoaded", () => {
       const verEl = document.getElementById("app-version-info");
       if (verEl) verEl.textContent = `v${APP_VERSION}`;
+      const tgJoin = document.getElementById("telegram-join-btn");
+      if (tgJoin) tgJoin.href = TELEGRAM_JOIN_URL;
 
       document.getElementById("refresh-btn")?.addEventListener("click", async () => {
         const btn = document.getElementById("refresh-btn");
@@ -2852,6 +2920,8 @@ NO LIMIT SQUAD
       document.getElementById("logout-btn")?.addEventListener("click", async () => { await sb.auth.signOut(); await refreshSession(); });
       document.getElementById("btn-upload-avatar")?.addEventListener("click", uploadAvatar);
       document.getElementById("btn-save-phone")?.addEventListener("click", savePhone);
+      document.getElementById("btn-connect-telegram")?.addEventListener("click", connectTelegram);
+      document.getElementById("btn-disconnect-telegram")?.addEventListener("click", disconnectTelegram);
       document.getElementById("btn-save-ice")?.addEventListener("click", saveIce);
       document.getElementById("btn-self-resign")?.addEventListener("click", () => {
         if (!currentUser) return;
@@ -2893,6 +2963,7 @@ NO LIMIT SQUAD
         const { error } = await sb.from("polls").insert({ question: q, created_by: currentUser.id });
         if (error) return alert(`Błąd dodawania ankiety [${error.code || ""}]: ${error.message}${error.details ? " — " + error.details : ""}`);
         document.getElementById("poll-question").value = "";
+        await notifyTelegram("poll", q, "Nowe głosowanie w panelu No Limit Squad.");
         await loadPolls();
       });
       document.getElementById("btn-add-product")?.addEventListener("click", async () => {
@@ -2903,6 +2974,7 @@ NO LIMIT SQUAD
         const { error } = await sb.from("merch_products").insert({ name, price, sizes, is_active: true });
         if (error) return alert(error.message);
         document.getElementById("prod-name").value = "";
+        await notifyTelegram("product", name, price > 0 ? `Cena: ${price.toFixed(2)} zł` : "Sondaż / nabór w sklepiku");
         await loadShop();
       });
       document.getElementById("btn-clear-cart")?.addEventListener("click", () => { shopCart = []; renderCart(); });
