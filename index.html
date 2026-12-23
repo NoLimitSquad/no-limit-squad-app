@@ -284,6 +284,28 @@
     .roles-checks label { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #e2e8f0; cursor: pointer; }
     .roles-checks input[type="checkbox"] { width: 15px; height: 15px; }
 
+    .color-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin: 2px;
+    }
+    .color-chip button {
+      background: transparent;
+      border: none;
+      color: #f87171;
+      padding: 0 2px;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
     .action-cell { position: relative; width: 48px; text-align: right; white-space: nowrap; }
     .dots-btn {
       background: transparent;
@@ -965,6 +987,75 @@ NO LIMIT SQUAD
     </div>
   </div>
 
+  <!-- Modal edycji produktu przez Zarząd / Admina -->
+  <div class="modal-backdrop hidden" id="edit-product-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 style="margin-top:0; color:#fb923c;">Edycja produktu (Zarząd / Admin)</h3>
+      <div class="muted" id="ep-meta-info" style="margin-bottom:10px;"></div>
+
+      <div class="row" style="margin-bottom:8px;">
+        <div class="field">
+          <label for="ep-name">Nazwa produktu *</label>
+          <input id="ep-name" placeholder="np. Kubek" />
+        </div>
+        <div class="field" style="max-width:190px;">
+          <label for="ep-price">Cena (zł, 0 = sondaż)</label>
+          <input id="ep-price" type="number" step="0.01" min="0" value="0" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-bottom:8px; align-items:flex-start;">
+        <img id="ep-image-preview" class="prod-thumb" src="./logo.svg?v=2026.12.20-8" alt="Podgląd zdjęcia" />
+        <div class="field">
+          <label for="ep-image-url">URL zdjęcia produktu</label>
+          <input id="ep-image-url" type="url" placeholder="https://... lub ./logo.svg" />
+          <label for="ep-image-file" style="margin-top:6px;">Lub wgraj nowe zdjęcie z dysku</label>
+          <input id="ep-image-file" type="file" accept="image/*" />
+          <div class="row" style="margin-top:6px;">
+            <button type="button" class="sm secondary" id="btn-ep-upload-image">Wgraj zdjęcie do Storage</button>
+            <button type="button" class="sm secondary" id="btn-ep-reset-image">Użyj logo klubu</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="board-box" style="margin-top:8px; margin-bottom:8px;">
+        <div class="board-title" style="margin-bottom:6px;">Dostępne kolory (dodaj / usuń / zmień)</div>
+        <div id="ep-colors-chips" style="margin-bottom:8px;"></div>
+        <div class="row">
+          <input id="ep-new-color" placeholder="Nowy kolor (np. Czarny)" />
+          <button type="button" class="sm" id="btn-ep-add-color">Dodaj kolor</button>
+          <button type="button" class="sm secondary" id="btn-ep-only-black">Tylko Czarny</button>
+        </div>
+      </div>
+
+      <div class="row" style="margin-bottom:8px;">
+        <div class="field">
+          <label for="ep-sizes">Rozmiary (oddzielone przecinkiem)</label>
+          <input id="ep-sizes" placeholder="S,M,L,XL,XXL,3XL,4XL lub UNI" />
+        </div>
+        <div class="field">
+          <label for="ep-unavail-sizes">Chwilowo niedostępne rozmiary</label>
+          <input id="ep-unavail-sizes" placeholder="np. XL, 3XL" />
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <input id="ep-active" type="checkbox" checked />
+        <span>Produkt aktywny (widoczny w sklepiku)</span>
+      </label>
+
+      <label class="checkbox-row">
+        <input id="ep-apply-group" type="checkbox" />
+        <span>Zastosuj kolory, cenę i zdjęcie do wszystkich powiązanych wariantów w tej grupie</span>
+      </label>
+
+      <div class="row" style="justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="secondary" id="btn-cancel-edit-product">Anuluj</button>
+        <button type="button" id="btn-save-edit-product">Zapisz zmiany produktu</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal rezygnacji członka (Zarząd lub własna) -->
   <div class="modal-backdrop hidden" id="resign-modal" role="dialog" aria-modal="true">
     <div class="modal-card">
@@ -1287,6 +1378,8 @@ NO LIMIT SQUAD
     let shopGroupsCache = [];
     let editingFeeId = null;
     let editingMemberId = null;
+    let editingProductGroupKey = null;
+    let editingProductColors = [];
     let resignTargetUserId = null;
     let resignIsSelf = false;
     let suspendTargetUserId = null;
@@ -2858,6 +2951,124 @@ NO LIMIT SQUAD
       return allSet.has(sUp) || colSet.has(sUp);
     }
 
+    function renderEditProductColorChips() {
+      const box = document.getElementById("ep-colors-chips");
+      if (!box) return;
+      if (!editingProductColors.length) {
+        box.innerHTML = `<span class="muted">Brak kolorów — dodaj przynajmniej jeden (np. Czarny).</span>`;
+        return;
+      }
+      box.innerHTML = editingProductColors.map((c, idx) =>
+        `<span class="color-chip">${escapeHtml(c)}<button type="button" data-rm-color="${idx}" title="Usuń kolor">×</button></span>`
+      ).join("");
+      box.querySelectorAll("[data-rm-color]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          editingProductColors.splice(Number(btn.dataset.rmColor), 1);
+          renderEditProductColorChips();
+        });
+      });
+    }
+
+    function openEditProductModal(groupKey) {
+      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień.");
+      const g = shopGroupsCache.find(x => x.key === groupKey);
+      const p = g?.primaryProduct;
+      if (!g || !p) return;
+
+      editingProductGroupKey = groupKey;
+      editingProductColors = [...(g.colors && g.colors.length ? g.colors : (Array.isArray(p.colors) && p.colors.length ? p.colors : DEFAULT_COLORS))];
+
+      document.getElementById("ep-meta-info").textContent = `Grupa: ${g.label} • ID produktu głównego: ${p.id} • Wariantów w bazie: ${g.products.length}`;
+      document.getElementById("ep-name").value = p.name || g.label;
+      document.getElementById("ep-price").value = Number(p.price || 0);
+      const imgUrl = p.image_url || getFallbackLogo();
+      document.getElementById("ep-image-url").value = p.image_url || "";
+      document.getElementById("ep-image-file").value = "";
+      const prev = document.getElementById("ep-image-preview");
+      prev.src = imgUrl;
+      prev.onerror = () => { prev.onerror = null; prev.src = getFallbackLogo(); };
+
+      document.getElementById("ep-new-color").value = "";
+      renderEditProductColorChips();
+
+      document.getElementById("ep-sizes").value = (g.sizes && g.sizes.length ? g.sizes : ["UNI"]).join(", ");
+      const unavailArr = [...getUnavailableSizes(p)];
+      document.getElementById("ep-unavail-sizes").value = unavailArr.join(", ");
+      document.getElementById("ep-active").checked = p.is_active !== false;
+      document.getElementById("ep-apply-group").checked = g.products.length > 1;
+
+      document.getElementById("edit-product-modal").classList.remove("hidden");
+    }
+
+    async function uploadProductImageInModal() {
+      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień.");
+      const file = document.getElementById("ep-image-file")?.files?.[0];
+      if (!file) return alert("Wybierz plik zdjęcia.");
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const safeKey = String(editingProductGroupKey || "product").replace(/[^a-z0-9_-]/gi, "_");
+      const path = `${safeKey}/${Date.now()}.${ext || "jpg"}`;
+
+      let bucketUsed = "merch";
+      let { error: upErr } = await sb.storage.from("merch").upload(path, file, { upsert: true });
+      if (upErr) {
+        bucketUsed = "avatars";
+        const fallbackRes = await sb.storage.from("avatars").upload(`merch/${path}`, file, { upsert: true });
+        if (fallbackRes.error) {
+          return alert("Błąd wysyłania zdjęcia: " + upErr.message + " (sprawdź bucket 'merch' w Supabase Storage)");
+        }
+        path = `merch/${path}`;
+      }
+      const { data } = sb.storage.from(bucketUsed).getPublicUrl(path);
+      const url = `${data.publicUrl}?t=${Date.now()}`;
+      document.getElementById("ep-image-url").value = url;
+      document.getElementById("ep-image-preview").src = url;
+      alert("Zdjęcie wgrane. Kliknij „Zapisz zmiany produktu”, aby zapisać.");
+    }
+
+    async function saveEditedProduct() {
+      if (!editingProductGroupKey || !isBoardRole(currentRoles)) return;
+      const g = shopGroupsCache.find(x => x.key === editingProductGroupKey);
+      const p = g?.primaryProduct;
+      if (!g || !p) return;
+
+      const name = document.getElementById("ep-name").value.trim();
+      if (!name) return alert("Podaj nazwę produktu.");
+      const price = Math.max(0, Number(document.getElementById("ep-price").value || 0));
+      const image_url = document.getElementById("ep-image-url").value.trim() || null;
+      const colors = editingProductColors.length ? [...new Set(editingProductColors.map(c => c.trim()).filter(Boolean))] : ["Czarny"];
+      const sizes = (document.getElementById("ep-sizes").value || "UNI").split(",").map(s => s.trim().toUpperCase()).filter(Boolean);
+      const unavailable_sizes = (document.getElementById("ep-unavail-sizes").value || "").split(",").map(s => s.trim().toUpperCase()).filter(Boolean);
+      const is_active = document.getElementById("ep-active").checked;
+      const applyToGroup = document.getElementById("ep-apply-group").checked;
+
+      const mainPatch = {
+        name,
+        price,
+        image_url,
+        colors,
+        sizes: sizes.length ? sizes : ["UNI"],
+        unavailable_sizes,
+        is_active
+      };
+
+      const { error } = await sb.from("merch_products").update(mainPatch).eq("id", p.id);
+      if (error) return alert("Błąd zapisu produktu: " + error.message);
+
+      if (applyToGroup && g.products.length > 1) {
+        const otherIds = g.products.filter(x => String(x.id) !== String(p.id)).map(x => x.id);
+        if (otherIds.length) {
+          const groupPatch = { price, image_url, colors, sizes: mainPatch.sizes, unavailable_sizes, is_active };
+          const { error: grpErr } = await sb.from("merch_products").update(groupPatch).in("id", otherIds);
+          if (grpErr) return alert("Zapisano główny produkt, ale błąd przy wariantach: " + grpErr.message);
+        }
+      }
+
+      document.getElementById("edit-product-modal").classList.add("hidden");
+      editingProductGroupKey = null;
+      await loadShop();
+      alert("Produkt zaktualizowany.");
+    }
+
     function openOrderConfirmModal() {
       if (!shopCart.length) return;
       const hasNick = shopCart.some(i => Boolean(i.nickname));
@@ -2927,14 +3138,19 @@ NO LIMIT SQUAD
         }).join("");
         const offList = g.sizes.filter(s => isSizeUnavailableInGroup(g, defaultColor, s));
         const imgUrl = g.primaryProduct?.image_url || getFallbackLogo();
+        const priceNum = Number(g.primaryProduct?.price || 0);
+        const priceLabel = priceNum > 0 ? `${priceNum.toFixed(2)} zł` : "sondaż";
 
         return `<div class="rsvp-box">
           <div class="row" style="align-items:flex-start;">
             <img class="prod-thumb" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(g.label)}" onerror="this.onerror=null;this.src='${escapeHtml(getFallbackLogo())}';" />
             <div style="flex:1 1 240px; min-width:0;">
               <div class="row" style="justify-content:space-between; margin-bottom:4px;">
-                <b>${escapeHtml(g.label)}</b>
-                <span class="muted" id="g-avail-${g.key}">${offList.length ? `<span class="late">Chwilowo niedostępne: ${escapeHtml(offList.join(", "))}</span>` : `<span class="ok">Wszystkie rozmiary dostępne</span>`}</span>
+                <div><b>${escapeHtml(g.label)}</b> <span class="muted">(${escapeHtml(priceLabel)})</span></div>
+                <div class="row" style="gap:6px;">
+                  <span class="muted" id="g-avail-${g.key}">${offList.length ? `<span class="late">Chwilowo niedostępne: ${escapeHtml(offList.join(", "))}</span>` : `<span class="ok">Wszystkie rozmiary dostępne</span>`}</span>
+                  ${isBoardRole(currentRoles) ? `<button type="button" class="sm secondary" data-edit-prod="${g.key}">Edytuj</button>` : ""}
+                </div>
               </div>
               <div class="row">
                 <select id="cl-${g.key}">${g.colors.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("")}</select>
@@ -2947,6 +3163,10 @@ NO LIMIT SQUAD
           </div>
         </div>`;
       }).join("");
+
+      document.querySelectorAll("[data-edit-prod]").forEach(btn => {
+        btn.addEventListener("click", () => openEditProductModal(btn.dataset.editProd));
+      });
 
       for (const g of shopGroupsCache) {
         const cl = document.getElementById("cl-" + g.key);
@@ -3042,6 +3262,7 @@ NO LIMIT SQUAD
       document.getElementById("force-password-modal").classList.add("hidden");
       document.getElementById("complete-profile-modal").classList.add("hidden");
       document.getElementById("edit-member-modal").classList.add("hidden");
+      document.getElementById("edit-product-modal").classList.add("hidden");
       document.getElementById("resign-modal").classList.add("hidden");
       document.getElementById("suspend-modal").classList.add("hidden");
     }
@@ -3172,6 +3393,37 @@ NO LIMIT SQUAD
         document.getElementById("edit-member-modal").classList.add("hidden");
       });
       document.getElementById("btn-save-edit-member")?.addEventListener("click", saveEditedMember);
+
+      document.getElementById("btn-ep-add-color")?.addEventListener("click", () => {
+        const input = document.getElementById("ep-new-color");
+        const val = input.value.trim();
+        if (!val) return;
+        if (!editingProductColors.some(c => c.toLowerCase() === val.toLowerCase())) {
+          editingProductColors.push(val);
+        }
+        input.value = "";
+        renderEditProductColorChips();
+      });
+      document.getElementById("btn-ep-only-black")?.addEventListener("click", () => {
+        editingProductColors = ["Czarny"];
+        renderEditProductColorChips();
+      });
+      document.getElementById("btn-ep-upload-image")?.addEventListener("click", uploadProductImageInModal);
+      document.getElementById("btn-ep-reset-image")?.addEventListener("click", () => {
+        const fallback = getFallbackLogo();
+        document.getElementById("ep-image-url").value = fallback;
+        document.getElementById("ep-image-preview").src = fallback;
+      });
+      document.getElementById("ep-image-url")?.addEventListener("input", e => {
+        const v = e.target.value.trim() || getFallbackLogo();
+        document.getElementById("ep-image-preview").src = v;
+      });
+      document.getElementById("btn-cancel-edit-product")?.addEventListener("click", () => {
+        editingProductGroupKey = null;
+        document.getElementById("edit-product-modal").classList.add("hidden");
+      });
+      document.getElementById("btn-save-edit-product")?.addEventListener("click", saveEditedProduct);
+
       document.getElementById("btn-create-member-manual")?.addEventListener("click", createMemberManual);
       document.getElementById("btn-fee-mode-member")?.addEventListener("click", () => setFeeMode("member"));
       document.getElementById("btn-fee-mode-manual")?.addEventListener("click", () => setFeeMode("manual"));
