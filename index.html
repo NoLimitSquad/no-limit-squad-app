@@ -194,6 +194,10 @@
       width: 24px; height: 24px; border-radius: 50%; object-fit: cover;
       vertical-align: middle; margin-right: 6px; border: 1px solid #475569; background: #0f172a;
     }
+    .prod-thumb {
+      width: 88px; height: 88px; object-fit: cover; border-radius: 10px;
+      border: 1px solid #475569; background: #0f172a; flex: 0 0 auto;
+    }
 
     .rsvp-box {
       background: rgba(15, 23, 42, 0.78);
@@ -859,6 +863,9 @@ NO LIMIT SQUAD
       <!-- SKLEPIK -->
       <div class="card tab hidden" id="tab-shop">
         <h3 style="margin-top:0;">Sklepik / sondaż zamówień klubowych</h3>
+        <div class="muted" style="margin-bottom:10px;">
+          Zasady nadruków: <b>Bluza / T-Shirt S–L</b> (logo 30 cm, plecy 30 cm, przód 12 cm) • <b>XL–5XL</b> (logo 35 cm, plecy 35 cm, przód 14 cm) • <b>Czapka</b> (1 nazwa grupy, bez ksyw) • <b>Kubek</b> (1 logo, bez ksyw) • <b>Brelok</b> (bez ksyw). Domyślny podgląd ubrań: <b>czarny</b>.
+        </div>
         <div class="board-box" style="border-style:solid; border-color:#475569; margin-top:0; margin-bottom:14px;">
           <h4 class="board-title" style="color:#f8fafc;">Twoje bieżące zamówienie</h4>
           <div id="cart-items-list" class="muted">Koszyk jest pusty.</div>
@@ -871,19 +878,60 @@ NO LIMIT SQUAD
           </div>
         </div>
         <div id="products-list"></div>
+
         <div class="board-box board-only hidden">
           <h4 class="board-title">Zarząd — Dodaj produkt do sklepiku</h4>
-          <div class="row">
-            <input id="prod-name" placeholder="Nazwa produktu" />
+          <div class="row" style="margin-bottom:8px;">
+            <input id="prod-name" placeholder="Nazwa produktu (np. T-shirt, Bluza, Czapka, Kubek, Brelok)" />
             <input id="prod-price" type="number" step="0.01" min="0" placeholder="Cena (0 = sondaż)" value="0" />
-            <input id="prod-sizes" placeholder="Rozmiary" value="S,M,L,XL,XXL,3XL,4XL" />
+            <input id="prod-sizes" placeholder="Rozmiary" value="S,M,L,XL,XXL,3XL,4XL,5XL" />
+            <input id="prod-colors" placeholder="Kolory (lista rozwijana)" value="Czarny,Biały,Szary,Czerwony,Granatowy" />
             <button type="button" id="btn-add-product">Dodaj produkt</button>
           </div>
         </div>
+
+        <div class="board-box board-only hidden">
+          <h4 class="board-title">Zarząd — Wgraj / przypisz zdjęcie produktu (kolor + rozmiary)</h4>
+          <div class="row" style="margin-bottom:8px;">
+            <div class="field">
+              <label for="media-product">Produkt</label>
+              <select id="media-product"></select>
+            </div>
+            <div class="field">
+              <label for="media-color">Kolor zdjęcia</label>
+              <select id="media-color">
+                <option value="Czarny">Czarny (domyślne dla ubrań)</option>
+                <option value="Biały">Biały</option>
+                <option value="Szary">Szary</option>
+                <option value="Czerwony">Czerwony</option>
+                <option value="Granatowy">Granatowy</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="media-size-group">Grupa rozmiarów</label>
+              <select id="media-size-group">
+                <option value="ALL">Wszystkie rozmiary</option>
+                <option value="S-L">S–L</option>
+                <option value="XL-5XL">XL–5XL</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <input id="media-file" type="file" accept="image/*" />
+            <input id="media-url" type="url" placeholder="Lub wklej URL zdjęcia (opcjonalnie)" />
+            <button type="button" id="btn-save-product-media">Zapisz zdjęcie wariantu</button>
+          </div>
+        </div>
+
+        <div class="board-box board-only hidden">
+          <h4 class="board-title">Zarząd — Dostępność produktów (włącz / wyłącz)</h4>
+          <div id="admin-products-availability"></div>
+        </div>
+
         <h4 style="margin-top:16px;">Moje wysłane zgłoszenia / zamówienia</h4>
         <div id="orders-list"></div>
         <div class="board-box board-only hidden">
-          <h4 class="board-title">Zarząd — Podsumowanie zapotrzebowania</h4>
+          <h4 class="board-title">Zarząd — Podsumowanie zapotrzebowania (sztuki, logo, ksywy)</h4>
           <div id="admin-orders-summary"></div>
           <h4 class="board-title" style="margin-top:14px;">Zarząd — Wszystkie zgłoszenia / zamówienia</h4>
           <div id="admin-orders-list"></div>
@@ -1237,7 +1285,7 @@ NO LIMIT SQUAD
     const SUPABASE_URL = "https://cybiujutkcqzhbzdjali.supabase.co";
     const SUPABASE_KEY = "sb_publishable_BkwXn-kom2THTqTebaR9_A_zMwfvw9y";
     const PREVIOUS_APP_VERSION = "2026.12.20-8";
-    const APP_VERSION = "2026.12.21-3";
+    const APP_VERSION = "2026.12.21-4";
     const ASSET_VER = encodeURIComponent(APP_VERSION);
     const TELEGRAM_BOT_USERNAME = "nolimitsquad_pl_bot";
     const TELEGRAM_JOIN_URL = `https://t.me/${TELEGRAM_BOT_USERNAME}`;
@@ -1264,6 +1312,7 @@ NO LIMIT SQUAD
     const BOARD_ORDER = ["president", "vice_president", "treasurer", "board", "admin"];
     const ALL_ROLES = ["president", "vice_president", "treasurer", "board", "admin", "member"];
     const ORDER_STATUSES = ["Oczekujące", "Opłacone", "Wysłane", "Zrealizowane", "Anulowane"];
+    const DEFAULT_COLORS = ["Czarny", "Biały", "Szary", "Czerwony", "Granatowy"];
 
     let currentUser = null;
     let currentProfile = null;
@@ -1273,6 +1322,7 @@ NO LIMIT SQUAD
     let avatarByUserId = new Map();
     let feesCache = [];
     let eventsCache = [];
+    let productsCache = [];
     let editingFeeId = null;
     let editingMemberId = null;
     let resignTargetUserId = null;
@@ -1323,6 +1373,84 @@ NO LIMIT SQUAD
     };
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const getFallbackLogo = () => `./logo.svg?v=${ASSET_VER}`;
+
+    function getSizeGroup(size) {
+      const s = String(size || "").trim().toUpperCase();
+      if (["XL", "XXL", "2XL", "3XL", "4XL", "5XL"].includes(s)) return "XL-5XL";
+      if (["S", "M", "L"].includes(s)) return "S-L";
+      return "ALL";
+    }
+
+    function getProductCategory(name) {
+      const n = String(name || "").toLowerCase();
+      if (n.includes("bluza") || n.includes("hoodie")) return "hoodie";
+      if (n.includes("t-shirt") || n.includes("tshirt") || n.includes("koszulk")) return "tshirt";
+      if (n.includes("czapk")) return "cap";
+      if (n.includes("kubek")) return "mug";
+      if (n.includes("brelok")) return "keychain";
+      return "other";
+    }
+
+    function getPrintSpec(productName, size) {
+      const cat = getProductCategory(productName);
+      const grp = getSizeGroup(size);
+      if (cat === "hoodie" || cat === "tshirt") {
+        const label = cat === "hoodie" ? "Bluza" : "T-shirt";
+        if (grp === "XL-5XL") {
+          return {
+            requiresNick: true,
+            logoCm: 35,
+            backCm: 35,
+            frontCm: 14,
+            summary: `${label} ${grp}: Logo 35cm, plecy 35cm, przód 14cm`
+          };
+        }
+        return {
+          requiresNick: true,
+          logoCm: 30,
+          backCm: 30,
+          frontCm: 12,
+          summary: `${label} S-L: Logo 30cm, plecy 30cm, przód 12cm`
+        };
+      }
+      if (cat === "cap") {
+        return { requiresNick: false, logoCm: 0, backCm: 0, frontCm: 0, summary: "Czapka: 1 nazwa grupy (bez ksyw)" };
+      }
+      if (cat === "mug") {
+        return { requiresNick: false, logoCm: 0, backCm: 0, frontCm: 0, summary: "Kubek: 1 logo na kubek (bez ksyw)" };
+      }
+      return { requiresNick: false, logoCm: 0, backCm: 0, frontCm: 0, summary: "Bez ksyw" };
+    }
+
+    function getProductColors(p) {
+      const arr = Array.isArray(p?.colors) && p.colors.length ? p.colors : DEFAULT_COLORS;
+      return [...new Set(arr.map(c => String(c || "").trim()).filter(Boolean))];
+    }
+
+    function resolveProductImage(product, selectedColor, selectedSize) {
+      const variants = Array.isArray(product?.media_variants) ? product.media_variants : [];
+      const cat = getProductCategory(product?.name);
+      const isApparel = cat === "hoodie" || cat === "tshirt";
+      const sizeGrp = getSizeGroup(selectedSize);
+      const color = String(selectedColor || (isApparel ? "Czarny" : (product?.default_color || "Czarny"))).toLowerCase();
+
+      const exact = variants.find(v => String(v.color || "").toLowerCase() === color && String(v.size_group || "ALL").toUpperCase() === sizeGrp && v.url);
+      if (exact) return exact.url;
+      const byColor = variants.find(v => String(v.color || "").toLowerCase() === color && v.url);
+      if (byColor) return byColor.url;
+      if (isApparel) {
+        const black = variants.find(v => String(v.color || "").toLowerCase() === "czarny" && v.url);
+        if (black) return black.url;
+      }
+      const anyVar = variants.find(v => v.url);
+      return anyVar?.url || product?.image_url || getFallbackLogo();
+    }
+
+    function isProductAvailable(p) {
+      if (p?.is_available === false) return false;
+      if (p?.is_active === false) return false;
+      return true;
+    }
 
     async function notifyTelegram(kind, title, details = "") {
       try {
@@ -2137,7 +2265,7 @@ NO LIMIT SQUAD
         } else {
           const myRows = rows.filter(r => r.member_id === currentUser?.id);
           let maxPaidEnd = null;
-          for (const r of myRows) { const ed = parsePeriodEndDate(r.period_label, r.paid_date); if (ed && (!maxPaidEnd || ed > maxPaidEnd)) maxPaidEnd = ed; }
+          for (const r of myRows) { const ed = parsePeriodEndDate(r.period_label, r.paid_date); if (ed && (!maxEnd || ed > maxPaidEnd)) maxPaidEnd = ed; }
           const now = new Date();
           const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
           const curMonthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
@@ -2761,8 +2889,8 @@ NO LIMIT SQUAD
       const hasNick = shopCart.some(i => Boolean(i.nickname));
       document.getElementById("order-confirm-preview").innerHTML = `
         ${hasNick ? `<div class="nick-warn">Zamówienie zawiera ksywki na nadruk. Sprawdź literówki przed wysłaniem.</div>` : ""}
-        <div class="table-wrap"><table><tr><th>Produkt</th><th>Rozmiar</th><th>Ksywka</th><th>Ilość</th></tr>
-        ${shopCart.map(i => `<tr><td><b>${escapeHtml(i.name)}</b></td><td>${escapeHtml(i.size)}</td><td>${i.nickname ? `<b>${escapeHtml(i.nickname)}</b>` : "—"}</td><td>${i.quantity}</td></tr>`).join("")}
+        <div class="table-wrap"><table><tr><th>Produkt</th><th>Kolor</th><th>Rozmiar</th><th>Ksywka / Nadruk</th><th>Ilość</th></tr>
+        ${shopCart.map(i => `<tr><td><b>${escapeHtml(i.name)}</b></td><td>${escapeHtml(i.color || "—")}</td><td>${escapeHtml(i.size)}</td><td>${i.nickname ? `<b>${escapeHtml(i.nickname)}</b>` : "—"}<div class="muted">${escapeHtml(i.printSpec || "")}</div></td><td>${i.quantity}</td></tr>`).join("")}
         </table></div>`;
       document.getElementById("order-confirm-check").checked = false;
       document.getElementById("btn-confirm-send").disabled = true;
@@ -2774,27 +2902,135 @@ NO LIMIT SQUAD
       const sum = document.getElementById("cart-summary-text");
       const btn = document.getElementById("btn-submit-cart");
       if (!shopCart.length) { box.innerHTML = "Koszyk jest pusty."; sum.textContent = "Razem pozycji: 0 (0 szt.)"; btn.disabled = true; return; }
-      box.innerHTML = shopCart.map((i, idx) => `<div class="muted">• <b>${escapeHtml(i.name)}</b> (${escapeHtml(i.size)}${i.nickname ? `, ksywka: <b>${escapeHtml(i.nickname)}</b>` : ""}) × ${i.quantity} <button type="button" class="sm secondary" data-rem="${idx}">Usuń</button></div>`).join("");
+      box.innerHTML = shopCart.map((i, idx) => `<div class="muted">• <b>${escapeHtml(i.name)}</b> (${escapeHtml(i.color || "Czarny")}, ${escapeHtml(i.size)}${i.nickname ? `, ksywka: <b>${escapeHtml(i.nickname)}</b>` : ""}) × ${i.quantity} <button type="button" class="sm secondary" data-rem="${idx}">Usuń</button></div>`).join("");
       box.querySelectorAll("[data-rem]").forEach(b => b.addEventListener("click", () => { shopCart.splice(Number(b.dataset.rem), 1); renderCart(); }));
       sum.textContent = `Razem pozycji: ${shopCart.length} (${shopCart.reduce((a,b)=>a+b.quantity,0)} szt.)`;
       btn.disabled = false;
     }
 
+    function renderAdminProductsAvailability() {
+      const box = document.getElementById("admin-products-availability");
+      if (!box || !isBoardRole(currentRoles)) return;
+      box.innerHTML = productsCache.length
+        ? `<div class="table-wrap"><table><tr><th>Produkt</th><th>Status</th><th>Akcja</th></tr>${productsCache.map(p => {
+            const avail = isProductAvailable(p);
+            return `<tr><td><b>${escapeHtml(p.name)}</b></td><td>${avail ? `<span class="badge-ok">Dostępny</span>` : `<span class="badge-cancelled">Chwilowo niedostępne</span>`}</td><td><button type="button" class="sm secondary toggle-prod-avail" data-id="${p.id}" data-avail="${avail ? "1" : "0"}">${avail ? "Wyłącz (Chwilowo niedostępne)" : "Włącz produkt"}</button></td></tr>`;
+          }).join("")}</table></div>`
+        : `<div class="muted">Brak produktów.</div>`;
+      box.querySelectorAll(".toggle-prod-avail").forEach(btn => btn.addEventListener("click", async () => {
+        const nextAvail = btn.dataset.avail !== "1";
+        const { error } = await sb.from("merch_products").update({ is_available: nextAvail }).eq("id", btn.dataset.id);
+        if (error) return alert("Błąd zmiany dostępności: " + error.message);
+        await loadShop();
+      }));
+    }
+
+    function populateMediaProductSelect() {
+      const sel = document.getElementById("media-product");
+      if (!sel) return;
+      sel.innerHTML = productsCache.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
+    }
+
+    async function saveProductMediaVariant() {
+      if (!isBoardRole(currentRoles)) return alert("Brak uprawnień.");
+      const prodId = document.getElementById("media-product")?.value;
+      const color = document.getElementById("media-color")?.value || "Czarny";
+      const sizeGroup = document.getElementById("media-size-group")?.value || "ALL";
+      const file = document.getElementById("media-file")?.files?.[0];
+      const urlInput = document.getElementById("media-url")?.value.trim();
+      const prod = productsCache.find(x => String(x.id) === String(prodId));
+      if (!prod) return alert("Wybierz produkt.");
+
+      let finalUrl = urlInput || "";
+      if (file) {
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+        const path = `products/${prod.id}/${color.toLowerCase()}-${sizeGroup.toLowerCase()}.${ext || "jpg"}`;
+        const { error: upErr } = await sb.storage.from("avatars").upload(path, file, { upsert: true });
+        if (upErr) return alert("Błąd wysyłania zdjęcia: " + upErr.message);
+        const { data } = sb.storage.from("avatars").getPublicUrl(path);
+        finalUrl = `${data.publicUrl}?t=${Date.now()}`;
+      }
+      if (!finalUrl) return alert("Wybierz plik zdjęcia lub podaj URL.");
+
+      const variants = Array.isArray(prod.media_variants) ? [...prod.media_variants] : [];
+      const filtered = variants.filter(v => !(String(v.color || "").toLowerCase() === color.toLowerCase() && String(v.size_group || "ALL").toUpperCase() === sizeGroup));
+      filtered.push({ color, size_group: sizeGroup, url: finalUrl });
+
+      const { error } = await sb.from("merch_products").update({ media_variants: filtered }).eq("id", prod.id);
+      if (error) return alert("Błąd zapisu wariantu zdjęcia: " + error.message);
+      document.getElementById("media-file").value = "";
+      document.getElementById("media-url").value = "";
+      await loadShop();
+      alert("Zdjęcie przypisane do produktu, koloru i rozmiaru.");
+    }
+
     async function loadShop() {
-      const { data } = await sb.from("merch_products").select("*").eq("is_active", true).order("id");
-      const prods = data || [];
-      document.getElementById("products-list").innerHTML = prods.map(p => {
+      const { data } = await sb.from("merch_products").select("*").order("id");
+      productsCache = data || [];
+      populateMediaProductSelect();
+      renderAdminProductsAvailability();
+
+      document.getElementById("products-list").innerHTML = productsCache.map(p => {
         const sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes : ["UNI"];
-        return `<div class="rsvp-box row"><b style="flex:1 1 160px;">${escapeHtml(p.name)}</b><select id="sz-${p.id}">${sizes.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("")}</select><input id="nk-${p.id}" class="uppercase-input" placeholder="Ksywka na nadruk" /><input id="qt-${p.id}" type="number" min="1" max="20" value="1" style="width:76px;flex:none;" /><button type="button" class="sm" data-add-p="${p.id}">Dodaj</button></div>`;
+        const colors = getProductColors(p);
+        const cat = getProductCategory(p.name);
+        const isApparel = cat === "hoodie" || cat === "tshirt";
+        const defaultColor = isApparel && colors.some(c => c.toLowerCase() === "czarny")
+          ? colors.find(c => c.toLowerCase() === "czarny")
+          : colors[0];
+        const defaultSize = sizes[0];
+        const avail = isProductAvailable(p);
+        const spec = getPrintSpec(p.name, defaultSize);
+        const imgUrl = resolveProductImage(p, defaultColor, defaultSize);
+
+        return `<div class="rsvp-box">
+          <div class="row" style="align-items:flex-start;">
+            <img id="pimg-${p.id}" class="prod-thumb" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src='${escapeHtml(getFallbackLogo())}';" />
+            <div style="flex:1 1 240px; min-width:0;">
+              <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+                <b>${escapeHtml(p.name)}</b>
+                ${avail ? `<span class="badge-ok">Dostępny</span>` : `<span class="badge-cancelled">Chwilowo niedostępne</span>`}
+              </div>
+              <div class="muted" id="pspec-${p.id}" style="margin-bottom:8px;">${escapeHtml(spec.summary)}</div>
+              <div class="row">
+                <select id="cl-${p.id}" ${!avail ? "disabled" : ""}>${colors.map(c => `<option value="${escapeHtml(c)}" ${c === defaultColor ? "selected" : ""}>${escapeHtml(c)}</option>`).join("")}</select>
+                <select id="sz-${p.id}" ${!avail ? "disabled" : ""}>${sizes.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("")}</select>
+                ${spec.requiresNick ? `<input id="nk-${p.id}" class="uppercase-input" placeholder="Ksywka na nadruk *" ${!avail ? "disabled" : ""} />` : `<span class="muted">Bez ksywki</span>`}
+                <input id="qt-${p.id}" type="number" min="1" max="20" value="1" style="width:76px;flex:none;" ${!avail ? "disabled" : ""} />
+                <button type="button" class="sm" data-add-p="${p.id}" ${!avail ? "disabled" : ""}>${avail ? "Dodaj" : "Chwilowo niedostępne"}</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
       }).join("");
+
+      for (const p of productsCache) {
+        const cl = document.getElementById("cl-" + p.id);
+        const sz = document.getElementById("sz-" + p.id);
+        const syncPreview = () => {
+          const color = cl?.value || "Czarny";
+          const size = sz?.value || "UNI";
+          const img = document.getElementById("pimg-" + p.id);
+          if (img) img.src = resolveProductImage(p, color, size);
+          const sp = getPrintSpec(p.name, size);
+          const specEl = document.getElementById("pspec-" + p.id);
+          if (specEl) specEl.textContent = sp.summary;
+        };
+        cl?.addEventListener("change", syncPreview);
+        sz?.addEventListener("change", syncPreview);
+      }
+      bindUppercaseInputs(document.getElementById("products-list"));
+
       document.querySelectorAll("[data-add-p]").forEach(b => b.addEventListener("click", () => {
-        const p = prods.find(x => String(x.id) === b.dataset.addP);
-        if (!p) return;
+        const p = productsCache.find(x => String(x.id) === b.dataset.addP);
+        if (!p || !isProductAvailable(p)) return alert("Produkt jest chwilowo niedostępny.");
+        const color = document.getElementById("cl-" + p.id)?.value || "Czarny";
         const size = document.getElementById("sz-" + p.id).value;
-        const nickname = document.getElementById("nk-" + p.id).value.trim().toUpperCase();
+        const spec = getPrintSpec(p.name, size);
+        const nickname = spec.requiresNick ? (document.getElementById("nk-" + p.id)?.value.trim().toUpperCase() || "") : "";
         const quantity = Math.min(20, Math.max(1, Number(document.getElementById("qt-" + p.id).value || 1)));
-        if (/t-shirt|bluza|koszulk/i.test(p.name) && !nickname) return alert("Podaj ksywkę na nadruk.");
-        shopCart.push({ productId: p.id, name: p.name, size, nickname, quantity });
+        if (spec.requiresNick && !nickname) return alert("Podaj ksywkę na nadruk.");
+        shopCart.push({ productId: p.id, name: p.name, color, size, nickname, printSpec: spec.summary, logoCm: spec.logoCm, backCm: spec.backCm, frontCm: spec.frontCm, quantity });
         renderCart();
       }));
       renderCart();
@@ -2810,11 +3046,48 @@ NO LIMIT SQUAD
         for (const o of rows) {
           if (o.user_id && o.profiles?.avatar_url) rememberAvatar(o.user_id, o.profiles.avatar_url);
         }
+
+        const itemCounts = new Map();
+        const logoCounts = new Map();
+        const nicksFront = [];
+        const nicksBack = [];
+        for (const o of rows) {
+          const prodName = o.merch_products?.name || "Produkt";
+          const qty = Number(o.quantity || 1);
+          const color = o.color || "Czarny";
+          const sizeStr = String(o.size || "");
+          const key = `${prodName} | ${color} | ${sizeStr}`;
+          itemCounts.set(key, (itemCounts.get(key) || 0) + qty);
+
+          const nickMatch = sizeStr.match(/ksywka:\s*([^•]+)/i);
+          const nick = nickMatch ? nickMatch[1].trim().toUpperCase() : "";
+          const sizeToken = sizeStr.split("•")[0].trim();
+          const spec = getPrintSpec(prodName, sizeToken);
+          if (spec.logoCm > 0) {
+            const lk = `Logo ${spec.logoCm} cm (${prodName})`;
+            logoCounts.set(lk, (logoCounts.get(lk) || 0) + qty);
+          } else if (getProductCategory(prodName) === "mug") {
+            const lk = "Logo na kubek (1 szt./kubek)";
+            logoCounts.set(lk, (logoCounts.get(lk) || 0) + qty);
+          } else if (getProductCategory(prodName) === "cap") {
+            const lk = "Nazwa grupy na czapkę";
+            logoCounts.set(lk, (logoCounts.get(lk) || 0) + qty);
+          }
+          if (nick && spec.requiresNick) {
+            nicksBack.push(`${nick} (${spec.backCm} cm, ${prodName})`);
+            nicksFront.push(`${nick} (${spec.frontCm} cm, ${prodName})`);
+          }
+        }
+
         document.getElementById("admin-orders-summary").innerHTML = rows.length
-          ? `<div class="muted">Łącznie zgłoszeń: <b>${rows.length}</b> (${rows.reduce((s,o)=>s+Number(o.quantity||1),0)} szt.)</div>`
+          ? `<div class="muted" style="margin-bottom:8px;">Łącznie zgłoszeń: <b>${rows.length}</b> (${rows.reduce((s,o)=>s+Number(o.quantity||1),0)} szt.)</div>
+             <div class="muted"><b>Do zamówienia (produkt / kolor / rozmiar):</b><br/>${[...itemCounts.entries()].map(([k,v])=>`• ${escapeHtml(k)} — <b>${v} szt.</b>`).join("<br/>")}</div>
+             <div class="muted" style="margin-top:8px;"><b>Zapotrzebowanie na logo / oznaczenia:</b><br/>${[...logoCounts.entries()].map(([k,v])=>`• ${escapeHtml(k)} — <b>${v} szt.</b>`).join("<br/>") || "brak"}</div>
+             <div class="muted" style="margin-top:8px;"><b>Ksywki plecy:</b> ${nicksBack.length ? escapeHtml(nicksBack.join(", ")) : "brak"}<br/><b>Ksywki przód:</b> ${nicksFront.length ? escapeHtml(nicksFront.join(", ")) : "brak"}</div>`
           : `<div class="muted">Brak zgłoszeń.</div>`;
+
         document.getElementById("admin-orders-list").innerHTML = rows.length
-          ? `<div class="table-wrap"><table><tr><th>Członek</th><th>Produkt</th><th>Rozmiar / Ilość</th><th>Status</th></tr>${rows.map(o => `<tr><td>${renderAvatarImg(o.user_id, o.profiles?.avatar_url, "avatar-xs", "")}${escapeHtml(formatMemberNameByContext(o.profiles, "orders", o.user_id))}</td><td>${escapeHtml(o.merch_products?.name || "Produkt")}</td><td>${escapeHtml(o.size)} × ${o.quantity}</td><td><select class="order-status-select" data-order="${o.id}">${ORDER_STATUSES.map(st => `<option value="${st}" ${o.status===st?"selected":""}>${st}</option>`).join("")}</select></td></tr>`).join("")}</table></div>`
+          ? `<div class="table-wrap"><table><tr><th>Członek</th><th>Produkt</th><th>Kolor / Rozmiar / Ilość</th><th>Status</th></tr>${rows.map(o => `<tr><td>${renderAvatarImg(o.user_id, o.profiles?.avatar_url, "avatar-xs", "")}${escapeHtml(formatMemberNameByContext(o.profiles, "orders", o.user_id))}</td><td>${escapeHtml(o.merch_products?.name || "Produkt")}</td><td>${escapeHtml(o.color || "Czarny")} • ${escapeHtml(o.size)} × ${o.quantity}</td><td><select class="order-status-select" data-order="${o.id}">${ORDER_STATUSES.map(st => `<option value="${st}" ${o.status===st?"selected":""}>${st}</option>`).join("")}</select></td></tr>`).join("")}</table></div>`
           : `<div class="muted">Brak zamówień.</div>`;
         document.querySelectorAll(".order-status-select").forEach(sel => sel.addEventListener("change", async () => {
           await sb.from("merch_orders").update({ status: sel.value }).eq("id", sel.dataset.order);
@@ -2992,20 +3265,40 @@ NO LIMIT SQUAD
         const name = document.getElementById("prod-name").value.trim();
         const price = Math.max(0, Number(document.getElementById("prod-price").value || 0));
         const sizes = (document.getElementById("prod-sizes").value || "UNI").split(",").map(s => s.trim().toUpperCase()).filter(Boolean);
+        const colors = (document.getElementById("prod-colors")?.value || DEFAULT_COLORS.join(",")).split(",").map(c => c.trim()).filter(Boolean);
         if (!name) return alert("Podaj nazwę.");
-        const { error } = await sb.from("merch_products").insert({ name, price, sizes, is_active: true });
+        const { error } = await sb.from("merch_products").insert({
+          name,
+          price,
+          sizes,
+          colors: colors.length ? colors : DEFAULT_COLORS,
+          default_color: "Czarny",
+          media_variants: [],
+          is_active: true,
+          is_available: true
+        });
         if (error) return alert(error.message);
         document.getElementById("prod-name").value = "";
         await notifyTelegram("product", name, price > 0 ? `Cena: ${price.toFixed(2)} zł` : "Sondaż / nabór w sklepiku");
         await loadShop();
       });
+      document.getElementById("btn-save-product-media")?.addEventListener("click", saveProductMediaVariant);
       document.getElementById("btn-clear-cart")?.addEventListener("click", () => { shopCart = []; renderCart(); });
       document.getElementById("btn-submit-cart")?.addEventListener("click", openOrderConfirmModal);
       document.getElementById("btn-cancel-confirm")?.addEventListener("click", () => document.getElementById("order-confirm-modal").classList.add("hidden"));
       document.getElementById("order-confirm-check")?.addEventListener("change", e => { document.getElementById("btn-confirm-send").disabled = !e.target.checked; });
       document.getElementById("btn-confirm-send")?.addEventListener("click", async () => {
         const code = "ZAM-" + Math.floor(1000 + Math.random() * 9000);
-        const rows = shopCart.map(i => ({ user_id: currentUser.id, product_id: i.productId, size: i.nickname ? `${i.size} • ksywka: ${i.nickname}` : i.size, quantity: i.quantity, status: "Oczekujące", transfer_code: code }));
+        const rows = shopCart.map(i => ({
+          user_id: currentUser.id,
+          product_id: i.productId,
+          color: i.color || "Czarny",
+          size: i.nickname ? `${i.size} • ksywka: ${i.nickname}` : i.size,
+          print_spec: i.printSpec || null,
+          quantity: i.quantity,
+          status: "Oczekujące",
+          transfer_code: code
+        }));
         const { error } = await sb.from("merch_orders").insert(rows);
         if (error) return alert(error.message);
         shopCart = []; document.getElementById("order-confirm-modal").classList.add("hidden"); renderCart(); await loadShop(); alert(`Wysłano! Kod: ${code}`);
