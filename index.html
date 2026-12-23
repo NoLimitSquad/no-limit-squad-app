@@ -194,9 +194,69 @@
       width: 24px; height: 24px; border-radius: 50%; object-fit: cover;
       vertical-align: middle; margin-right: 6px; border: 1px solid #475569; background: #0f172a;
     }
+    .prod-thumb-wrap {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      flex: 0 0 auto;
+      cursor: pointer;
+    }
     .prod-thumb {
       width: 84px; height: 84px; object-fit: cover; border-radius: 10px;
-      border: 1px solid #475569; background: #0f172a; flex: 0 0 auto;
+      border: 1px solid #475569; background: #0f172a; flex: 0 0 auto; display: block;
+    }
+    .prod-gallery-badge {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      background: rgba(2, 6, 23, 0.86);
+      border: 1px solid #f97316;
+      color: #fed7aa;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+    .gallery-thumbs-grid {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .gallery-thumb-item {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid #475569;
+      background: #0f172a;
+      cursor: pointer;
+    }
+    .gallery-thumb-item.active { border-color: #f97316; }
+    .gallery-thumb-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gallery-remove-btn {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      background: rgba(153, 27, 27, 0.92);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1;
+    }
+    .lightbox-main-img {
+      width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid #334155;
     }
 
     .rsvp-box {
@@ -379,7 +439,7 @@
         <div style="min-width:0; flex:1 1 200px;">
           <h1 style="margin:0;">No Limit Squad</h1>
           <div class="muted" id="session-info">Niezalogowany</div>
-          <div class="muted" style="font-size:11px; margin-top:2px;" id="app-version-info">v2026.12.20-8</div>
+          <div class="muted" style="font-size:11px; margin-top:2px;" id="app-version-info">v2026.12.23-2</div>
         </div>
         <div class="row" style="gap:6px;">
           <button type="button" id="telegram-join-btn" class="secondary sm hidden">Dołącz do Telegram</button>
@@ -987,6 +1047,25 @@ NO LIMIT SQUAD
     </div>
   </div>
 
+  <!-- Modal galerii zdjęć produktu (widoczny dla każdego) -->
+  <div class="modal-backdrop hidden" id="product-gallery-modal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:740px;">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0; color:#fb923c;" id="pg-title">Galeria produktu</h3>
+          <div class="muted" id="pg-counter">1 / 1</div>
+        </div>
+        <button type="button" class="secondary sm" id="btn-close-gallery">Zamknij</button>
+      </div>
+      <img id="pg-main-img" class="lightbox-main-img" src="./logo.svg?v=2026.12.20-8" alt="Zdjęcie produktu" />
+      <div class="row" style="justify-content:space-between; margin-top:10px;">
+        <button type="button" class="secondary sm" id="btn-pg-prev">← Poprzednie</button>
+        <button type="button" class="secondary sm" id="btn-pg-next">Następne →</button>
+      </div>
+      <div class="gallery-thumbs-grid" id="pg-thumbs"></div>
+    </div>
+  </div>
+
   <!-- Modal edycji produktu przez Zarząd / Admina -->
   <div class="modal-backdrop hidden" id="edit-product-modal" role="dialog" aria-modal="true">
     <div class="modal-card">
@@ -1007,14 +1086,16 @@ NO LIMIT SQUAD
       <div class="row" style="margin-bottom:8px; align-items:flex-start;">
         <img id="ep-image-preview" class="prod-thumb" src="./logo.svg?v=2026.12.20-8" alt="Podgląd zdjęcia" />
         <div class="field">
-          <label for="ep-image-url">URL zdjęcia produktu</label>
+          <label for="ep-image-url">URL zdjęcia (dodaj do galerii lub ustaw główne)</label>
           <input id="ep-image-url" type="url" placeholder="https://... lub ./logo.svg" />
-          <label for="ep-image-file" style="margin-top:6px;">Lub wgraj nowe zdjęcie z dysku</label>
-          <input id="ep-image-file" type="file" accept="image/*" />
+          <label for="ep-image-file" style="margin-top:6px;">Lub wgraj 1–4 zdjęcia z dysku</label>
+          <input id="ep-image-file" type="file" accept="image/*" multiple />
           <div class="row" style="margin-top:6px;">
-            <button type="button" class="sm secondary" id="btn-ep-upload-image">Wgraj zdjęcie do Storage</button>
+            <button type="button" class="sm secondary" id="btn-ep-upload-image">Wgraj zdjęcia do Storage</button>
+            <button type="button" class="sm secondary" id="btn-ep-add-url">Dodaj URL do galerii</button>
             <button type="button" class="sm secondary" id="btn-ep-reset-image">Użyj logo klubu</button>
           </div>
+          <div class="gallery-thumbs-grid" id="ep-gallery-list"></div>
         </div>
       </div>
 
@@ -1046,7 +1127,7 @@ NO LIMIT SQUAD
 
       <label class="checkbox-row">
         <input id="ep-apply-group" type="checkbox" />
-        <span>Zastosuj kolory, cenę i zdjęcie do wszystkich powiązanych wariantów w tej grupie</span>
+        <span>Zastosuj kolory, cenę i zdjęcia do wszystkich powiązanych wariantów w tej grupie</span>
       </label>
 
       <div class="row" style="justify-content:flex-end; margin-top:12px;">
@@ -1336,8 +1417,8 @@ NO LIMIT SQUAD
   <script>
     const SUPABASE_URL = "https://cybiujutkcqzhbzdjali.supabase.co";
     const SUPABASE_KEY = "sb_publishable_BkwXn-kom2THTqTebaR9_A_zMwfvw9y";
-    const PREVIOUS_APP_VERSION = "2026.12.20-8";
-    const APP_VERSION = "2026.12.23-1";
+    const PREVIOUS_APP_VERSION = "2026.12.23-1";
+    const APP_VERSION = "2026.12.23-2";
     const ASSET_VER = encodeURIComponent(APP_VERSION);
     const TELEGRAM_BOT_USERNAME = "nolimitsquad_pl_bot";
     const TELEGRAM_JOIN_URL = `https://t.me/${TELEGRAM_BOT_USERNAME}`;
@@ -1380,6 +1461,10 @@ NO LIMIT SQUAD
     let editingMemberId = null;
     let editingProductGroupKey = null;
     let editingProductColors = [];
+    let editingProductImages = [];
+    let galleryImages = [];
+    let galleryTitle = "";
+    let galleryIndex = 0;
     let resignTargetUserId = null;
     let resignIsSelf = false;
     let suspendTargetUserId = null;
@@ -1428,6 +1513,97 @@ NO LIMIT SQUAD
     };
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const getFallbackLogo = () => `./logo.svg?v=${ASSET_VER}`;
+
+    function getProductGalleryUrls(product) {
+      const list = [];
+      const pushUrl = u => {
+        const clean = String(u || "").trim();
+        if (clean && !list.includes(clean)) list.push(clean);
+      };
+      if (Array.isArray(product?.images)) product.images.forEach(pushUrl);
+      if (Array.isArray(product?.gallery_urls)) product.gallery_urls.forEach(pushUrl);
+      pushUrl(product?.image_url);
+      if (!list.length) list.push(getFallbackLogo());
+      return list.slice(0, 6);
+    }
+
+    function openProductGallery(title, urls, startIndex = 0) {
+      galleryTitle = title || "Galeria produktu";
+      galleryImages = (Array.isArray(urls) && urls.length) ? urls : [getFallbackLogo()];
+      galleryIndex = Math.max(0, Math.min(startIndex, galleryImages.length - 1));
+      renderGalleryModal();
+      document.getElementById("product-gallery-modal")?.classList.remove("hidden");
+    }
+
+    function renderGalleryModal() {
+      const titleEl = document.getElementById("pg-title");
+      const counterEl = document.getElementById("pg-counter");
+      const mainImg = document.getElementById("pg-main-img");
+      const thumbsEl = document.getElementById("pg-thumbs");
+      const prevBtn = document.getElementById("btn-pg-prev");
+      const nextBtn = document.getElementById("btn-pg-next");
+      if (!mainImg) return;
+      const src = galleryImages[galleryIndex] || getFallbackLogo();
+      if (titleEl) titleEl.textContent = galleryTitle;
+      if (counterEl) counterEl.textContent = `${galleryIndex + 1} / ${galleryImages.length}`;
+      mainImg.src = src;
+      mainImg.onerror = () => { mainImg.onerror = null; mainImg.src = getFallbackLogo(); };
+      if (prevBtn) prevBtn.disabled = galleryImages.length <= 1;
+      if (nextBtn) nextBtn.disabled = galleryImages.length <= 1;
+      if (thumbsEl) {
+        thumbsEl.innerHTML = galleryImages.map((u, idx) =>
+          `<div class="gallery-thumb-item ${idx === galleryIndex ? "active" : ""}" data-pg-idx="${idx}">
+            <img src="${escapeHtml(u)}" alt="Miniatura ${idx + 1}" onerror="this.onerror=null;this.src='${escapeHtml(getFallbackLogo())}';" />
+          </div>`
+        ).join("");
+        thumbsEl.querySelectorAll("[data-pg-idx]").forEach(el => {
+          el.addEventListener("click", () => {
+            galleryIndex = Number(el.dataset.pgIdx) || 0;
+            renderGalleryModal();
+          });
+        });
+      }
+    }
+
+    function renderEditProductGalleryList() {
+      const box = document.getElementById("ep-gallery-list");
+      const prev = document.getElementById("ep-image-preview");
+      const mainUrl = editingProductImages[0] || document.getElementById("ep-image-url")?.value.trim() || getFallbackLogo();
+      if (prev) {
+        prev.src = mainUrl;
+        prev.onerror = () => { prev.onerror = null; prev.src = getFallbackLogo(); };
+      }
+      if (!box) return;
+      if (!editingProductImages.length) {
+        box.innerHTML = `<span class="muted">Brak dodatkowych zdjęć — użyte zostanie logo klubu.</span>`;
+        return;
+      }
+      box.innerHTML = editingProductImages.map((u, idx) =>
+        `<div class="gallery-thumb-item ${idx === 0 ? "active" : ""}" title="${idx === 0 ? "Zdjęcie główne" : "Kliknij, aby ustawić jako główne"}">
+          <img src="${escapeHtml(u)}" data-set-main="${idx}" alt="Zdjęcie ${idx + 1}" onerror="this.onerror=null;this.src='${escapeHtml(getFallbackLogo())}';" />
+          <button type="button" class="gallery-remove-btn" data-rm-img="${idx}" title="Usuń">×</button>
+        </div>`
+      ).join("");
+      box.querySelectorAll("[data-set-main]").forEach(img => {
+        img.addEventListener("click", () => {
+          const i = Number(img.dataset.setMain);
+          if (i > 0 && i < editingProductImages.length) {
+            const [picked] = editingProductImages.splice(i, 1);
+            editingProductImages.unshift(picked);
+            document.getElementById("ep-image-url").value = editingProductImages[0];
+            renderEditProductGalleryList();
+          }
+        });
+      });
+      box.querySelectorAll("[data-rm-img]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          editingProductImages.splice(Number(btn.dataset.rmImg), 1);
+          document.getElementById("ep-image-url").value = editingProductImages[0] || "";
+          renderEditProductGalleryList();
+        });
+      });
+    }
 
     async function notifyTelegram(kind, title, details = "") {
       try {
@@ -2977,16 +3153,19 @@ NO LIMIT SQUAD
 
       editingProductGroupKey = groupKey;
       editingProductColors = [...(g.colors && g.colors.length ? g.colors : (Array.isArray(p.colors) && p.colors.length ? p.colors : DEFAULT_COLORS))];
+      editingProductImages = getProductGalleryUrls(p).filter(u => !u.includes("./logo.svg"));
+      if (!editingProductImages.length && p.image_url) editingProductImages = [p.image_url];
 
       document.getElementById("ep-meta-info").textContent = `Grupa: ${g.label} • ID produktu głównego: ${p.id} • Wariantów w bazie: ${g.products.length}`;
       document.getElementById("ep-name").value = p.name || g.label;
       document.getElementById("ep-price").value = Number(p.price || 0);
-      const imgUrl = p.image_url || getFallbackLogo();
-      document.getElementById("ep-image-url").value = p.image_url || "";
+      const imgUrl = editingProductImages[0] || p.image_url || getFallbackLogo();
+      document.getElementById("ep-image-url").value = p.image_url || editingProductImages[0] || "";
       document.getElementById("ep-image-file").value = "";
       const prev = document.getElementById("ep-image-preview");
       prev.src = imgUrl;
       prev.onerror = () => { prev.onerror = null; prev.src = getFallbackLogo(); };
+      renderEditProductGalleryList();
 
       document.getElementById("ep-new-color").value = "";
       renderEditProductColorChips();
@@ -3002,27 +3181,35 @@ NO LIMIT SQUAD
 
     async function uploadProductImageInModal() {
       if (!isBoardRole(currentRoles)) return alert("Brak uprawnień.");
-      const file = document.getElementById("ep-image-file")?.files?.[0];
-      if (!file) return alert("Wybierz plik zdjęcia.");
-      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const files = [...(document.getElementById("ep-image-file")?.files || [])];
+      if (!files.length) return alert("Wybierz 1–4 pliki zdjęć.");
       const safeKey = String(editingProductGroupKey || "product").replace(/[^a-z0-9_-]/gi, "_");
-      const path = `${safeKey}/${Date.now()}.${ext || "jpg"}`;
+      const uploadedUrls = [];
 
-      let bucketUsed = "merch";
-      let { error: upErr } = await sb.storage.from("merch").upload(path, file, { upsert: true });
-      if (upErr) {
-        bucketUsed = "avatars";
-        const fallbackRes = await sb.storage.from("avatars").upload(`merch/${path}`, file, { upsert: true });
-        if (fallbackRes.error) {
-          return alert("Błąd wysyłania zdjęcia: " + upErr.message + " (sprawdź bucket 'merch' w Supabase Storage)");
+      for (const file of files.slice(0, 6)) {
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+        let path = `${safeKey}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext || "jpg"}`;
+        let bucketUsed = "merch";
+        let { error: upErr } = await sb.storage.from("merch").upload(path, file, { upsert: true });
+        if (upErr) {
+          bucketUsed = "avatars";
+          const fallbackPath = `merch/${path}`;
+          const fallbackRes = await sb.storage.from("avatars").upload(fallbackPath, file, { upsert: true });
+          if (fallbackRes.error) {
+            return alert("Błąd wysyłania zdjęcia: " + upErr.message + " (sprawdź bucket 'merch' w Supabase Storage)");
+          }
+          path = fallbackPath;
         }
-        path = `merch/${path}`;
+        const { data } = sb.storage.from(bucketUsed).getPublicUrl(path);
+        uploadedUrls.push(`${data.publicUrl}?t=${Date.now()}`);
       }
-      const { data } = sb.storage.from(bucketUsed).getPublicUrl(path);
-      const url = `${data.publicUrl}?t=${Date.now()}`;
-      document.getElementById("ep-image-url").value = url;
-      document.getElementById("ep-image-preview").src = url;
-      alert("Zdjęcie wgrane. Kliknij „Zapisz zmiany produktu”, aby zapisać.");
+
+      for (const u of uploadedUrls) {
+        if (!editingProductImages.includes(u)) editingProductImages.push(u);
+      }
+      document.getElementById("ep-image-url").value = editingProductImages[0] || "";
+      renderEditProductGalleryList();
+      alert(`Wgrano ${uploadedUrls.length} zdjęć. Kliknij „Zapisz zmiany produktu”, aby zapisać.`);
     }
 
     async function saveEditedProduct() {
@@ -3034,7 +3221,10 @@ NO LIMIT SQUAD
       const name = document.getElementById("ep-name").value.trim();
       if (!name) return alert("Podaj nazwę produktu.");
       const price = Math.max(0, Number(document.getElementById("ep-price").value || 0));
-      const image_url = document.getElementById("ep-image-url").value.trim() || null;
+      const typedUrl = document.getElementById("ep-image-url").value.trim();
+      const galleryList = [...editingProductImages];
+      if (typedUrl && !galleryList.includes(typedUrl)) galleryList.unshift(typedUrl);
+      const image_url = galleryList[0] || null;
       const colors = editingProductColors.length ? [...new Set(editingProductColors.map(c => c.trim()).filter(Boolean))] : ["Czarny"];
       const sizes = (document.getElementById("ep-sizes").value || "UNI").split(",").map(s => s.trim().toUpperCase()).filter(Boolean);
       const unavailable_sizes = (document.getElementById("ep-unavail-sizes").value || "").split(",").map(s => s.trim().toUpperCase()).filter(Boolean);
@@ -3045,20 +3235,31 @@ NO LIMIT SQUAD
         name,
         price,
         image_url,
+        images: galleryList,
         colors,
         sizes: sizes.length ? sizes : ["UNI"],
         unavailable_sizes,
         is_active
       };
 
-      const { error } = await sb.from("merch_products").update(mainPatch).eq("id", p.id);
+      let { error } = await sb.from("merch_products").update(mainPatch).eq("id", p.id);
+      if (error && /images/i.test(error.message)) {
+        const fallbackPatch = { ...mainPatch };
+        delete fallbackPatch.images;
+        ({ error } = await sb.from("merch_products").update(fallbackPatch).eq("id", p.id));
+      }
       if (error) return alert("Błąd zapisu produktu: " + error.message);
 
       if (applyToGroup && g.products.length > 1) {
         const otherIds = g.products.filter(x => String(x.id) !== String(p.id)).map(x => x.id);
         if (otherIds.length) {
-          const groupPatch = { price, image_url, colors, sizes: mainPatch.sizes, unavailable_sizes, is_active };
-          const { error: grpErr } = await sb.from("merch_products").update(groupPatch).in("id", otherIds);
+          const groupPatch = { price, image_url, images: galleryList, colors, sizes: mainPatch.sizes, unavailable_sizes, is_active };
+          let { error: grpErr } = await sb.from("merch_products").update(groupPatch).in("id", otherIds);
+          if (grpErr && /images/i.test(grpErr.message)) {
+            const fallbackGrp = { ...groupPatch };
+            delete fallbackGrp.images;
+            ({ error: grpErr } = await sb.from("merch_products").update(fallbackGrp).in("id", otherIds));
+          }
           if (grpErr) return alert("Zapisano główny produkt, ale błąd przy wariantach: " + grpErr.message);
         }
       }
@@ -3066,7 +3267,7 @@ NO LIMIT SQUAD
       document.getElementById("edit-product-modal").classList.add("hidden");
       editingProductGroupKey = null;
       await loadShop();
-      alert("Produkt zaktualizowany.");
+      alert("Produkt i galeria zapisane.");
     }
 
     function openOrderConfirmModal() {
@@ -3137,13 +3338,17 @@ NO LIMIT SQUAD
           return `<option value="${escapeHtml(s)}" ${off ? "disabled" : ""}>${escapeHtml(s)}${off ? " — chwilowo niedostępne" : ""}</option>`;
         }).join("");
         const offList = g.sizes.filter(s => isSizeUnavailableInGroup(g, defaultColor, s));
-        const imgUrl = g.primaryProduct?.image_url || getFallbackLogo();
+        const galleryUrls = getProductGalleryUrls(g.primaryProduct);
+        const imgUrl = galleryUrls[0] || getFallbackLogo();
         const priceNum = Number(g.primaryProduct?.price || 0);
         const priceLabel = priceNum > 0 ? `${priceNum.toFixed(2)} zł` : "sondaż";
 
         return `<div class="rsvp-box">
           <div class="row" style="align-items:flex-start;">
-            <img class="prod-thumb" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(g.label)}" onerror="this.onerror=null;this.src='${escapeHtml(getFallbackLogo())}';" />
+            <div class="prod-thumb-wrap" data-open-gallery="${escapeHtml(g.key)}" title="Kliknij, aby otworzyć galerię">
+              <img class="prod-thumb" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(g.label)}" onerror="this.onerror=null;this.src='${escapeHtml(getFallbackLogo())}';" />
+              ${galleryUrls.length > 1 ? `<span class="prod-gallery-badge">📷 ${galleryUrls.length}</span>` : ""}
+            </div>
             <div style="flex:1 1 240px; min-width:0;">
               <div class="row" style="justify-content:space-between; margin-bottom:4px;">
                 <div><b>${escapeHtml(g.label)}</b> <span class="muted">(${escapeHtml(priceLabel)})</span></div>
@@ -3163,6 +3368,14 @@ NO LIMIT SQUAD
           </div>
         </div>`;
       }).join("");
+
+      document.querySelectorAll("[data-open-gallery]").forEach(el => {
+        el.addEventListener("click", () => {
+          const g = shopGroupsCache.find(x => x.key === el.dataset.openGallery);
+          if (!g) return;
+          openProductGallery(g.label, getProductGalleryUrls(g.primaryProduct), 0);
+        });
+      });
 
       document.querySelectorAll("[data-edit-prod]").forEach(btn => {
         btn.addEventListener("click", () => openEditProductModal(btn.dataset.editProd));
@@ -3263,6 +3476,7 @@ NO LIMIT SQUAD
       document.getElementById("complete-profile-modal").classList.add("hidden");
       document.getElementById("edit-member-modal").classList.add("hidden");
       document.getElementById("edit-product-modal").classList.add("hidden");
+      document.getElementById("product-gallery-modal").classList.add("hidden");
       document.getElementById("resign-modal").classList.add("hidden");
       document.getElementById("suspend-modal").classList.add("hidden");
     }
@@ -3394,6 +3608,20 @@ NO LIMIT SQUAD
       });
       document.getElementById("btn-save-edit-member")?.addEventListener("click", saveEditedMember);
 
+      document.getElementById("btn-close-gallery")?.addEventListener("click", () => {
+        document.getElementById("product-gallery-modal")?.classList.add("hidden");
+      });
+      document.getElementById("btn-pg-prev")?.addEventListener("click", () => {
+        if (!galleryImages.length) return;
+        galleryIndex = (galleryIndex - 1 + galleryImages.length) % galleryImages.length;
+        renderGalleryModal();
+      });
+      document.getElementById("btn-pg-next")?.addEventListener("click", () => {
+        if (!galleryImages.length) return;
+        galleryIndex = (galleryIndex + 1) % galleryImages.length;
+        renderGalleryModal();
+      });
+
       document.getElementById("btn-ep-add-color")?.addEventListener("click", () => {
         const input = document.getElementById("ep-new-color");
         const val = input.value.trim();
@@ -3409,13 +3637,21 @@ NO LIMIT SQUAD
         renderEditProductColorChips();
       });
       document.getElementById("btn-ep-upload-image")?.addEventListener("click", uploadProductImageInModal);
+      document.getElementById("btn-ep-add-url")?.addEventListener("click", () => {
+        const u = document.getElementById("ep-image-url")?.value.trim();
+        if (!u) return alert("Wpisz URL zdjęcia.");
+        if (!editingProductImages.includes(u)) editingProductImages.push(u);
+        renderEditProductGalleryList();
+      });
       document.getElementById("btn-ep-reset-image")?.addEventListener("click", () => {
         const fallback = getFallbackLogo();
-        document.getElementById("ep-image-url").value = fallback;
+        editingProductImages = [];
+        document.getElementById("ep-image-url").value = "";
         document.getElementById("ep-image-preview").src = fallback;
+        renderEditProductGalleryList();
       });
       document.getElementById("ep-image-url")?.addEventListener("input", e => {
-        const v = e.target.value.trim() || getFallbackLogo();
+        const v = e.target.value.trim() || editingProductImages[0] || getFallbackLogo();
         document.getElementById("ep-image-preview").src = v;
       });
       document.getElementById("btn-cancel-edit-product")?.addEventListener("click", () => {
